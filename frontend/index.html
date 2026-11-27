@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>KATHI JUNCTION | Rolls That Rock &bull; KJF</title>
     <meta name="description" content="KJF Kathi Junction - Rolls That Rock! Same Spice! Bigger Smiles! Tandoori Kebabs, Kathi Rolls, Shawarma, Momos, and Kadak Chai. Order now on +91 76030 57090.">
     <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261127_live_tracking_sync">
+    <link rel="stylesheet" href="styles.css?v=20261127_mobile_auth_fix">
 </head>
 <body>
     <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
@@ -23,7 +23,7 @@
         <div class="header-container">
             <!-- Left: Brand Logo & Subtitle in Space Mono -->
             <a href="#" class="brand-logo">
-                <span class="logo-crest">👑</span>
+                <span class="logo-crest" aria-hidden="true">👑</span>
                 <div class="brand-text-group">
                     <span class="logo-text">KATHI JUNCTION</span>
                     <span class="logo-sub">ROLLS THAT ROCK &bull; SAME SPICE!</span>
@@ -31,30 +31,31 @@
             </a>
 
             <!-- Center: Clean Spaced Uppercase Links in Space Mono -->
-            <nav class="nav-links" id="navLinks">
+            <nav class="nav-links" id="navLinks" aria-label="Primary">
                 <a href="#menu" class="nav-link active">THE MENU</a>
                 <a href="#combos" class="nav-link">SPECIAL COMBOS</a>
                 <a href="#story" class="nav-link">OUR STORY</a>
                 <a href="#tracker" class="nav-link">TRACK ORDER</a>
                 <button type="button" class="nav-link nav-link-customer" id="navCustomerBtn">SIGN IN</button>
                 <a href="admin.html" class="nav-link nav-link-admin">ADMIN</a>
+                <a href="tel:+917603057090" class="nav-link nav-link-mobile-cta">ORDER PICKUP &bull; CALL ↗</a>
             </nav>
 
             <!-- Right: Search, Sound, Basket & Sharp Rectangular CTA -->
             <div class="header-actions">
                 <!-- Customer Account Button -->
-                <button class="nav-icon-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <button type="button" class="nav-icon-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 </button>
 
                 <!-- Search Button -->
-                <button class="nav-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <button type="button" class="nav-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </button>
 
                 <!-- Soundscape Sizzle Toggle (Sleek Minimal) -->
-                <button class="nav-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
-                    <span class="audio-bars">
+                <button type="button" class="nav-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
+                    <span class="audio-bars" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
                     </span>
                 </button>
@@ -65,8 +66,8 @@
                 </div>
 
                 <!-- Minimal Shopping Bag / Basket Icon with Count -->
-                <button class="cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <button type="button" class="cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -79,8 +80,8 @@
                     <span>ORDER PICKUP ↗</span>
                 </a>
 
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
-                    <span></span><span></span><span></span>
+                <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="navLinks">
+                    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
                 </button>
             </div>
         </div>
@@ -174,27 +175,26 @@
         </div>
     </section>
 
-    <!-- Quick Search Overlay Modal -->
-    <div class="search-overlay" id="searchOverlay">
+    <!-- Quick Search Overlay Dialog -->
+    <dialog class="search-overlay modal-dialog search-dialog" id="searchOverlay" closedby="any" aria-label="Search menu">
         <div class="search-modal">
             <div class="search-modal-header">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" id="modalSearchInput" placeholder="Search rolls, kebabs, momos, shawarma, chai..." autocomplete="off">
-                <button class="close-search-btn" id="closeSearchBtn">&times;</button>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="search" id="modalSearchInput" placeholder="Search rolls, kebabs, momos, shawarma, chai..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" autofocus aria-label="Search menu items">
+                <button type="button" class="close-search-btn" id="closeSearchBtn" aria-label="Close search">&times;</button>
             </div>
             <div class="search-quick-tags">
-                <span class="quick-tag" data-search="Butter Chicken">Butter Chicken Roll (₹99)</span>
-                <span class="quick-tag" data-search="Afghani">Afghani Roll (₹115)</span>
-                <span class="quick-tag" data-search="Tikka">Tikka Kebab (₹210)</span>
-                <span class="quick-tag" data-search="Seekh">Mutton Seekh (₹260)</span>
-                <span class="quick-tag" data-search="Shawarma">Shawarma Roll (₹150)</span>
-                <span class="quick-tag" data-search="Momo">Chicken Momo (₹90)</span>
-                <span class="quick-tag" data-search="Fries">Peri Peri Fries (₹110)</span>
-                <span class="quick-tag" data-search="Chai">Masala Chai (₹10)</span>
+                <button type="button" class="quick-tag" data-search="Butter Chicken">Butter Chicken Roll (₹99)</button>
+                <button type="button" class="quick-tag" data-search="Afghani">Afghani Roll (₹115)</button>
+                <button type="button" class="quick-tag" data-search="Tikka">Tikka Kebab (₹210)</button>
+                <button type="button" class="quick-tag" data-search="Seekh">Mutton Seekh (₹260)</button>
+                <button type="button" class="quick-tag" data-search="Shawarma">Shawarma Roll (₹150)</button>
+                <button type="button" class="quick-tag" data-search="Momo">Chicken Momo (₹90)</button>
+                <button type="button" class="quick-tag" data-search="Fries">Peri Peri Fries (₹110)</button>
+                <button type="button" class="quick-tag" data-search="Chai">Masala Chai (₹10)</button>
             </div>
         </div>
-    </div>        </div>
-    </div>
+    </dialog>
 
     <main>
         <!-- Authentic Kathi Junction Menu Section -->
@@ -522,249 +522,252 @@
         </div>
     </aside>
 
-    <!-- Bespoke Roll Customization Studio Modal -->
-    <div class="modal-backdrop" id="customizationModalBackdrop">
-        <div class="customization-modal" id="customizationModal">
+    <!-- Bespoke Roll Customization Studio Dialog -->
+    <dialog class="modal-dialog customization-modal" id="customizationModalBackdrop" closedby="any" aria-labelledby="customDishTitle">
+        <div id="customizationModal">
             <!-- Populated dynamically via app.js -->
         </div>
-    </div>        </div>
-    </div>
+    </dialog>
 
-    <!-- Checkout Modal -->
-    <div class="modal-backdrop" id="checkoutModalBackdrop">
-        <div class="checkout-modal">
-            <div class="modal-header">
-                <div>
-                    <h3 class="modal-title">Place Your KJF Order</h3>
-                    <p class="modal-sub">Delivering hot & fresh from our live tawa & tandoor.</p>
-                </div>
-                <button class="close-modal-btn" id="closeCheckoutModal">&times;</button>
+    <!-- Checkout Dialog -->
+    <dialog class="modal-dialog checkout-modal" id="checkoutModalBackdrop" closedby="any" aria-labelledby="checkoutModalTitle">
+        <div class="modal-header">
+            <div>
+                <h1 class="modal-title" id="checkoutModalTitle">Place Your KJF Order</h1>
+                <p class="modal-sub">Delivering hot &amp; fresh from our live tawa &amp; tandoor.</p>
             </div>
+            <button type="button" class="close-modal-btn" id="closeCheckoutModal" aria-label="Close checkout dialog">&times;</button>
+        </div>
 
-            <form class="checkout-form" id="checkoutForm">
-                <div class="form-section-title">1. Contact & Customer Details</div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="orderCustomerName">Full Name *</label>
-                        <input type="text" id="orderCustomerName" required placeholder="Aarav Sharma">
-                    </div>
-                    <div class="form-group">
-                        <label for="orderCustomerPhone">Mobile Number (Required) *</label>
-                        <input type="tel" id="orderCustomerPhone" required placeholder="+91 98765 43210">
-                    </div>
+        <form class="checkout-form" id="checkoutForm">
+            <div class="form-section-title">1. Contact &amp; Customer Details</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="orderCustomerName">Full Name *</label>
+                    <input type="text" id="orderCustomerName" name="customerName" required placeholder="Aarav Sharma" autocomplete="name" enterkeyhint="next">
                 </div>
                 <div class="form-group">
-                    <label for="orderCustomerEmail">Email (Optional)</label>
-                    <input type="email" id="orderCustomerEmail" placeholder="aarav@gmail.com">
+                    <label for="orderCustomerPhone">Mobile Number (Required) *</label>
+                    <input type="tel" id="orderCustomerPhone" name="customerPhone" required placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next">
                 </div>
+            </div>
+            <div class="form-group">
+                <label for="orderCustomerEmail">Email (Optional)</label>
+                <input type="email" id="orderCustomerEmail" name="customerEmail" placeholder="aarav@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+            </div>
 
-                <div class="form-section-title">2. Order Type & Delivery Details</div>
-                <div class="order-type-selector" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
-                    <label class="payment-radio-label active" id="orderTypeDeliveryLabel" style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem;">
-                        <input type="radio" name="orderType" value="Delivery" checked>
-                        <span>🛵 Home Delivery</span>
-                    </label>
-                    <label class="payment-radio-label" id="orderTypePickupLabel" style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem;">
-                        <input type="radio" name="orderType" value="Pickup">
-                        <span>🥡 Takeaway / Pickup</span>
-                    </label>
+            <div class="form-section-title">2. Order Type &amp; Delivery Details</div>
+            <div class="order-type-selector">
+                <label class="payment-radio-label active" id="orderTypeDeliveryLabel">
+                    <input type="radio" name="orderType" value="Delivery" checked>
+                    <span>🛵 Home Delivery</span>
+                </label>
+                <label class="payment-radio-label" id="orderTypePickupLabel">
+                    <input type="radio" name="orderType" value="Pickup">
+                    <span>🥡 Takeaway / Pickup</span>
+                </label>
+            </div>
+
+            <div class="form-group" id="deliveryAddressGroup">
+                <label for="orderDeliveryAddress" id="deliveryAddressLabel">Delivery Address &amp; Landmark *</label>
+                <textarea id="orderDeliveryAddress" name="deliveryAddress" rows="2" placeholder="Flat 302, Royal Residency, Near Metro Station" autocomplete="street-address" required></textarea>
+            </div>
+
+            <div class="form-section-title">3. Payment Preference</div>
+            <div class="payment-options">
+                <label class="payment-radio-label active" id="paymentMethodCodLabel">
+                    <input type="radio" name="paymentMethod" value="COD" checked>
+                    <span>Cash on Delivery (COD)</span>
+                </label>
+                <label class="payment-radio-label" id="paymentMethodOnlineLabel">
+                    <input type="radio" name="paymentMethod" value="Online">
+                    <span>Online Payment (UPI / Card)</span>
+                </label>
+            </div>
+
+            <div class="order-final-preview">
+                <span>Grand Total:</span>
+                <strong id="modalFinalTotal">₹0</strong>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="placeOrderSubmitBtn">
+                <span>Confirm Order &bull; Send to Kitchen</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+        </form>
+    </dialog>
+
+    <!-- Order Confirmation & Live Status Tracker Dialog -->
+    <dialog class="modal-dialog checkout-modal order-confirm-modal" id="orderConfirmModalBackdrop" closedby="any" aria-labelledby="confirmModalTitle">
+        <div class="modal-header">
+            <div>
+                <span class="michelin-star-badge" style="margin-bottom: 0.5rem; display: inline-block;">🎉 ORDER CONFIRMED</span>
+                <h1 class="modal-title" id="confirmModalTitle">Live Kitchen Tracker</h1>
+                <p class="modal-sub">Thank you! Your order has been placed and sent to the kitchen.</p>
+            </div>
+            <button type="button" class="close-modal-btn" id="closeOrderConfirmModal" aria-label="Close order confirmation">&times;</button>
+        </div>
+        <div class="order-confirm-body">
+            <div class="confirm-order-banner">
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block;">Order Number</span>
+                    <div id="confirmOrderNumber" style="font-size: 1.4rem; font-weight: 800; color: #facc15;">ORD-1001</div>
                 </div>
-
-                <div class="form-group" id="deliveryAddressGroup">
-                    <label for="orderDeliveryAddress" id="deliveryAddressLabel">Delivery Address & Landmark *</label>
-                    <textarea id="orderDeliveryAddress" rows="2" placeholder="Flat 302, Royal Residency, Near Metro Station" required></textarea>
+                <div style="text-align: right;">
+                    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block; margin-bottom: 0.25rem;">Live Status</span>
+                    <span id="confirmOrderStatusBadge" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #000;">Pending</span>
                 </div>
+            </div>
 
-                <div class="form-section-title">3. Payment Preference</div>
-                <div class="payment-options">
-                    <label class="payment-radio-label active" id="paymentMethodCodLabel">
-                        <input type="radio" name="paymentMethod" value="COD" checked>
-                        <span>Cash on Delivery (COD)</span>
-                    </label>
-                    <label class="payment-radio-label" id="paymentMethodOnlineLabel">
-                        <input type="radio" name="paymentMethod" value="Online">
-                        <span>Online Payment (UPI / Card)</span>
-                    </label>
+            <div class="confirm-stepper-wrapper" style="margin: 1.25rem 0;">
+                <div class="timeline-stepper" id="confirmStepper">
+                    <div class="step-node active completed" id="confirmStepPending">
+                        <div class="step-circle">✓</div>
+                        <div class="step-info">
+                            <h5>Pending</h5>
+                            <p>Order Placed</p>
+                        </div>
+                    </div>
+                    <div class="step-connector" id="confirmConn1"></div>
+                    <div class="step-node" id="confirmStepPreparing">
+                        <div class="step-circle">🍳</div>
+                        <div class="step-info">
+                            <h5>Preparing</h5>
+                            <p>Over Hot Tawa</p>
+                        </div>
+                    </div>
+                    <div class="step-connector" id="confirmConn2"></div>
+                    <div class="step-node" id="confirmStepDelivery">
+                        <div class="step-circle">🛵</div>
+                        <div class="step-info">
+                            <h5>Out for Delivery</h5>
+                            <p>On the Road</p>
+                        </div>
+                    </div>
+                    <div class="step-connector" id="confirmConn3"></div>
+                    <div class="step-node" id="confirmStepDelivered">
+                        <div class="step-circle">✨</div>
+                        <div class="step-info">
+                            <h5>Delivered</h5>
+                            <p>Enjoy Food!</p>
+                        </div>
+                    </div>
                 </div>
+            </div>
 
-                <div class="order-final-preview">
-                    <span>Grand Total:</span>
-                    <strong id="modalFinalTotal">₹0</strong>
-                </div>
+            <div id="confirmOrderSummary" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+            </div>
 
-                <button type="submit" class="btn btn-primary btn-block" id="placeOrderSubmitBtn">
-                    <span>Confirm Order &bull; Send to Kitchen</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <div class="confirm-action-row">
+                <button type="button" class="btn btn-primary" id="trackInFullPageBtn">
+                    <span>View Full Tracker</span>
                 </button>
-            </form>
-        </div>
-    </div>        </div>
-    </div>
-
-    <!-- Order Confirmation & Live Status Tracker Modal -->
-    <div class="modal-backdrop" id="orderConfirmModalBackdrop">
-        <div class="checkout-modal order-confirm-modal" style="max-width: 580px;">
-            <div class="modal-header">
-                <div>
-                    <span class="michelin-star-badge" style="margin-bottom: 0.5rem; display: inline-block;">🎉 ORDER CONFIRMED</span>
-                    <h3 class="modal-title">Live Kitchen Tracker</h3>
-                    <p class="modal-sub">Thank you! Your order has been placed and sent to the kitchen.</p>
-                </div>
-                <button class="close-modal-btn" id="closeOrderConfirmModal">&times;</button>
+                <button type="button" class="btn btn-secondary" id="confirmCloseAndShopBtn">
+                    <span>Order More Dishes</span>
+                </button>
             </div>
-            <div class="order-confirm-body" style="padding: 1.5rem;">
-                <div style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 8px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-                    <div>
-                        <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block;">Order Number</span>
-                        <div id="confirmOrderNumber" style="font-size: 1.4rem; font-weight: 800; color: #facc15;">ORD-1001</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block; margin-bottom: 0.25rem;">Live Status</span>
-                        <span id="confirmOrderStatusBadge" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #000;">Pending</span>
-                    </div>
-                </div>
+            <p style="text-align: center; font-size: 0.75rem; color: #71717a; margin-top: 1rem;">
+                🔄 Live polling kitchen status every 10 seconds.
+            </p>
+        </div>
+    </dialog>
 
-                <div class="confirm-stepper-wrapper" style="margin: 1.5rem 0;">
-                    <div class="timeline-stepper" id="confirmStepper">
-                        <div class="step-node active completed" id="confirmStepPending">
-                            <div class="step-circle">✓</div>
-                            <div class="step-info">
-                                <h5>Pending</h5>
-                                <p>Order Placed</p>
-                            </div>
-                        </div>
-                        <div class="step-connector" id="confirmConn1"></div>
-                        <div class="step-node" id="confirmStepPreparing">
-                            <div class="step-circle">🍳</div>
-                            <div class="step-info">
-                                <h5>Preparing</h5>
-                                <p>Over Hot Tawa</p>
-                            </div>
-                        </div>
-                        <div class="step-connector" id="confirmConn2"></div>
-                        <div class="step-node" id="confirmStepDelivery">
-                            <div class="step-circle">🛵</div>
-                            <div class="step-info">
-                                <h5>Out for Delivery</h5>
-                                <p>On the Road</p>
-                            </div>
-                        </div>
-                        <div class="step-connector" id="confirmConn3"></div>
-                        <div class="step-node" id="confirmStepDelivered">
-                            <div class="step-circle">✨</div>
-                            <div class="step-info">
-                                <h5>Delivered</h5>
-                                <p>Enjoy Food!</p>
-                            </div>
-                        </div>
+    <!-- Customer Authentication & Profile Dialog -->
+    <dialog class="modal-dialog checkout-modal customer-auth-modal" id="customerAuthModalBackdrop" closedby="any" aria-labelledby="custModalTitle">
+        <div class="modal-header">
+            <div>
+                <span class="editorial-label" id="custModalSubtitle">CUSTOMER PORTAL</span>
+                <h1 class="modal-title" id="custModalTitle">Sign In to Kathi Junction</h1>
+                <p class="modal-sub" id="custModalDesc">Access your past orders, live tracking, and quick checkout.</p>
+            </div>
+            <button type="button" class="close-modal-btn" id="closeCustomerAuthModal" aria-label="Close customer portal">&times;</button>
+        </div>
+
+        <!-- Tabs: Sign In / Create Account -->
+        <div class="customer-auth-tabs" id="customerAuthTabs" role="tablist" aria-label="Customer authentication options">
+            <button type="button" class="cust-tab-btn active" id="tabCustLoginBtn" role="tab" aria-selected="true" aria-controls="customerLoginForm">Sign In</button>
+            <button type="button" class="cust-tab-btn" id="tabCustRegisterBtn" role="tab" aria-selected="false" aria-controls="customerRegisterForm">Create Account</button>
+        </div>
+
+        <div class="customer-auth-body">
+            <!-- Inline Status / Error Feedback -->
+            <div class="cust-auth-feedback" id="custAuthFeedback" role="status" aria-live="polite" hidden></div>
+
+            <!-- Login Form -->
+            <form id="customerLoginForm" class="customer-auth-form" method="post" aria-labelledby="tabCustLoginBtn">
+                <div class="form-group">
+                    <label for="custLoginEmail">Email Address *</label>
+                    <input type="email" id="custLoginEmail" name="email" required placeholder="you@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="custLoginPassword">Password *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" id="custLoginPassword" name="password" required placeholder="••••••••" autocomplete="current-password" enterkeyhint="done">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="custLoginPassword" aria-pressed="false" aria-label="Show password">Show</button>
                     </div>
                 </div>
-
-                <div id="confirmOrderSummary" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
-                </div>
-
-                <div style="display: flex; gap: 0.75rem;">
-                    <button class="btn btn-primary" id="trackInFullPageBtn" style="flex: 1;">
-                        <span>View Full Tracker</span>
-                    </button>
-                    <button class="btn btn-secondary" id="confirmCloseAndShopBtn" style="flex: 1;">
-                        <span>Order More Dishes</span>
-                    </button>
-                </div>
-                <p style="text-align: center; font-size: 0.75rem; color: #71717a; margin-top: 1rem;">
-                    🔄 Live polling kitchen status every 10 seconds.
+                <button type="submit" class="btn btn-primary btn-block" id="submitCustLoginBtn" style="margin-top: 0.4rem;">
+                    <span>Sign In ↗</span>
+                </button>
+                <p class="auth-switch-text">
+                    New to Kathi Junction? <button type="button" id="switchToRegisterLink" class="auth-switch-link">Create an account</button>
                 </p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="customerRegisterForm" class="customer-auth-form" method="post" aria-labelledby="tabCustRegisterBtn" hidden>
+                <div class="form-group">
+                    <label for="custRegName">Full Name *</label>
+                    <input type="text" id="custRegName" name="name" required placeholder="Aarav Sharma" autocomplete="name" enterkeyhint="next">
+                </div>
+                <div class="form-group">
+                    <label for="custRegPhone">Mobile Number (10 Digits) *</label>
+                    <input type="tel" id="custRegPhone" name="phone" required placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next">
+                </div>
+                <div class="form-group">
+                    <label for="custRegEmail">Email Address *</label>
+                    <input type="email" id="custRegEmail" name="email" required placeholder="aarav@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                </div>
+                <div class="form-group">
+                    <label for="custRegPassword">Password (Min 6 Characters) *</label>
+                    <div class="password-input-wrap">
+                        <input type="password" id="custRegPassword" name="password" required minlength="6" placeholder="••••••••" autocomplete="new-password" aria-describedby="custRegPassHelp" enterkeyhint="done">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="custRegPassword" aria-pressed="false" aria-label="Show password">Show</button>
+                    </div>
+                    <span class="field-hint" id="custRegPassHelp">Use at least 6 characters for account security.</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="submitCustRegBtn" style="margin-top: 0.4rem;">
+                    <span>Create Customer Account ↗</span>
+                </button>
+                <p class="auth-switch-text">
+                    Already have an account? <button type="button" id="switchToLoginLink" class="auth-switch-link">Sign in here</button>
+                </p>
+            </form>
+
+            <!-- Profile / Order History View (When Logged In) -->
+            <div id="customerProfileView" hidden>
+                <div class="cust-profile-card">
+                    <div class="cust-profile-row">
+                        <div>
+                            <h2 id="custProfileDisplayName" style="font-family: var(--font-display); font-size: 1.2rem; color: var(--text-cream); margin-bottom: 0.25rem;">Customer</h2>
+                            <p id="custProfileDisplayEmail" style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-accent); overflow-wrap: anywhere;">customer@example.com</p>
+                            <p id="custProfileDisplayPhone" style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.65); margin-top: 0.15rem;">Phone</p>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" id="custLogoutBtn">Sign Out</button>
+                    </div>
+                </div>
+
+                <div class="cust-orders-header">
+                    <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-cream);">Your Past Orders</span>
+                    <button type="button" id="refreshCustOrdersBtn" style="background: none; border: none; color: var(--amber-accent); font-family: var(--font-mono); font-size: 11px; cursor: pointer; text-transform: uppercase; min-height: 36px; padding: 0 0.4rem;">Refresh ⟳</button>
+                </div>
+
+                <div id="custOrdersContainer" class="cust-orders-list">
+                    <p style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.6); text-align: center; padding: 1.2rem;">Loading your orders...</p>
+                </div>
             </div>
         </div>
-    </div>        </div>
-    </div>
-
-<!-- Customer Authentication & Profile Modal -->
-    <div class="modal-backdrop" id="customerAuthModalBackdrop">
-        <div class="checkout-modal customer-auth-modal" style="max-width: 490px;">
-            <div class="modal-header">
-                <div>
-                    <span class="editorial-label" id="custModalSubtitle">CUSTOMER PORTAL</span>
-                    <h3 class="modal-title" id="custModalTitle">Sign In to Kathi Junction</h3>
-                    <p class="modal-sub" id="custModalDesc">Access your past orders, live tracking, and quick checkout.</p>
-                </div>
-                <button class="close-modal-btn" id="closeCustomerAuthModal">&times;</button>
-            </div>
-
-            <!-- Tabs: Sign In / Create Account -->
-            <div class="customer-auth-tabs" id="customerAuthTabs">
-                <button type="button" class="cust-tab-btn active" id="tabCustLoginBtn">Sign In</button>
-                <button type="button" class="cust-tab-btn" id="tabCustRegisterBtn">Create Account</button>
-            </div>
-
-            <div class="customer-auth-body" style="padding: 1.5rem 1.8rem 1.8rem;">
-                <!-- Login Form -->
-                <form id="customerLoginForm" class="customer-auth-form">
-                    <div class="form-group">
-                        <label for="custLoginEmail">Email Address *</label>
-                        <input type="email" id="custLoginEmail" required placeholder="you@gmail.com" autocomplete="email">
-                    </div>
-                    <div class="form-group">
-                        <label for="custLoginPassword">Password *</label>
-                        <input type="password" id="custLoginPassword" required placeholder="••••••••" autocomplete="current-password">
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block" id="submitCustLoginBtn" style="margin-top: 1.25rem;">
-                        <span>Sign In ↗</span>
-                    </button>
-                    <p style="text-align: center; margin-top: 1rem; font-size: 11.5px; color: rgba(245, 239, 230, 0.7); font-family: var(--font-mono);">
-                        New to Kathi Junction? <a href="#" id="switchToRegisterLink" style="color: var(--amber-accent); font-weight: 700;">Create an account</a>
-                    </p>
-                </form>
-
-                <!-- Register Form -->
-                <form id="customerRegisterForm" class="customer-auth-form" style="display: none;">
-                    <div class="form-group">
-                        <label for="custRegName">Full Name *</label>
-                        <input type="text" id="custRegName" required placeholder="Aarav Sharma" autocomplete="name">
-                    </div>
-                    <div class="form-group">
-                        <label for="custRegPhone">Mobile Number (10 Digits) *</label>
-                        <input type="tel" id="custRegPhone" required placeholder="+91 98765 43210" autocomplete="tel">
-                    </div>
-                    <div class="form-group">
-                        <label for="custRegEmail">Email Address *</label>
-                        <input type="email" id="custRegEmail" required placeholder="aarav@gmail.com" autocomplete="email">
-                    </div>
-                    <div class="form-group">
-                        <label for="custRegPassword">Password (Min 6 Characters) *</label>
-                        <input type="password" id="custRegPassword" required minlength="6" placeholder="••••••••" autocomplete="new-password">
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block" id="submitCustRegBtn" style="margin-top: 1.25rem;">
-                        <span>Create Customer Account ↗</span>
-                    </button>
-                    <p style="text-align: center; margin-top: 1rem; font-size: 11.5px; color: rgba(245, 239, 230, 0.7); font-family: var(--font-mono);">
-                        Already have an account? <a href="#" id="switchToLoginLink" style="color: var(--amber-accent); font-weight: 700;">Sign in here</a>
-                    </p>
-                </form>
-
-                <!-- Profile / Order History View (When Logged In) -->
-                <div id="customerProfileView" style="display: none;">
-                    <div style="background: rgba(232, 155, 60, 0.08); border: 1px solid rgba(232, 155, 60, 0.25); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                            <div>
-                                <h4 id="custProfileDisplayName" style="font-family: var(--font-display); font-size: 1.2rem; color: var(--text-cream); margin-bottom: 0.2rem;">Customer</h4>
-                                <p id="custProfileDisplayEmail" style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-accent);">customer@example.com</p>
-                                <p id="custProfileDisplayPhone" style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.65);">Phone</p>
-                            </div>
-                            <button type="button" class="btn btn-outline btn-sm" id="custLogoutBtn" style="font-size: 10px; padding: 0.4rem 0.8rem;">Sign Out</button>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                        <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-cream);">Your Past Orders</span>
-                        <button type="button" id="refreshCustOrdersBtn" style="background: none; border: none; color: var(--amber-accent); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer; text-transform: uppercase;">Refresh ⟳</button>
-                    </div>
-
-                    <div id="custOrdersContainer" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 4px;">
-                        <p style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.6); text-align: center; padding: 1.2rem;">Loading your orders...</p>
-                    </div>
-                </div>
-            </div>
+    </dialog>
 
     <!-- Notification Toast Container -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
@@ -828,6 +831,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261127_fix_out_for_delivery"></script>
+    <script type="module" src="app.js?v=20261127_mobile_auth_fix"></script>
 </body>
 </html>

@@ -741,11 +741,14 @@
             <form id="adminLoginForm">
                 <div class="form-group-admin">
                     <label for="adminEmail">Email / Username</label>
-                    <input type="text" id="adminEmail" required placeholder="admin@restaurant.com" value="admin@restaurant.com">
+                    <input type="text" id="adminEmail" required placeholder="admin@restaurant.com" value="admin@restaurant.com" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
                 </div>
                 <div class="form-group-admin">
                     <label for="adminPassword">Password</label>
-                    <input type="password" id="adminPassword" required placeholder="••••••••" value="admin123">
+                    <div class="password-wrap-admin">
+                        <input type="password" id="adminPassword" required placeholder="••••••••" value="admin123" autocomplete="current-password" enterkeyhint="done">
+                        <button type="button" class="password-toggle-admin" id="toggleAdminPassBtn" aria-pressed="false" aria-label="Show password">Show</button>
+                    </div>
                 </div>
                 <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
                     <span>Sign In to Dashboard &rarr;</span>
@@ -846,7 +849,7 @@
                 </button>
             </div>
 
-            <div class="dishes-table-container">
+            <div class="dishes-table-container" role="region" aria-label="Menu inventory table" tabindex="0">
                 <table class="dishes-table">
                     <thead>
                         <tr>
@@ -972,6 +975,29 @@
         const closeDishModalBtn = document.getElementById("closeDishModalBtn");
         const dishForm = document.getElementById("dishForm");
         const dishModalTitle = document.getElementById("dishModalTitle");
+        const toggleAdminPassBtn = document.getElementById("toggleAdminPassBtn");
+
+        if (toggleAdminPassBtn) {
+            toggleAdminPassBtn.addEventListener("click", () => {
+                const pwdInput = document.getElementById("adminPassword");
+                if (!pwdInput) return;
+                const reveal = pwdInput.type === "password";
+                pwdInput.type = reveal ? "text" : "password";
+                toggleAdminPassBtn.setAttribute("aria-pressed", String(reveal));
+                toggleAdminPassBtn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+                toggleAdminPassBtn.textContent = reveal ? "Hide" : "Show";
+            });
+        }
+        if (dishModalOverlay) {
+            dishModalOverlay.addEventListener("click", (e) => {
+                if (e.target === dishModalOverlay) dishModalOverlay.classList.remove("open");
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && dishModalOverlay.classList.contains("open")) {
+                    dishModalOverlay.classList.remove("open");
+                }
+            });
+        }
 
         // Audio notification for new orders
         function playChime() {

@@ -813,6 +813,10 @@ const elements = {
     closeCustomerAuthModal: document.getElementById("closeCustomerAuthModal"),
     navCustomerBtn: document.getElementById("navCustomerBtn"),
     customerIconTrigger: document.getElementById("customerIconTrigger"),
+    custModalSubtitle: document.getElementById("custModalSubtitle"),
+    custModalTitle: document.getElementById("custModalTitle"),
+    custModalDesc: document.getElementById("custModalDesc"),
+    custAuthFeedback: document.getElementById("custAuthFeedback"),
     customerAuthTabs: document.getElementById("customerAuthTabs"),
     tabCustLoginBtn: document.getElementById("tabCustLoginBtn"),
     tabCustRegisterBtn: document.getElementById("tabCustRegisterBtn"),
@@ -827,18 +831,54 @@ const elements = {
     custRegEmail: document.getElementById("custRegEmail"),
     custRegPassword: document.getElementById("custRegPassword"),
     submitCustRegBtn: document.getElementById("submitCustRegBtn"),
-    custProfileName: document.getElementById("custProfileName"),
-    custProfileEmail: document.getElementById("custProfileEmail"),
-    custProfilePhone: document.getElementById("custProfilePhone"),
+    custProfileName: document.getElementById("custProfileDisplayName"),
+    custProfileEmail: document.getElementById("custProfileDisplayEmail"),
+    custProfilePhone: document.getElementById("custProfileDisplayPhone"),
     custLogoutBtn: document.getElementById("custLogoutBtn"),
     refreshCustOrdersBtn: document.getElementById("refreshCustOrdersBtn"),
     custOrdersContainer: document.getElementById("custOrdersContainer"),
-    openCustRegisterFromLogin: document.getElementById("openCustRegisterFromLogin"),
-    openCustLoginFromRegister: document.getElementById("openCustLoginFromRegister"),
+    openCustRegisterFromLogin: document.getElementById("switchToRegisterLink"),
+    openCustLoginFromRegister: document.getElementById("switchToLoginLink"),
     orderCustomerName: document.getElementById("orderCustomerName"),
     orderCustomerPhone: document.getElementById("orderCustomerPhone"),
     orderCustomerEmail: document.getElementById("orderCustomerEmail")
 };
+
+function openModalDialog(dialogEl) {
+    if (!dialogEl) return;
+    if (typeof dialogEl.showModal === "function") {
+        if (!dialogEl.open) dialogEl.showModal();
+    } else {
+        dialogEl.setAttribute("open", "");
+    }
+}
+
+function closeModalDialog(dialogEl) {
+    if (!dialogEl) return;
+    if (typeof dialogEl.close === "function") {
+        if (dialogEl.open) dialogEl.close();
+    } else {
+        dialogEl.removeAttribute("open");
+    }
+}
+
+function setupDialogLightDismiss(dialogEl) {
+    if (!dialogEl || "closedBy" in HTMLDialogElement.prototype) return;
+    const isOutside = (e) => {
+        const r = dialogEl.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialogEl.addEventListener("pointerdown", (e) => {
+        pressedOutside = isOutside(e);
+    });
+    dialogEl.addEventListener("pointerup", (e) => {
+        if (pressedOutside && isOutside(e)) {
+            closeModalDialog(dialogEl);
+        }
+        pressedOutside = false;
+    });
+}
 
 /* ==========================================================================
    1. TANDOOR SMOKE & CHARCOAL EMBER PHYSICS
@@ -1446,10 +1486,10 @@ window.openCustomizationStudio = function (itemId) {
     elements.customizationModal.innerHTML = `
         <div class="modal-header">
             <div>
-                <h3 class="modal-title">${dish.name}</h3>
+                <h1 class="modal-title" id="customDishTitle">${dish.name}</h1>
                 <p class="modal-sub">${dish.categoryName} &bull; Base Price: ₹${dish.price}</p>
             </div>
-            <button class="close-modal-btn" onclick="window.closeCustomizationStudio()">&times;</button>
+            <button type="button" class="close-modal-btn" onclick="window.closeCustomizationStudio()" aria-label="Close customization dialog">&times;</button>
         </div>
 
         <div style="height: 190px; overflow: hidden; border-radius: var(--radius-md); margin-bottom: 1.4rem;">
@@ -1487,16 +1527,16 @@ window.openCustomizationStudio = function (itemId) {
             <strong id="customDishPricePreview">₹${dish.price}</strong>
         </div>
 
-        <button class="btn btn-primary btn-block" onclick="window.addCustomizedItemToCart()">
+        <button type="button" class="btn btn-primary btn-block" onclick="window.addCustomizedItemToCart()">
             <span>Add to Basket &bull; Rolls That Rock</span>
         </button>
     `;
 
-    elements.customizationModalBackdrop.classList.add("open");
+    openModalDialog(elements.customizationModalBackdrop);
 };
 
 window.closeCustomizationStudio = function () {
-    elements.customizationModalBackdrop.classList.remove("open");
+    closeModalDialog(elements.customizationModalBackdrop);
     state.customizingItem = null;
 };
 
@@ -1676,13 +1716,11 @@ function updateCartUI() {
 window.openCart = function () {
     elements.cartDrawer.classList.add("open");
     elements.cartBackdrop.classList.add("open");
-    document.body.style.overflow = "hidden";
 };
 
 window.closeCart = function () {
     elements.cartDrawer.classList.remove("open");
     elements.cartBackdrop.classList.remove("open");
-    document.body.style.overflow = "";
 };
 
 /* ==========================================================================
@@ -1762,8 +1800,8 @@ function updateTrackerUI(statusInfo) {
         elements.displayEstTime.textContent = statusInfo.time;
     }
 
-    const nodes = document.querySelectorAll(".timeline-stepper .step-node");
-    const connectors = document.querySelectorAll(".timeline-stepper .step-connector");
+    const nodes = document.querySelectorAll("#trackerDisplay .timeline-stepper .step-node");
+    const connectors = document.querySelectorAll("#trackerDisplay .timeline-stepper .step-connector");
 
     if (statusInfo.isCancelled) {
         nodes.forEach(node => node.classList.remove("completed", "in-progress", "active"));
@@ -1993,16 +2031,11 @@ function setupEventListeners() {
     elements.clearFiltersBtn.addEventListener("click", window.resetMenuFilters);
 
     elements.searchTrigger.addEventListener("click", () => {
-        elements.searchOverlay.classList.add("open");
-        elements.modalSearchInput.focus();
+        openModalDialog(elements.searchOverlay);
+        elements.modalSearchInput?.focus();
     });
     elements.closeSearchBtn.addEventListener("click", () => {
-        elements.searchOverlay.classList.remove("open");
-    });
-    elements.searchOverlay.addEventListener("click", (e) => {
-        if (e.target === elements.searchOverlay) {
-            elements.searchOverlay.classList.remove("open");
-        }
+        closeModalDialog(elements.searchOverlay);
     });
     elements.modalSearchInput.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
@@ -2015,39 +2048,44 @@ function setupEventListeners() {
             elements.modalSearchInput.value = term;
             state.searchQuery = term;
             renderMenu();
-            elements.searchOverlay.classList.remove("open");
+            closeModalDialog(elements.searchOverlay);
             window.location.hash = "#menu";
         });
     });
 
     document.addEventListener("keydown", (e) => {
-        if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
             e.preventDefault();
-            elements.searchOverlay.classList.add("open");
-            elements.modalSearchInput.focus();
+            openModalDialog(elements.searchOverlay);
+            elements.modalSearchInput?.focus();
         }
         if (e.key === "Escape") {
-            elements.searchOverlay.classList.remove("open");
             window.closeCart();
-            window.closeCustomizationStudio();
-            elements.checkoutModalBackdrop.classList.remove("open");
+            const navLinksEl = document.getElementById("navLinks");
+            const mobileToggleBtn = document.getElementById("mobileToggle");
+            if (navLinksEl?.classList.contains("mobile-open")) {
+                navLinksEl.classList.remove("mobile-open");
+                mobileToggleBtn?.setAttribute("aria-expanded", "false");
+            }
         }
     });
 
     elements.proceedCheckoutBtn.addEventListener("click", () => {
         window.closeCart();
-        elements.checkoutModalBackdrop.classList.add("open");
+        openModalDialog(elements.checkoutModalBackdrop);
+        document.getElementById("orderCustomerName")?.focus();
     });
     elements.closeCheckoutModal.addEventListener("click", () => {
-        elements.checkoutModalBackdrop.classList.remove("open");
+        closeModalDialog(elements.checkoutModalBackdrop);
     });
 
-    document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
-        radio.addEventListener("change", () => {
-            document.querySelectorAll(".payment-radio-label").forEach(lbl => lbl.classList.remove("active"));
-            radio.closest(".payment-radio-label")?.classList.add("active");
-        });
-    });
+    [
+        elements.searchOverlay,
+        elements.customizationModalBackdrop,
+        elements.checkoutModalBackdrop,
+        elements.orderConfirmModalBackdrop,
+        elements.customerAuthModalBackdrop
+    ].forEach(setupDialogLightDismiss);
 
     document.querySelectorAll("[data-cat-link]").forEach(link => {
         link.addEventListener("click", () => {
@@ -2098,6 +2136,19 @@ function setupEventListeners() {
         });
     });
 
+    // Password reveal toggles
+    document.querySelectorAll("[data-toggle-password]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const input = document.getElementById(btn.dataset.togglePassword);
+            if (!input) return;
+            const reveal = input.type === "password";
+            input.type = reveal ? "text" : "password";
+            btn.setAttribute("aria-pressed", String(reveal));
+            btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+            btn.textContent = reveal ? "Hide" : "Show";
+        });
+    });
+
     // Live Order Tracking Polling
     let liveOrderPollTimer = null;
 
@@ -2114,7 +2165,7 @@ function setupEventListeners() {
             } else if (norm === "delivered" || norm === "completed") {
                 badge.style.background = "#10b981";
                 badge.style.color = "#fff";
-            } else if (norm.includes("delivery") || norm === "ready") {
+            } else if (norm.includes("out") || norm.includes("dispatch") || norm === "ready") {
                 badge.style.background = "#3b82f6";
                 badge.style.color = "#fff";
             } else if (norm === "preparing") {
@@ -2131,6 +2182,7 @@ function setupEventListeners() {
             confirmed: 0,
             preparing: 1,
             "out for delivery": 2,
+            out_for_delivery: 2,
             ready: 2,
             delivered: 3,
             completed: 3
@@ -2155,7 +2207,11 @@ function setupEventListeners() {
             if (idx < stepIdx) {
                 st.classList.add("active", "completed");
             } else if (idx === stepIdx) {
-                st.classList.add("active", "in-progress");
+                if (stepIdx === 3) {
+                    st.classList.add("active", "completed");
+                } else {
+                    st.classList.add("active", "in-progress");
+                }
             }
         });
 
@@ -2163,12 +2219,8 @@ function setupEventListeners() {
             if (cn) cn.classList.toggle("active", idx < stepIdx);
         });
 
-        // Also sync page tracker display
-        const pageIdx = state.statuses.findIndex(s => s.key === norm || (norm.includes("delivery") && s.key === "ready") || (norm === "delivered" && s.key === "completed"));
-        if (pageIdx >= 0) {
-            state.orderStatusIndex = pageIdx;
-            updateTrackerUI();
-        }
+        // Also sync page tracker display cleanly
+        updateTrackerUI(resolveOrderStatusInfo(rawStatus));
     }
 
     async function pollOrderLiveStatus(orderNum) {
@@ -2193,7 +2245,7 @@ function setupEventListeners() {
         if (numEl) numEl.textContent = orderNumber;
         if (sumEl && orderDetails) {
             const itemsList = (orderDetails.items || [])
-                .map(i => `<div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;"><span>${i.quantity}x ${i.name}</span><strong style="color:#facc15;">₹${(i.price || 0) * i.quantity}</strong></div>`)
+                .map(i => `<div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;"><span>${i.quantity}x ${i.name}</span><strong style="color:#facc15;">₹${(i.price || 0) * i.quantity}</strong></div>`)
                 .join("");
             sumEl.innerHTML = `
                 <div style="margin-bottom:0.5rem; color:#d4d4d8; font-weight:600;">Order Summary (${orderDetails.orderType || 'Delivery'} &bull; ${orderDetails.paymentMethod || 'COD'})</div>
@@ -2207,7 +2259,7 @@ function setupEventListeners() {
         }
 
         updateLiveStatusStepper(orderDetails?.status || "Pending");
-        if (modal) modal.classList.add("open");
+        openModalDialog(modal);
 
         // Poll kitchen status every 10 seconds
         liveOrderPollTimer = setInterval(() => {
@@ -2216,9 +2268,7 @@ function setupEventListeners() {
     }
 
     const closeConfirmModal = () => {
-        if (elements.orderConfirmModalBackdrop) {
-            elements.orderConfirmModalBackdrop.classList.remove("open");
-        }
+        closeModalDialog(elements.orderConfirmModalBackdrop);
     };
     if (elements.closeOrderConfirmModal) elements.closeOrderConfirmModal.addEventListener("click", closeConfirmModal);
     if (elements.confirmCloseAndShopBtn) {
@@ -2319,7 +2369,7 @@ function setupEventListeners() {
 
         submitBtn.disabled = false;
         submitBtn.innerHTML = `<span>Confirm Order &bull; Send to Kitchen</span>`;
-        elements.checkoutModalBackdrop.classList.remove("open");
+        closeModalDialog(elements.checkoutModalBackdrop);
         elements.checkoutForm.reset();
 
         elements.displayOrderId.textContent = resolvedOrderId;
@@ -2359,20 +2409,22 @@ function setupEventListeners() {
 
     const mobileToggle = document.getElementById("mobileToggle");
     const navLinks = document.getElementById("navLinks");
+    const closeMobileNav = () => {
+        if (!navLinks || !mobileToggle) return;
+        navLinks.classList.remove("mobile-open");
+        mobileToggle.setAttribute("aria-expanded", "false");
+    };
     if (mobileToggle && navLinks) {
         mobileToggle.addEventListener("click", () => {
-            const isShown = navLinks.style.display === "flex";
-            navLinks.style.display = isShown ? "none" : "flex";
-            if (!isShown) {
-                navLinks.style.flexDirection = "column";
-                navLinks.style.position = "absolute";
-                navLinks.style.top = "100%";
-                navLinks.style.left = "0";
-                navLinks.style.right = "0";
-                navLinks.style.background = "var(--bg-glass-heavy)";
-                navLinks.style.padding = "1.5rem";
-                navLinks.style.backdropFilter = "blur(18px)";
-            }
+            const opening = !navLinks.classList.contains("mobile-open");
+            navLinks.classList.toggle("mobile-open", opening);
+            mobileToggle.setAttribute("aria-expanded", String(opening));
+        });
+        navLinks.querySelectorAll("a, button").forEach(item => {
+            item.addEventListener("click", closeMobileNav);
+        });
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 960) closeMobileNav();
         });
     }
 
@@ -2386,11 +2438,6 @@ function setupEventListeners() {
     if (elements.closeCustomerAuthModal) {
         elements.closeCustomerAuthModal.addEventListener("click", closeCustomerAuthModal);
     }
-    if (elements.customerAuthModalBackdrop) {
-        elements.customerAuthModalBackdrop.addEventListener("click", (e) => {
-            if (e.target === elements.customerAuthModalBackdrop) closeCustomerAuthModal();
-        });
-    }
     if (elements.tabCustLoginBtn) {
         elements.tabCustLoginBtn.addEventListener("click", () => showCustomerAuthForms("login"));
     }
@@ -2398,10 +2445,16 @@ function setupEventListeners() {
         elements.tabCustRegisterBtn.addEventListener("click", () => showCustomerAuthForms("register"));
     }
     if (elements.openCustRegisterFromLogin) {
-        elements.openCustRegisterFromLogin.addEventListener("click", () => showCustomerAuthForms("register"));
+        elements.openCustRegisterFromLogin.addEventListener("click", (e) => {
+            e.preventDefault();
+            showCustomerAuthForms("register");
+        });
     }
     if (elements.openCustLoginFromRegister) {
-        elements.openCustLoginFromRegister.addEventListener("click", () => showCustomerAuthForms("login"));
+        elements.openCustLoginFromRegister.addEventListener("click", (e) => {
+            e.preventDefault();
+            showCustomerAuthForms("login");
+        });
     }
     if (elements.customerLoginForm) {
         elements.customerLoginForm.addEventListener("submit", handleCustomerLogin);
@@ -2522,9 +2575,24 @@ function updateCustomerUI() {
     }
 }
 
+function setCustAuthFeedback(message = "", type = "error") {
+    const box = elements.custAuthFeedback;
+    if (!box) return;
+    if (!message) {
+        box.textContent = "";
+        box.className = "cust-auth-feedback";
+        box.hidden = true;
+        return;
+    }
+    box.textContent = message;
+    box.className = `cust-auth-feedback ${type === "success" ? "is-success" : "is-error"}`;
+    box.hidden = false;
+}
+
 function openCustomerAuthModal(preferredTab = "login") {
     if (!elements.customerAuthModalBackdrop) return;
-    elements.customerAuthModalBackdrop.classList.add("open");
+    setCustAuthFeedback("");
+    openModalDialog(elements.customerAuthModalBackdrop);
 
     if (state.customerToken && state.customerUser) {
         showCustomerProfileView();
@@ -2534,35 +2602,54 @@ function openCustomerAuthModal(preferredTab = "login") {
 }
 
 function closeCustomerAuthModal() {
-    if (elements.customerAuthModalBackdrop) {
-        elements.customerAuthModalBackdrop.classList.remove("open");
-    }
+    closeModalDialog(elements.customerAuthModalBackdrop);
 }
 
 function showCustomerAuthForms(tab = "login") {
-    if (elements.customerAuthTabs) elements.customerAuthTabs.style.display = "grid";
-    if (elements.customerProfileView) elements.customerProfileView.style.display = "none";
+    setCustAuthFeedback("");
+    if (elements.customerAuthTabs) elements.customerAuthTabs.hidden = false;
+    if (elements.customerProfileView) elements.customerProfileView.hidden = true;
 
-    if (tab === "register") {
-        if (elements.tabCustRegisterBtn) elements.tabCustRegisterBtn.classList.add("active");
-        if (elements.tabCustLoginBtn) elements.tabCustLoginBtn.classList.remove("active");
-        if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "flex";
-        if (elements.customerLoginForm) elements.customerLoginForm.style.display = "none";
+    const isRegister = tab === "register";
+    if (elements.custModalSubtitle) elements.custModalSubtitle.textContent = "CUSTOMER PORTAL";
+    if (elements.custModalTitle) {
+        elements.custModalTitle.textContent = isRegister ? "Create Your KJF Account" : "Sign In to Kathi Junction";
+    }
+    if (elements.custModalDesc) {
+        elements.custModalDesc.textContent = isRegister
+            ? "Save delivery details, earn rewards & track live orders."
+            : "Access your past orders, live tracking, and quick checkout.";
+    }
+
+    if (elements.tabCustLoginBtn) {
+        elements.tabCustLoginBtn.classList.toggle("active", !isRegister);
+        elements.tabCustLoginBtn.setAttribute("aria-selected", String(!isRegister));
+    }
+    if (elements.tabCustRegisterBtn) {
+        elements.tabCustRegisterBtn.classList.toggle("active", isRegister);
+        elements.tabCustRegisterBtn.setAttribute("aria-selected", String(isRegister));
+    }
+
+    if (elements.customerRegisterForm) elements.customerRegisterForm.hidden = !isRegister;
+    if (elements.customerLoginForm) elements.customerLoginForm.hidden = isRegister;
+
+    if (isRegister) {
         elements.custRegName?.focus();
     } else {
-        if (elements.tabCustLoginBtn) elements.tabCustLoginBtn.classList.add("active");
-        if (elements.tabCustRegisterBtn) elements.tabCustRegisterBtn.classList.remove("active");
-        if (elements.customerLoginForm) elements.customerLoginForm.style.display = "flex";
-        if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "none";
         elements.custLoginEmail?.focus();
     }
 }
 
 function showCustomerProfileView() {
-    if (elements.customerAuthTabs) elements.customerAuthTabs.style.display = "none";
-    if (elements.customerLoginForm) elements.customerLoginForm.style.display = "none";
-    if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "none";
-    if (elements.customerProfileView) elements.customerProfileView.style.display = "block";
+    setCustAuthFeedback("");
+    if (elements.customerAuthTabs) elements.customerAuthTabs.hidden = true;
+    if (elements.customerLoginForm) elements.customerLoginForm.hidden = true;
+    if (elements.customerRegisterForm) elements.customerRegisterForm.hidden = true;
+    if (elements.customerProfileView) elements.customerProfileView.hidden = false;
+
+    if (elements.custModalSubtitle) elements.custModalSubtitle.textContent = "MEMBER ACCOUNT";
+    if (elements.custModalTitle) elements.custModalTitle.textContent = `Welcome, ${(state.customerUser?.name || "Friend").split(" ")[0]}`;
+    if (elements.custModalDesc) elements.custModalDesc.textContent = "View your order history and track live kitchen updates.";
 
     if (elements.custProfileName) elements.custProfileName.textContent = state.customerUser?.name || "Customer";
     if (elements.custProfileEmail) elements.custProfileEmail.textContent = state.customerUser?.email || "";
@@ -2573,17 +2660,20 @@ function showCustomerProfileView() {
 
 async function handleCustomerLogin(e) {
     e.preventDefault();
+    setCustAuthFeedback("");
     const email = elements.custLoginEmail?.value.trim() || "";
     const password = elements.custLoginPassword?.value || "";
 
     if (!email || !password) {
+        setCustAuthFeedback("Please enter both email and password.");
         showToast("Please enter both email and password.", "error");
+        (email ? elements.custLoginPassword : elements.custLoginEmail)?.focus();
         return;
     }
 
     if (elements.submitCustLoginBtn) {
         elements.submitCustLoginBtn.disabled = true;
-        elements.submitCustLoginBtn.textContent = "SIGNING IN...";
+        elements.submitCustLoginBtn.innerHTML = "<span>Signing In...</span>";
     }
 
     try {
@@ -2597,9 +2687,11 @@ async function handleCustomerLogin(e) {
         if (!res.ok) {
             if (elements.submitCustLoginBtn) {
                 elements.submitCustLoginBtn.disabled = false;
-                elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+                elements.submitCustLoginBtn.innerHTML = "<span>Sign In ↗</span>";
             }
-            showToast(data.message || "Invalid credentials. Please try again.", "error");
+            const errMsg = data.message || "Invalid email or password. Please try again.";
+            setCustAuthFeedback(errMsg);
+            showToast(errMsg, "error");
             return;
         }
 
@@ -2611,7 +2703,7 @@ async function handleCustomerLogin(e) {
         elements.customerLoginForm?.reset();
         if (elements.submitCustLoginBtn) {
             elements.submitCustLoginBtn.disabled = false;
-            elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+            elements.submitCustLoginBtn.innerHTML = "<span>Sign In ↗</span>";
         }
 
         updateCustomerUI();
@@ -2620,31 +2712,39 @@ async function handleCustomerLogin(e) {
     } catch (err) {
         if (elements.submitCustLoginBtn) {
             elements.submitCustLoginBtn.disabled = false;
-            elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+            elements.submitCustLoginBtn.innerHTML = "<span>Sign In ↗</span>";
         }
-        showToast("Login connection error. Make sure backend is running.", "error");
+        const netMsg = "Connection error while signing in. Please try again.";
+        setCustAuthFeedback(netMsg);
+        showToast(netMsg, "error");
     }
 }
 
 async function handleCustomerRegister(e) {
     e.preventDefault();
+    setCustAuthFeedback("");
     const name = elements.custRegName?.value.trim() || "";
     const phone = elements.custRegPhone?.value.trim() || "";
     const email = elements.custRegEmail?.value.trim() || "";
     const password = elements.custRegPassword?.value || "";
 
     if (!name || !email || !password) {
-        showToast("Please fill in name, email and password.", "error");
+        const msg = "Please fill in your name, email, and password.";
+        setCustAuthFeedback(msg);
+        showToast(msg, "error");
         return;
     }
     if (password.length < 6) {
-        showToast("Password must be at least 6 characters.", "error");
+        const msg = "Password must be at least 6 characters.";
+        setCustAuthFeedback(msg);
+        showToast(msg, "error");
+        elements.custRegPassword?.focus();
         return;
     }
 
     if (elements.submitCustRegBtn) {
         elements.submitCustRegBtn.disabled = true;
-        elements.submitCustRegBtn.textContent = "CREATING ACCOUNT...";
+        elements.submitCustRegBtn.innerHTML = "<span>Creating Account...</span>";
     }
 
     try {
@@ -2658,9 +2758,11 @@ async function handleCustomerRegister(e) {
         if (!res.ok) {
             if (elements.submitCustRegBtn) {
                 elements.submitCustRegBtn.disabled = false;
-                elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+                elements.submitCustRegBtn.innerHTML = "<span>Create Customer Account ↗</span>";
             }
-            showToast(data.message || "Could not register account.", "error");
+            const errMsg = data.message || "Could not register account.";
+            setCustAuthFeedback(errMsg);
+            showToast(errMsg, "error");
             return;
         }
 
@@ -2672,7 +2774,7 @@ async function handleCustomerRegister(e) {
         elements.customerRegisterForm?.reset();
         if (elements.submitCustRegBtn) {
             elements.submitCustRegBtn.disabled = false;
-            elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+            elements.submitCustRegBtn.innerHTML = "<span>Create Customer Account ↗</span>";
         }
 
         updateCustomerUI();
@@ -2681,9 +2783,11 @@ async function handleCustomerRegister(e) {
     } catch (err) {
         if (elements.submitCustRegBtn) {
             elements.submitCustRegBtn.disabled = false;
-            elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+            elements.submitCustRegBtn.innerHTML = "<span>Create Customer Account ↗</span>";
         }
-        showToast("Registration connection error.", "error");
+        const netMsg = "Registration connection error. Please try again.";
+        setCustAuthFeedback(netMsg);
+        showToast(netMsg, "error");
     }
 }
 
