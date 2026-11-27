@@ -19,9 +19,9 @@
  * - Currency: ₹ INR throughout
  */
 
-const API_BASE = window.location.origin.includes("5173") 
-    ? "http://localhost:5001/api" 
-    : (window.location.origin.startsWith("http") ? `${window.location.origin}/api` : "http://localhost:5001/api");
+const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
+    ? "/api"
+    : (window.location.port === "5173" || window.location.port === "3000" ? "http://localhost:5001/api" : "/api");
 
 // Full Authentic Kathi Junction (KJF) Repertoire from Official Menu
 const KJF_MENU_ITEMS = [
@@ -1841,14 +1841,15 @@ async function checkBackendHealth() {
         const res = await fetch(`${API_BASE}/health`, { method: "GET" });
         if (res.ok) {
             const data = await res.json();
-            const label = data.database === "connected"
-                ? "KJF Kitchen + MongoDB Live (:5001)"
-                : "KJF API Connected (:5001, DB Fallback)";
+            const isLive = data.database === "connected" || data.db === "connected";
+            const label = isLive
+                ? "KJF Kitchen + MongoDB Live"
+                : "KJF API Connected (DB Standby)";
             elements.backendStatus.innerHTML = `
                 <span class="status-dot online"></span>
                 <span style="color: var(--success);">${label}</span>
             `;
-            if (data.database === "connected") {
+            if (isLive) {
                 await syncMenuWithBackend();
             }
         } else {
