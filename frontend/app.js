@@ -1703,21 +1703,22 @@ function resolveOrderStatusInfo(statusString) {
             isCancelled: true
         };
     }
-    if (s.includes("deliver") || s === "completed" || s === "done") {
-        return {
-            index: 4,
-            label: "Delivered",
-            time: "Delivered",
-            pillClass: "status-completed",
-            isCancelled: false
-        };
-    }
-    if (s.includes("out") || s.includes("dispatch") || s === "ready" || s.includes("way")) {
+    // Check "out for delivery" FIRST so "delivery" does not falsely match "delivered"
+    if (s.includes("out") || s.includes("dispatch") || s === "ready" || s.includes("way") || s.includes("on_the_way")) {
         return {
             index: 3,
             label: "Out for Delivery",
             time: "10 min",
             pillClass: "status-ready",
+            isCancelled: false
+        };
+    }
+    if (s === "delivered" || s === "completed" || s === "done" || (s.includes("deliver") && !s.includes("out"))) {
+        return {
+            index: 4,
+            label: "Delivered",
+            time: "Delivered",
+            pillClass: "status-completed",
             isCancelled: false
         };
     }
