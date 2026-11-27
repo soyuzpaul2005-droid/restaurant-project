@@ -72,7 +72,7 @@ export function createApp() {
     app.use("/api", apiLimiter);
 
     // Fast Health Check Endpoint for 24/7 cloud uptime monitoring
-    app.get("/api/health", (req, res) => {
+    app.get(["/api/health", "/health"], (req, res) => {
         const dbConnected = isDBConnected();
         res.status(200).json({
             status: "ok",
