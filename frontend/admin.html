@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner & Kitchen Admin Portal &bull; Kathi Junction KJF</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #161915;
+            --bg-surface: #1C261B;
+            --bg-card: #1B231A;
+            --bg-card-hover: #243023;
+            --border-subtle: rgba(245, 239, 230, 0.1);
+            --border-gold: rgba(232, 155, 60, 0.35);
+            --gold-primary: #E89B3C;
+            --gold-bright: #F5EFE6;
+            --text-primary: #F5EFE6;
+            --text-secondary: rgba(245, 239, 230, 0.72);
+            --text-muted: rgba(245, 239, 230, 0.45);
+            --success: #10B981;
+            --warning: #E89B3C;
+            --info: #3B82F6;
+            --danger: #EF4444;
+            --radius-md: 0px;
+            --radius-lg: 0px;
+            --radius-full: 0px;
+            --font-display: 'Plus Jakarta Sans', sans-serif;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: var(--gold-bright);
+        }
+
+        .tab-btn, .btn, .status-badge, .nav-item, input, select, textarea, th {
+            font-family: var(--font-mono);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Nav */
+        .admin-nav {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.85rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .admin-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        .admin-brand-crest {
+            font-size: 1.4rem;
+        }
+        .admin-brand-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        .admin-brand-sub {
+            font-size: 0.68rem;
+            color: var(--gold-bright);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .view-site-link {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            text-decoration: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-subtle);
+            transition: all 0.2s ease;
+        }
+        .view-site-link:hover {
+            color: var(--gold-bright);
+            border-color: var(--border-gold);
+        }
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.12);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 0.4rem 0.9rem;
+            border-radius: var(--radius-full);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        /* Container & Tabs */
+        .admin-container {
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.75rem 1.25rem 4rem;
+            flex: 1;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 0.6rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.75rem;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+            font-weight: 600;
+            padding: 0.55rem 1.2rem;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .tab-btn.active {
+            color: #0D0D0D;
+            background: var(--gold-primary);
+        }
+        .tab-badge {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.1rem 0.45rem;
+            border-radius: var(--radius-full);
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* Summary Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+        .stat-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .stat-icon {
+            font-size: 2rem;
+            opacity: 0.8;
+        }
+
+        /* Order Queue */
+        .queue-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .queue-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .queue-filter-select {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.45rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .refresh-pill {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .pulse-indicator {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.2rem;
+        }
+        .order-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .order-card.status-Pending {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-card) 40%);
+        }
+        .order-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+        .order-num {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .order-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .status-badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-Pending, .badge-pending { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-Preparing, .badge-preparing { background: rgba(59, 130, 246, 0.15); color: #60A5FA; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-Out_for_Delivery, .badge-out_for_delivery { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .badge-Delivered, .badge-completed { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-Cancelled, .badge-cancelled { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        .customer-meta {
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .cust-name {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .cust-phone {
+            color: var(--gold-bright);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .cust-address {
+            margin-top: 0.35rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .items-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-qty {
+            font-weight: 700;
+            color: var(--gold-bright);
+            margin-right: 0.35rem;
+        }
+
+        .order-footer-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.75rem;
+            margin-top: auto;
+        }
+        .order-total-amount {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--gold-bright);
+        }
+        .order-pay-pill {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .action-btns-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            flex: 1;
+            text-align: center;
+        }
+        .btn-preparing { background: #2563EB; color: #FFF; }
+        .btn-preparing:hover { background: #1D4ED8; }
+        .btn-dispatch { background: #7C3AED; color: #FFF; }
+        .btn-dispatch:hover { background: #6D28D9; }
+        .btn-deliver { background: #059669; color: #FFF; }
+        .btn-deliver:hover { background: #047857; }
+        .btn-cancel { background: transparent; border-color: rgba(239, 68, 68, 0.4); color: #EF4444; flex: 0 0 auto; }
+        .btn-cancel:hover { background: rgba(239, 68, 68, 0.15); }
+
+        /* Menu Management Tab */
+        .menu-top-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .menu-search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.55rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            min-width: 260px;
+        }
+        .btn-add-dish {
+            background: linear-gradient(135deg, #F3DE8A, #D4AF37);
+            color: #0A0A0A;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: transform 0.2s ease;
+        }
+        .btn-add-dish:hover {
+            transform: translateY(-2px);
+        }
+
+        .dishes-table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow-x: auto;
+        }
+        table.dishes-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+        table.dishes-table th {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.9rem 1.1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle);
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+        }
+        table.dishes-table td {
+            padding: 0.9rem 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+        table.dishes-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .dish-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #252530;
+        }
+        .dish-name-cell {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .dish-desc-sub {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            max-width: 280px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stock-toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .stock-toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .stock-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #374151;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .stock-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .stock-slider {
+            background-color: var(--success);
+        }
+        input:checked + .stock-slider:before {
+            transform: translateX(20px);
+        }
+        .stock-label {
+            font-size: 0.76rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+        .stock-in { color: var(--success); }
+        .stock-out { color: var(--danger); }
+
+        .btn-icon-action {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-icon-action:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--border-gold);
+        }
+        .btn-delete {
+            color: #EF4444;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .btn-delete:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* Login Card */
+        .login-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            padding: 1.5rem;
+        }
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2rem;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        .login-logo {
+            font-size: 2.2rem;
+            margin-bottom: 0.6rem;
+        }
+        .login-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+        .login-sub {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.75rem;
+        }
+        .form-group-admin {
+            text-align: left;
+            margin-bottom: 1.1rem;
+        }
+        .form-group-admin label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .form-group-admin input {
+            width: 100%;
+            background: #111116;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .form-group-admin input:focus {
+            border-color: var(--gold-primary);
+        }
+        .btn-login-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #F3DE8A, #D4AF37);
+            color: #0A0A0A;
+            border: none;
+            padding: 0.85rem;
+            border-radius: var(--radius-full);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+        .btn-login-submit:hover {
+            transform: translateY(-2px);
+        }
+        .login-demo-hint {
+            margin-top: 1.25rem;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.6rem;
+            border-radius: var(--radius-md);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.75rem;
+            position: relative;
+        }
+        .modal-box-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.75rem;
+        }
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .modal-form .form-group-admin textarea {
+            width: 100%;
+            background: #111116;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            outline: none;
+            resize: vertical;
+        }
+        .form-check-row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+        .form-check-label {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* Toast Alert */
+        .admin-toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+        .admin-toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            color: var(--text-primary);
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.88rem;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Admin Nav -->
+    <header class="admin-nav">
+        <a href="admin.html" class="admin-brand">
+            <span class="admin-brand-crest">👑</span>
+            <div>
+                <div class="admin-brand-title">KATHI JUNCTION</div>
+                <div class="admin-brand-sub">Owner & Kitchen Portal</div>
+            </div>
+        </a>
+
+        <div class="nav-actions" id="navActions" style="display: none;">
+            <span id="adminGreeting" style="font-size: 0.82rem; color: var(--text-secondary);"></span>
+            <a href="index.html" class="view-site-link">&larr; Customer Site</a>
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <!-- Login View -->
+    <div class="login-wrap" id="loginView">
+        <div class="login-card">
+            <div class="login-logo">👑</div>
+            <h2 class="login-title">KJF Admin Portal</h2>
+            <p class="login-sub">Sign in to manage live orders and menu inventory.</p>
+
+            <form id="adminLoginForm">
+                <div class="form-group-admin">
+                    <label for="adminEmail">Email / Username</label>
+                    <input type="text" id="adminEmail" required placeholder="admin@restaurant.com" value="admin@restaurant.com">
+                </div>
+                <div class="form-group-admin">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" required placeholder="••••••••" value="admin123">
+                </div>
+                <button type="submit" class="btn-login-submit" id="loginSubmitBtn">
+                    <span>Sign In to Dashboard &rarr;</span>
+                </button>
+            </form>
+
+            <div class="login-demo-hint">
+                Default: <strong>admin@restaurant.com</strong> / <strong>admin123</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard View -->
+    <main class="admin-container" id="dashboardView" style="display: none;">
+        <!-- Tab Bar -->
+        <nav class="tab-bar">
+            <button class="tab-btn active" id="tabOrdersBtn">
+                <span>📋 Live Order Queue</span>
+                <span class="tab-badge" id="activeOrdersBadge">0</span>
+            </button>
+            <button class="tab-btn" id="tabMenuBtn">
+                <span>🍱 Menu & Stock Manager</span>
+            </button>
+        </nav>
+
+        <!-- Live Orders Section -->
+        <section id="ordersSection">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Today's Orders</div>
+                        <div class="stat-value" id="statTodayOrders">0</div>
+                    </div>
+                    <div class="stat-icon">📦</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Today's Revenue</div>
+                        <div class="stat-value" id="statTodayRevenue">₹0</div>
+                    </div>
+                    <div class="stat-icon" style="color: var(--gold-bright);">₹</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Active Orders</div>
+                        <div class="stat-value" id="statActiveOrders" style="color: #60A5FA;">0</div>
+                    </div>
+                    <div class="stat-icon">🔥</div>
+                </div>
+            </div>
+
+            <!-- Queue Toolbar -->
+            <div class="queue-header-bar">
+                <div class="queue-title">
+                    <span>Live Kitchen Feed</span>
+                    <div class="refresh-pill">
+                        <span class="pulse-indicator"></span>
+                        <span>Auto-syncs every 10s</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.6rem; align-items: center;">
+                    <select class="queue-filter-select" id="orderStatusFilter">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending (New)</option>
+                        <option value="Preparing">Preparing</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <button class="btn-icon-action" id="manualRefreshBtn">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <!-- Orders Grid -->
+            <div class="orders-grid" id="ordersGrid">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Menu Management Section -->
+        <section id="menuSection" style="display: none;">
+            <div class="menu-top-toolbar">
+                <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" class="menu-search-input" id="menuSearchInput" placeholder="Search dishes by name or description...">
+                    <select class="queue-filter-select" id="menuCategoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="KJF Special Rolls">KJF Special Rolls</option>
+                        <option value="Kebabs & Tikkas">Kebabs & Tikkas</option>
+                        <option value="Seekh Kebab">Seekh Kebab</option>
+                        <option value="Shawarma">Shawarma</option>
+                        <option value="Momos & Fries">Momos & Fries</option>
+                        <option value="Tea & Coffee">Tea & Coffee</option>
+                    </select>
+                </div>
+                <button class="btn-add-dish" id="openAddDishModalBtn">
+                    <span>+ Add New Dish</span>
+                </button>
+            </div>
+
+            <div class="dishes-table-container">
+                <table class="dishes-table">
+                    <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Diet</th>
+                            <th>In Stock / Out of Stock</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dishesTableBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add/Edit Dish Modal -->
+    <div class="modal-overlay" id="dishModalOverlay">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3 id="dishModalTitle">Add New Dish</h3>
+                <button class="close-btn" id="closeDishModalBtn">&times;</button>
+            </div>
+
+            <form id="dishForm" class="modal-form">
+                <input type="hidden" id="dishFormId">
+                <div class="form-group-admin">
+                    <label for="dishName">Dish Name *</label>
+                    <input type="text" id="dishName" required placeholder="e.g. Mutton Galouti Roll">
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="dishCategory">Category *</label>
+                    <select class="queue-filter-select" id="dishCategory" style="width: 100%;">
+                        <option value="KJF Special Rolls">KJF Special Rolls</option>
+                        <option value="Kebabs & Tikkas">Kebabs & Tikkas</option>
+                        <option value="Seekh Kebab">Seekh Kebab</option>
+                        <option value="Shawarma">Shawarma</option>
+                        <option value="Momos & Fries">Momos & Fries</option>
+                        <option value="Tea & Coffee">Tea & Coffee</option>
+                    </select>
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="dishPrice">Price (₹ INR) *</label>
+                    <input type="number" id="dishPrice" required min="0" placeholder="120">
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="dishDescription">Description</label>
+                    <textarea id="dishDescription" rows="2" placeholder="Tender char-grilled filling wrapped in crisp golden paratha..."></textarea>
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="dishImageUrl">Image URL</label>
+                    <input type="url" id="dishImageUrl" placeholder="https://images.unsplash.com/...">
+                </div>
+
+                <div class="form-check-row">
+                    <label class="form-check-label">
+                        <input type="checkbox" id="dishIsVeg">
+                        <span>Vegetarian 🍃</span>
+                    </label>
+                    <label class="form-check-label">
+                        <input type="checkbox" id="dishIsChefSpecial">
+                        <span>Chef's Special ⭐</span>
+                    </label>
+                    <label class="form-check-label">
+                        <input type="checkbox" id="dishIsAvailable" checked>
+                        <span>In Stock (Available)</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-login-submit" id="saveDishBtn">Save Dish</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="admin-toast-container" id="adminToastContainer"></div>
+
+    <script>
+        const API_BASE = "http://localhost:5001/api";
+        let adminToken = localStorage.getItem("kjf_admin_token") || null;
+        let allOrders = [];
+        let allDishes = [];
+        let orderPollInterval = null;
+        let prevPendingCount = 0;
+
+        // Elements
+        const loginView = document.getElementById("loginView");
+        const dashboardView = document.getElementById("dashboardView");
+        const navActions = document.getElementById("navActions");
+        const adminGreeting = document.getElementById("adminGreeting");
+        const logoutBtn = document.getElementById("logoutBtn");
+        const adminLoginForm = document.getElementById("adminLoginForm");
+
+        const tabOrdersBtn = document.getElementById("tabOrdersBtn");
+        const tabMenuBtn = document.getElementById("tabMenuBtn");
+        const ordersSection = document.getElementById("ordersSection");
+        const menuSection = document.getElementById("menuSection");
+
+        const statTodayOrders = document.getElementById("statTodayOrders");
+        const statTodayRevenue = document.getElementById("statTodayRevenue");
+        const statActiveOrders = document.getElementById("statActiveOrders");
+        const activeOrdersBadge = document.getElementById("activeOrdersBadge");
+
+        const ordersGrid = document.getElementById("ordersGrid");
+        const orderStatusFilter = document.getElementById("orderStatusFilter");
+        const manualRefreshBtn = document.getElementById("manualRefreshBtn");
+
+        const dishesTableBody = document.getElementById("dishesTableBody");
+        const menuSearchInput = document.getElementById("menuSearchInput");
+        const menuCategoryFilter = document.getElementById("menuCategoryFilter");
+        const openAddDishModalBtn = document.getElementById("openAddDishModalBtn");
+
+        const dishModalOverlay = document.getElementById("dishModalOverlay");
+        const closeDishModalBtn = document.getElementById("closeDishModalBtn");
+        const dishForm = document.getElementById("dishForm");
+        const dishModalTitle = document.getElementById("dishModalTitle");
+
+        // Audio notification for new orders
+        function playChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15); // A5
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (_) {}
+        }
+
+        function showAdminToast(msg, type = "info") {
+            const container = document.getElementById("adminToastContainer");
+            const toast = document.createElement("div");
+            toast.className = "admin-toast";
+            toast.innerHTML = `<span>👑</span><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Auth Check
+        function checkAuth() {
+            if (adminToken) {
+                loginView.style.display = "none";
+                dashboardView.style.display = "block";
+                navActions.style.display = "flex";
+                adminGreeting.textContent = localStorage.getItem("kjf_admin_email") || "Admin";
+                loadDashboardData();
+                startPolling();
+            } else {
+                loginView.style.display = "flex";
+                dashboardView.style.display = "none";
+                navActions.style.display = "none";
+                stopPolling();
+            }
+        }
+
+        // Login Handler
+        adminLoginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value.trim();
+            const submitBtn = document.getElementById("loginSubmitBtn");
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Verifying...";
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Invalid login credentials", "error");
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "Sign In to Dashboard →";
+                    return;
+                }
+
+                adminToken = data.token;
+                localStorage.setItem("kjf_admin_token", data.token);
+                localStorage.setItem("kjf_admin_email", data.admin?.email || email);
+                showAdminToast("Welcome to KJF Kitchen Dashboard!", "success");
+                checkAuth();
+            } catch (err) {
+                showAdminToast("Server unreachable. Please verify backend is running on 5001.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Sign In to Dashboard →";
+            }
+        });
+
+        // Logout Handler
+        logoutBtn.addEventListener("click", () => {
+            adminToken = null;
+            localStorage.removeItem("kjf_admin_token");
+            localStorage.removeItem("kjf_admin_email");
+            showAdminToast("Logged out successfully");
+            checkAuth();
+        });
+
+        // Tab Navigation
+        tabOrdersBtn.addEventListener("click", () => {
+            tabOrdersBtn.classList.add("active");
+            tabMenuBtn.classList.remove("active");
+            ordersSection.style.display = "block";
+            menuSection.style.display = "none";
+        });
+        tabMenuBtn.addEventListener("click", () => {
+            tabMenuBtn.classList.add("active");
+            tabOrdersBtn.classList.remove("active");
+            ordersSection.style.display = "none";
+            menuSection.style.display = "block";
+            fetchDishes();
+        });
+
+        // Polling loop
+        function startPolling() {
+            stopPolling();
+            orderPollInterval = setInterval(fetchOrders, 10000);
+        }
+        function stopPolling() {
+            if (orderPollInterval) clearInterval(orderPollInterval);
+        }
+
+        async function loadDashboardData() {
+            await Promise.all([fetchOrders(), fetchDishes()]);
+        }
+
+        // Fetch Orders & Stats
+        async function fetchOrders() {
+            if (!adminToken) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/orders`, {
+                    headers: { Authorization: `Bearer ${adminToken}` }
+                });
+                if (res.status === 401 || res.status === 403) {
+                    logoutBtn.click();
+                    return;
+                }
+                const data = await res.json();
+                if (data.success) {
+                    allOrders = data.orders || [];
+
+                    // Stats
+                    statTodayOrders.textContent = data.stats?.todayOrders ?? 0;
+                    statTodayRevenue.textContent = `₹${(data.stats?.todayRevenue ?? 0).toLocaleString("en-IN")}`;
+                    statActiveOrders.textContent = data.stats?.activeOrders ?? 0;
+                    activeOrdersBadge.textContent = data.stats?.activeOrders ?? 0;
+
+                    // Check for new pending order chime
+                    const currentPending = allOrders.filter(o => o.status === "Pending" || o.status === "pending").length;
+                    if (currentPending > prevPendingCount && prevPendingCount !== 0) {
+                        playChime();
+                        showAdminToast(`🔔 New Order arrived in kitchen! Total pending: ${currentPending}`);
+                    }
+                    prevPendingCount = currentPending;
+
+                    renderOrders();
+                }
+            } catch (err) {
+                console.error("Order poll error:", err);
+            }
+        }
+
+        // Render Orders
+        function renderOrders() {
+            const filterVal = orderStatusFilter.value;
+            const filtered = allOrders.filter(o => {
+                if (filterVal === "all") return true;
+                return (o.status || "").toLowerCase() === filterVal.toLowerCase();
+            });
+
+            if (filtered.length === 0) {
+                ordersGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; padding: 3rem; text-align: center; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-subtle);">
+                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🍳</div>
+                        <h3>No orders found in queue</h3>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem;">Orders placed by customers will automatically appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersGrid.innerHTML = filtered.map(order => {
+                const orderNum = order.orderNumber || order.orderCode || `ORD-${order._id.slice(-4)}`;
+                const status = order.status || "Pending";
+                const isDelivery = (order.orderType || "").toLowerCase() !== "pickup";
+                const items = order.items || [];
+                const total = order.totalAmount || order.total || 0;
+                const timeAgo = formatTimeAgo(new Date(order.createdAt));
+                const statusBadgeClass = `badge-${status.replace(/\s+/g, '_')}`;
+
+                let actionBtns = "";
+                const normStatus = status.toLowerCase();
+
+                if (normStatus === "pending") {
+                    actionBtns = `
+                        <button class="btn-action btn-preparing" onclick="updateStatus('${order._id}', 'Preparing')">🍳 Start Preparing</button>
+                        <button class="btn-action btn-cancel" onclick="updateStatus('${order._id}', 'Cancelled')">Cancel</button>
+                    `;
+                } else if (normStatus === "preparing") {
+                    actionBtns = `
+                        <button class="btn-action btn-dispatch" onclick="updateStatus('${order._id}', 'Out for Delivery')">🛵 Dispatch Order</button>
+                        <button class="btn-action btn-cancel" onclick="updateStatus('${order._id}', 'Cancelled')">Cancel</button>
+                    `;
+                } else if (normStatus === "out for delivery" || normStatus === "out_for_delivery" || normStatus === "ready") {
+                    actionBtns = `
+                        <button class="btn-action btn-deliver" onclick="updateStatus('${order._id}', 'Delivered')">✅ Mark Delivered</button>
+                    `;
+                } else {
+                    actionBtns = `<span style="font-size: 0.78rem; color: var(--text-muted);">Completed</span>`;
+                }
+
+                return `
+                    <div class="order-card status-${status}">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-num">${orderNum}</div>
+                                <div class="order-time">${timeAgo} &bull; ${isDelivery ? "🛵 Delivery" : "🏬 Pickup"}</div>
+                            </div>
+                            <span class="status-badge ${statusBadgeClass}">${status}</span>
+                        </div>
+
+                        <div class="customer-meta">
+                            <div>
+                                <span class="cust-name">${order.customerName || "Customer"}</span>
+                                ${order.customerPhone ? `<a href="tel:${order.customerPhone}" class="cust-phone">📞 ${order.customerPhone}</a>` : ""}
+                            </div>
+                            ${isDelivery && order.deliveryAddress ? `<div class="cust-address">📍 ${order.deliveryAddress}</div>` : ""}
+                            ${order.notes ? `<div style="margin-top: 0.35rem; color: var(--gold-bright); font-size: 0.74rem;">📝 Note: "${order.notes}"</div>` : ""}
+                        </div>
+
+                        <ul class="items-list">
+                            ${items.map(it => `
+                                <li class="item-row">
+                                    <span><span class="item-qty">${it.quantity}x</span> ${it.name}</span>
+                                    <span>₹${(it.price || it.unitPrice || 0) * it.quantity}</span>
+                                </li>
+                            `).join("")}
+                        </ul>
+
+                        <div class="order-footer-row">
+                            <div>
+                                <div class="order-total-amount">₹${total}</div>
+                                <div class="order-pay-pill">${order.paymentMethod || "COD"} &bull; ${order.paymentStatus || "pending"}</div>
+                            </div>
+                            <div class="action-btns-group">
+                                ${actionBtns}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Advance Order Status
+        window.updateStatus = async function(orderId, newStatus) {
+            try {
+                const res = await fetch(`${API_BASE}/admin/orders/${orderId}/status`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Failed to update order status", "error");
+                    return;
+                }
+                showAdminToast(`Order status updated to "${newStatus}"!`, "success");
+                await fetchOrders();
+            } catch (err) {
+                showAdminToast("Failed to connect to backend", "error");
+            }
+        };
+
+        // Fetch Dishes
+        async function fetchDishes() {
+            try {
+                const res = await fetch(`${API_BASE}/menu?includeUnavailable=true`, {
+                    headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : {}
+                });
+                const data = await res.json();
+                if (data.success) {
+                    allDishes = data.items || [];
+                    renderDishes();
+                }
+            } catch (err) {
+                console.error("Fetch dishes error:", err);
+            }
+        }
+
+        // Render Dishes Table
+        function renderDishes() {
+            const query = (menuSearchInput.value || "").toLowerCase().trim();
+            const cat = menuCategoryFilter.value;
+
+            const filtered = allDishes.filter(d => {
+                const matchCat = cat === "all" || (d.categoryName === cat || d.category?.name === cat);
+                const matchQuery = !query || d.name.toLowerCase().includes(query) || (d.description || "").toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                dishesTableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">No dishes match your filter.</td></tr>`;
+                return;
+            }
+
+            dishesTableBody.innerHTML = filtered.map(dish => {
+                const isAvail = dish.isAvailable !== false;
+                const catName = dish.categoryName || dish.category?.name || "KJF Specials";
+                const isVeg = dish.isVegetarian;
+                const img = dish.imageUrl || "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=120&q=80";
+
+                return `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <img src="${img}" alt="${dish.name}" class="dish-thumb" onerror="this.src='https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=120&q=80'">
+                                <div>
+                                    <div class="dish-name-cell">${dish.name} ${dish.isChefSpecial ? '⭐' : ''}</div>
+                                    <div class="dish-desc-sub">${dish.description || ''}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span style="color: var(--text-secondary);">${catName}</span></td>
+                        <td><strong style="color: var(--gold-bright);">₹${dish.price}</strong></td>
+                        <td>
+                            <span style="font-size: 0.76rem; font-weight: 700; color: ${isVeg ? '#10B981' : '#EF4444'};">
+                                ${isVeg ? '🍃 Veg' : '🍗 Non-Veg'}
+                            </span>
+                        </td>
+                        <td>
+                            <label class="stock-toggle-switch">
+                                <input type="checkbox" ${isAvail ? 'checked' : ''} onchange="toggleDishStock('${dish._id || dish.id}', this.checked)">
+                                <span class="stock-slider"></span>
+                            </label>
+                            <span class="stock-label ${isAvail ? 'stock-in' : 'stock-out'}">
+                                ${isAvail ? 'In Stock' : 'Out of Stock'}
+                            </span>
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn-icon-action" onclick="openEditDishModal('${dish._id || dish.id}')">✏️ Edit</button>
+                            <button class="btn-icon-action btn-delete" onclick="deleteDish('${dish._id || dish.id}', '${dish.name.replace(/'/g, "\\'")}')">🗑️ Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        // Toggle Stock
+        window.toggleDishStock = async function(dishId, newAvail) {
+            try {
+                const res = await fetch(`${API_BASE}/admin/menu/${dishId}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify({ isAvailable: newAvail })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Failed to update stock", "error");
+                    fetchDishes();
+                    return;
+                }
+                showAdminToast(`${data.item?.name || 'Dish'} is now ${newAvail ? 'In Stock' : 'Out of Stock'}!`, "success");
+                fetchDishes();
+            } catch (err) {
+                showAdminToast("Connection error while updating stock", "error");
+            }
+        };
+
+        // Open Add Modal
+        openAddDishModalBtn.addEventListener("click", () => {
+            dishForm.reset();
+            document.getElementById("dishFormId").value = "";
+            dishModalTitle.textContent = "Add New Dish to Menu";
+            document.getElementById("dishIsAvailable").checked = true;
+            dishModalOverlay.classList.add("open");
+        });
+
+        // Open Edit Modal
+        window.openEditDishModal = function(dishId) {
+            const dish = allDishes.find(d => String(d._id) === String(dishId) || String(d.id) === String(dishId));
+            if (!dish) return;
+
+            document.getElementById("dishFormId").value = dish._id || dish.id;
+            document.getElementById("dishName").value = dish.name;
+            document.getElementById("dishCategory").value = dish.categoryName || dish.category?.name || "KJF Special Rolls";
+            document.getElementById("dishPrice").value = dish.price;
+            document.getElementById("dishDescription").value = dish.description || "";
+            document.getElementById("dishImageUrl").value = dish.imageUrl || "";
+            document.getElementById("dishIsVeg").checked = Boolean(dish.isVegetarian);
+            document.getElementById("dishIsChefSpecial").checked = Boolean(dish.isChefSpecial);
+            document.getElementById("dishIsAvailable").checked = dish.isAvailable !== false;
+
+            dishModalTitle.textContent = `Edit "${dish.name}"`;
+            dishModalOverlay.classList.add("open");
+        };
+
+        closeDishModalBtn.addEventListener("click", () => {
+            dishModalOverlay.classList.remove("open");
+        });
+
+        // Save Dish (Add or Update)
+        dishForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById("dishFormId").value;
+            const payload = {
+                name: document.getElementById("dishName").value.trim(),
+                categoryName: document.getElementById("dishCategory").value,
+                price: parseFloat(document.getElementById("dishPrice").value),
+                description: document.getElementById("dishDescription").value.trim(),
+                imageUrl: document.getElementById("dishImageUrl").value.trim(),
+                isVegetarian: document.getElementById("dishIsVeg").checked,
+                isChefSpecial: document.getElementById("dishIsChefSpecial").checked,
+                isAvailable: document.getElementById("dishIsAvailable").checked
+            };
+
+            const url = editId ? `${API_BASE}/admin/menu/${editId}` : `${API_BASE}/admin/menu`;
+            const method = editId ? "PUT" : "POST";
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Failed to save dish", "error");
+                    return;
+                }
+
+                showAdminToast(editId ? `Dish "${payload.name}" updated!` : `Dish "${payload.name}" added to menu!`, "success");
+                dishModalOverlay.classList.remove("open");
+                fetchDishes();
+            } catch (err) {
+                showAdminToast("Network error while saving dish", "error");
+            }
+        });
+
+        // Delete Dish
+        window.deleteDish = async function(dishId, dishName) {
+            if (!confirm(`Are you sure you want to permanently delete "${dishName}" from the menu?`)) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/admin/menu/${dishId}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${adminToken}` }
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Failed to delete dish", "error");
+                    return;
+                }
+                showAdminToast(`"${dishName}" deleted successfully!`, "info");
+                fetchDishes();
+            } catch (err) {
+                showAdminToast("Connection error while deleting dish", "error");
+            }
+        };
+
+        // Filter events
+        orderStatusFilter.addEventListener("change", renderOrders);
+        manualRefreshBtn.addEventListener("click", () => {
+            fetchOrders();
+            showAdminToast("Live orders queue refreshed");
+        });
+        menuSearchInput.addEventListener("input", renderDishes);
+        menuCategoryFilter.addEventListener("change", renderDishes);
+
+        function formatTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return "Just now";
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            return date.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+        }
+
+        // Boot
+        checkAuth();
+    </script>
+</body>
+</html>

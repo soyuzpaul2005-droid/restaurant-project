@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KATHI JUNCTION | Rolls That Rock &bull; KJF</title>
+    <meta name="description" content="KJF Kathi Junction - Rolls That Rock! Same Spice! Bigger Smiles! Tandoori Kebabs, Kathi Rolls, Shawarma, Momos, and Kadak Chai. Order now on +91 76030 57090.">
+    <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261127_fix_roll_image">
+</head>
+<body>
+    <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
+    <canvas id="smokeCanvas" class="smoke-canvas" aria-hidden="true"></canvas>
+
+    <!-- Tactile Street-Atelier Noise Texture Overlay -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- Navigation Header (Sleek Horizontal Bar matching Luz de Agave) -->
+    <header class="site-header" id="header">
+        <div class="header-container">
+            <!-- Left: Brand Logo & Subtitle in Space Mono -->
+            <a href="#" class="brand-logo">
+                <span class="logo-crest">👑</span>
+                <div class="brand-text-group">
+                    <span class="logo-text">KATHI JUNCTION</span>
+                    <span class="logo-sub">ROLLS THAT ROCK &bull; SAME SPICE!</span>
+                </div>
+            </a>
+
+            <!-- Center: Clean Spaced Uppercase Links in Space Mono -->
+            <nav class="nav-links" id="navLinks">
+                <a href="#menu" class="nav-link active">THE MENU</a>
+                <a href="#combos" class="nav-link">SPECIAL COMBOS</a>
+                <a href="#story" class="nav-link">OUR STORY</a>
+                <a href="#tracker" class="nav-link">TRACK ORDER</a>
+                <button type="button" class="nav-link nav-link-customer" id="navCustomerBtn">SIGN IN</button>
+                <a href="admin.html" class="nav-link nav-link-admin">ADMIN</a>
+            </nav>
+
+            <!-- Right: Search, Sound, Basket & Sharp Rectangular CTA -->
+            <div class="header-actions">
+                <!-- Customer Account Button -->
+                <button class="nav-icon-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </button>
+
+                <!-- Search Button -->
+                <button class="nav-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+
+                <!-- Soundscape Sizzle Toggle (Sleek Minimal) -->
+                <button class="nav-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
+                    <span class="audio-bars">
+                        <span></span><span></span><span></span><span></span>
+                    </span>
+                </button>
+
+                <!-- Smoke Mode Indicator (Hidden helper for script state) -->
+                <div id="smokeTogglePill" style="display:none;" aria-hidden="true">
+                    <span id="smokeModeText">TANDOOR</span>
+                </div>
+
+                <!-- Minimal Shopping Bag / Basket Icon with Count -->
+                <button class="cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="cart-count-badge" id="cartCount">0</span>
+                </button>
+
+                <!-- Sharp Rectangular Outlined CTA: ORDER PICKUP ↗ -->
+                <a href="tel:+917603057090" class="nav-cta-btn">
+                    <span>ORDER PICKUP ↗</span>
+                </a>
+
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Full-Bleed Asymmetric Hero Section (Luz de Agave Reference Architecture) -->
+    <section class="hero-section hero-luz-style">
+        <div class="hero-bg-media" aria-hidden="true">
+            <img
+                src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85"
+                alt="Charcoal Grilled Tandoori Kebabs & Kathi Rolls"
+                class="hero-grill-img"
+                width="2000"
+                height="1333"
+                fetchpriority="high"
+                decoding="async"
+            >
+            <div class="hero-dark-overlay"></div>
+            <div class="hero-ember-subtle"></div>
+        </div>
+
+        <div class="hero-luz-container">
+            <!-- Top / Left Headline Group -->
+            <div class="hero-top-block">
+                <div class="hero-eyebrow">
+                    <span class="eyebrow-line"></span>
+                    <span class="eyebrow-text">SAME SPICE. BIGGER SMILES.</span>
+                </div>
+
+                <h1 class="hero-display-title">
+                    <span class="title-line">Kathi</span>
+                    <span class="title-line title-line-accent">
+                        <span>Junction</span>
+                        <!-- Minimal Geometric Amber Flame/Sun Accent Icon matching reference -->
+                        <span class="hero-sun-wrap">
+                            <svg class="hero-sun-svg" width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="23" cy="23" r="10" stroke="#E89B3C" stroke-width="2.5"/>
+                                <line x1="23" y1="4" x2="23" y2="9" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="23" y1="37" x2="23" y2="42" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="4" y1="23" x2="9" y2="23" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="37" y1="23" x2="42" y2="23" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="9.5" y1="9.5" x2="13.2" y2="13.2" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="32.8" y1="32.8" x2="36.5" y2="36.5" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="9.5" y1="36.5" x2="13.2" y2="32.8" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="32.8" y1="13.2" x2="36.5" y2="9.5" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </span>
+                </h1>
+
+                <p class="hero-subcaption">
+                    CHARCOAL TIKKAS. SEEKH KEBABS. KADAK MASALA CHAI.
+                </p>
+            </div>
+
+            <!-- Bottom Row: 3 Columns (Left USP, Center Promo, Right Actions) -->
+            <div class="hero-bottom-row">
+                <!-- Bottom Left: Location / USP Block -->
+                <div class="hero-bottom-col hero-col-left">
+                    <h3 class="hero-usp-title">Rolls That Rock!</h3>
+                    <p class="hero-usp-sub">STARTING AT ₹99 &bull; 40+ LEGENDARY ROLLS</p>
+                </div>
+
+                <!-- Bottom Center: Combo / Happy Hour Callout with Outlined Hollow Text -->
+                <div class="hero-bottom-col hero-col-center">
+                    <span class="hero-promo-eyebrow">COMBO HOURS</span>
+                    <div class="hero-promo-hollow">
+                        Rolls &amp; Chai,<br>4 to 7.
+                    </div>
+                    <span class="hero-promo-platforms">Swiggy &bull; Zomato &bull; Direct ↗</span>
+                </div>
+
+                <!-- Bottom Right: Stacked Action Buttons (Sharp Rectangles, 0px border-radius) -->
+                <div class="hero-bottom-col hero-col-right">
+                    <a href="tel:+917603057090" class="hero-btn-solid">
+                        <span>CALL &amp; ORDER ↗</span>
+                    </a>
+                    <a href="#menu" class="hero-btn-outline">
+                        <span>EXPLORE THE MENU ↓</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Bottom Centered Scroll Indicator -->
+            <div class="hero-scroll-indicator">
+                <a href="#menu" aria-label="Scroll down to menu">↓</a>
+            </div>
+
+            <!-- Hidden button to satisfy script listeners -->
+            <button id="triggerSmokeBurstBtn" style="display:none;" aria-hidden="true"></button>
+        </div>
+    </section>
+
+    <!-- Quick Search Overlay Modal -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-modal">
+            <div class="search-modal-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="modalSearchInput" placeholder="Search rolls, kebabs, momos, shawarma, chai..." autocomplete="off">
+                <button class="close-search-btn" id="closeSearchBtn">&times;</button>
+            </div>
+            <div class="search-quick-tags">
+                <span class="quick-tag" data-search="Butter Chicken">Butter Chicken Roll (₹99)</span>
+                <span class="quick-tag" data-search="Afghani">Afghani Roll (₹115)</span>
+                <span class="quick-tag" data-search="Tikka">Tikka Kebab (₹210)</span>
+                <span class="quick-tag" data-search="Seekh">Mutton Seekh (₹260)</span>
+                <span class="quick-tag" data-search="Shawarma">Shawarma Roll (₹150)</span>
+                <span class="quick-tag" data-search="Momo">Chicken Momo (₹90)</span>
+                <span class="quick-tag" data-search="Fries">Peri Peri Fries (₹110)</span>
+                <span class="quick-tag" data-search="Chai">Masala Chai (₹10)</span>
+            </div>
+        </div>
+    </div>        </div>
+    </div>
+
+    <main>
+        <!-- Authentic Kathi Junction Menu Section -->
+        <section class="menu-section" id="menu">
+            <div class="container">
+                <div class="section-header">
+                    <div class="editorial-label">KJF SIGNATURE REPERTOIRE &bull; SAME SPICE! BIGGER SMILES!</div>
+                    <h2 class="section-title">The Kathi Junction Menu</h2>
+                    <p class="section-desc">Authentic rolls on crisp parathas, tandoori skewers, steaming momos, and spicy street fries. Click any item for egg, cheese, and wrap add-ons!</p>
+                </div>
+
+                <!-- Category Pills Filter Bar -->
+                <div class="menu-filter-bar">
+                    <div class="category-tabs" id="categoryTabs">
+                        <button class="cat-tab active" data-category="all">
+                            <span>All Offerings</span>
+                            <span class="cat-pill-count" id="countAll">47</span>
+                        </button>
+                        <button class="cat-tab" data-category="KJF Special Rolls">
+                            <span>KJF Special Rolls</span>
+                            <span class="cat-pill-count">21</span>
+                        </button>
+                        <button class="cat-tab" data-category="Kebabs & Tikkas">
+                            <span>Kebabs & Tikkas</span>
+                            <span class="cat-pill-count">9</span>
+                        </button>
+                        <button class="cat-tab" data-category="Seekh Kebab">
+                            <span>Seekh Kebab</span>
+                            <span class="cat-pill-count">2</span>
+                        </button>
+                        <button class="cat-tab" data-category="Shawarma">
+                            <span>Shawarma</span>
+                            <span class="cat-pill-count">2</span>
+                        </button>
+                        <button class="cat-tab" data-category="Momos & Fries">
+                            <span>Momos & Fries</span>
+                            <span class="cat-pill-count">5</span>
+                        </button>
+                        <button class="cat-tab" data-category="Tea & Coffee">
+                            <span>Chai & Coffee</span>
+                            <span class="cat-pill-count">8</span>
+                        </button>
+                    </div>
+
+                    <div class="filter-controls-right">
+                        <label class="filter-chip">
+                            <input type="checkbox" id="vegOnlyFilter">
+                            <span class="chip-label">🌱 Veg Only</span>
+                        </label>
+                        <select class="sort-select" id="sortSelect" aria-label="Sort offerings">
+                            <option value="featured">KJF Best Sellers</option>
+                            <option value="price-low">Price: Low &rarr; High</option>
+                            <option value="price-high">Price: High &rarr; Low</option>
+                            <option value="name">Alphabetical (A &rarr; Z)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Filter Status Banner -->
+                <div class="filter-status-row" id="filterStatus" style="display: none;">
+                    <span>Filtering: <strong id="filterSummary"></strong></span>
+                    <button id="clearFiltersBtn" class="clear-filter-btn">Reset All</button>
+                </div>
+
+                <!-- Dishes Grid -->
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- KJF Highlights & Combos Section -->
+        <section class="degustation-section" id="combos">
+            <div class="container">
+                <div class="section-header text-center">
+                    <div class="editorial-label">FLAVOURS THAT HIT DIFFERENT!</div>
+                    <h2 class="section-title">KJF House Specials & Street Combos</h2>
+                    <p class="section-desc">Handcrafted with secret spice marinades and roasted over hot tawa and coals.</p>
+                </div>
+
+                <div class="degustation-stepper-wrapper">
+                    <div class="degustation-steps" id="degustationSteps">
+                        <button class="deg-step-btn active" data-step="0">
+                            <span class="step-num">01</span>
+                            <span class="step-name">Butter Chicken Roll</span>
+                        </button>
+                        <button class="deg-step-btn" data-step="1">
+                            <span class="step-num">02</span>
+                            <span class="step-name">Afghani Kebab (6 Pcs)</span>
+                        </button>
+                        <button class="deg-step-btn" data-step="2">
+                            <span class="step-num">03</span>
+                            <span class="step-name">Mutton Seekh Kebab</span>
+                        </button>
+                        <button class="deg-step-btn" data-step="3">
+                            <span class="step-num">04</span>
+                            <span class="step-name">Chicken Shawarma</span>
+                        </button>
+                        <button class="deg-step-btn" data-step="4">
+                            <span class="step-num">05</span>
+                            <span class="step-name">Kulhad Masala Chai</span>
+                        </button>
+                    </div>
+
+                    <div class="degustation-card" id="degustationCard">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Story & Craft Section -->
+        <section class="story-section" id="story">
+            <div class="container story-container">
+                <div class="story-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=80" alt="Crispy Kathi Rolls Preparation" class="story-img" loading="lazy">
+                    <div class="story-floating-card">
+                        <div class="floating-icon">🌯</div>
+                        <div class="floating-text">
+                            <strong>Rolls That Rock!</strong>
+                            <p>Golden laccha parathas rolled with juicy tikkas, crunchy onions, and tangy mint dip.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="story-content">
+                    <div class="editorial-label">AUTHENTIC STREET SOUL &bull; SINCE INCEPTION</div>
+                    <h2 class="section-title">The Secret Behind Our Iconic Spices</h2>
+                    <p class="story-body">
+                        At Kathi Junction (KJF), we believe great food begins with authentic ingredients and sizzling tawa mastery. From our signature Butter Chicken Roll and Afghani Kebab to our hand-pulled Chicken Shawarma and fragrant Kulhad Masala Chai, every bite brings that authentic street-food thrill.
+                    </p>
+                    <div class="story-features">
+                        <div class="story-feat">
+                            <div class="feat-bullet">01</div>
+                            <div>
+                                <h4>Charcoal Grill & Live Tawa</h4>
+                                <p>Hot, smoky tikkas cooked to tender perfection over real charcoal fires.</p>
+                            </div>
+                        </div>
+                        <div class="story-feat">
+                            <div class="feat-bullet">02</div>
+                            <div>
+                                <h4>Everyday Rolls for Every Mood</h4>
+                                <p>From pocket-friendly ₹99 rolls to decadent gravy rolls and loaded momos.</p>
+                            </div>
+                        </div>
+                        <div class="story-feat">
+                            <div class="feat-bullet">03</div>
+                            <div>
+                                <h4>Direct Delivery & Hotline</h4>
+                                <p>Order directly on +91 76030 57090 or find us on Zomato and Swiggy.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Kitchen Tracker -->
+        <section class="tracker-section" id="tracker">
+            <div class="container">
+                <div class="tracker-wrapper">
+                    <div class="section-header text-center">
+                        <div class="editorial-label">REAL-TIME KITCHEN MONITOR</div>
+                        <h2 class="section-title">Track Your KJF Order</h2>
+                        <p class="section-desc">Watch your rolls and kebabs move from the hot tawa to your doorstep.</p>
+                    </div>
+
+                    <div class="tracker-card">
+                        <div class="tracker-input-row">
+                            <input type="text" id="orderSearchId" placeholder="Order ID (e.g. KJF-84920)..." value="KJF-84920">
+                            <button class="btn btn-primary" id="trackOrderBtn">Track Status</button>
+                            <button class="btn btn-outline" id="simulateNextStatusBtn" title="Simulate advancing the order in the kitchen">
+                                <span>Advance Kitchen Status</span>
+                                <span class="badge-mini">Demo</span>
+                            </button>
+                        </div>
+
+                        <div class="tracker-display" id="trackerDisplay">
+                            <div class="order-meta-bar">
+                                <div>
+                                    <span class="meta-label">KJF Order No:</span>
+                                    <strong id="displayOrderId">KJF-84920</strong>
+                                </div>
+                                <div>
+                                    <span class="meta-label">Est. Time:</span>
+                                    <strong id="displayEstTime">18 Minutes</strong>
+                                </div>
+                                <div>
+                                    <span class="meta-label">Kitchen Phase:</span>
+                                    <span class="status-pill status-preparing" id="displayStatusPill">Sizzling on Tawa</span>
+                                </div>
+                            </div>
+
+                            <div class="timeline-stepper">
+                                <div class="step-node active completed" data-step="pending">
+                                    <div class="step-circle">✓</div>
+                                    <div class="step-info">
+                                        <h5>Received</h5>
+                                        <p>Order accepted</p>
+                                    </div>
+                                </div>
+                                <div class="step-connector active"></div>
+                                <div class="step-node active completed" data-step="confirmed">
+                                    <div class="step-circle">✓</div>
+                                    <div class="step-info">
+                                        <h5>Confirmed</h5>
+                                        <p>Parathas rolling</p>
+                                    </div>
+                                </div>
+                                <div class="step-connector active"></div>
+                                <div class="step-node active in-progress" data-step="preparing">
+                                    <div class="step-circle">🍳</div>
+                                    <div class="step-info">
+                                        <h5>Sizzling</h5>
+                                        <p>Over hot tawa</p>
+                                    </div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step-node" data-step="ready">
+                                    <div class="step-circle">📦</div>
+                                    <div class="step-info">
+                                        <h5>Packed</h5>
+                                        <p>Foil wrapped hot</p>
+                                    </div>
+                                </div>
+                                <div class="step-connector"></div>
+                                <div class="step-node" data-step="completed">
+                                    <div class="step-circle">🛵</div>
+                                    <div class="step-info">
+                                        <h5>Delivered</h5>
+                                        <p>Enjoy your rolls!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patron Reviews -->
+        <section class="reviews-section" id="reviews">
+            <div class="container">
+                <div class="section-header text-center">
+                    <div class="editorial-label">ROLLS LOVERS' REVIEWS</div>
+                    <h2 class="section-title">What Roll Lovers Say About KJF</h2>
+                </div>
+
+                <div class="reviews-grid">
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <p class="review-quote">"The Butter Chicken Roll for ₹99 is unmatched in flavor. Loaded with chicken, flaky paratha, and spicy onions. Absolute value for money!"</p>
+                        <div class="review-author">
+                            <div class="author-avatar">RS</div>
+                            <div>
+                                <strong>Rohan Sen</strong>
+                                <span>Kolkata Street Food Explorer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-card highlight-card">
+                        <div class="stars">★★★★★</div>
+                        <p class="review-quote">"Their Mutton Seekh Roll and Afghani Kebab with Masala Chai at 10 PM hits different. Truly the best rolls in town!"</p>
+                        <div class="review-author">
+                            <div class="author-avatar">PP</div>
+                            <div>
+                                <strong>Pooja Patel</strong>
+                                <span>Verified Zomato Diner</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <p class="review-quote">"Crispy hot chicken momos with fiery red dip followed by a hot cup of kulhad chai. KJF never disappoints!"</p>
+                        <div class="review-author">
+                            <div class="author-avatar">AM</div>
+                            <div>
+                                <strong>Ankit Mishra</strong>
+                                <span>Frequent Swiggy Patron</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Slide-Out Cart Basket Drawer -->
+    <div class="cart-backdrop" id="cartBackdrop"></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart Basket">
+        <div class="cart-drawer-header">
+            <div class="cart-title-row">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <h3>Your KJF Basket</h3>
+            </div>
+            <button class="close-cart-btn" id="closeCartBtn" aria-label="Close basket">&times;</button>
+        </div>
+
+        <div class="cart-items-container" id="cartItemsContainer">
+            <!-- Populated by app.js -->
+        </div>
+
+        <div class="cart-drawer-footer" id="cartFooter" style="display: none;">
+            <div class="cart-summary-lines">
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">₹0</span>
+                </div>
+                <div class="summary-line">
+                    <span>GST & Packaging (5%)</span>
+                    <span id="cartTax">₹0</span>
+                </div>
+                <div class="summary-line">
+                    <span>Delivery Fee</span>
+                    <span id="cartDeliveryFee">₹0</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-line total-line">
+                    <strong>Total Amount</strong>
+                    <strong id="cartGrandTotal">₹0</strong>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="proceedCheckoutBtn">
+                <span>Proceed to Checkout</span>
+                <span id="checkoutTotalBadge">₹0</span>
+            </button>
+            <p class="cart-secure-note">⚡ Free delivery on orders above ₹299 &bull; Same Spice! Bigger Smiles!</p>
+        </div>
+    </aside>
+
+    <!-- Bespoke Roll Customization Studio Modal -->
+    <div class="modal-backdrop" id="customizationModalBackdrop">
+        <div class="customization-modal" id="customizationModal">
+            <!-- Populated dynamically via app.js -->
+        </div>
+    </div>        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-backdrop" id="checkoutModalBackdrop">
+        <div class="checkout-modal">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title">Place Your KJF Order</h3>
+                    <p class="modal-sub">Delivering hot & fresh from our live tawa & tandoor.</p>
+                </div>
+                <button class="close-modal-btn" id="closeCheckoutModal">&times;</button>
+            </div>
+
+            <form class="checkout-form" id="checkoutForm">
+                <div class="form-section-title">1. Contact & Customer Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="orderCustomerName">Full Name *</label>
+                        <input type="text" id="orderCustomerName" required placeholder="Aarav Sharma">
+                    </div>
+                    <div class="form-group">
+                        <label for="orderCustomerPhone">Mobile Number (Required) *</label>
+                        <input type="tel" id="orderCustomerPhone" required placeholder="+91 98765 43210">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="orderCustomerEmail">Email (Optional)</label>
+                    <input type="email" id="orderCustomerEmail" placeholder="aarav@gmail.com">
+                </div>
+
+                <div class="form-section-title">2. Order Type & Delivery Details</div>
+                <div class="order-type-selector" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+                    <label class="payment-radio-label active" id="orderTypeDeliveryLabel" style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem;">
+                        <input type="radio" name="orderType" value="Delivery" checked>
+                        <span>🛵 Home Delivery</span>
+                    </label>
+                    <label class="payment-radio-label" id="orderTypePickupLabel" style="cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem 1rem;">
+                        <input type="radio" name="orderType" value="Pickup">
+                        <span>🥡 Takeaway / Pickup</span>
+                    </label>
+                </div>
+
+                <div class="form-group" id="deliveryAddressGroup">
+                    <label for="orderDeliveryAddress" id="deliveryAddressLabel">Delivery Address & Landmark *</label>
+                    <textarea id="orderDeliveryAddress" rows="2" placeholder="Flat 302, Royal Residency, Near Metro Station" required></textarea>
+                </div>
+
+                <div class="form-section-title">3. Payment Preference</div>
+                <div class="payment-options">
+                    <label class="payment-radio-label active" id="paymentMethodCodLabel">
+                        <input type="radio" name="paymentMethod" value="COD" checked>
+                        <span>Cash on Delivery (COD)</span>
+                    </label>
+                    <label class="payment-radio-label" id="paymentMethodOnlineLabel">
+                        <input type="radio" name="paymentMethod" value="Online">
+                        <span>Online Payment (UPI / Card)</span>
+                    </label>
+                </div>
+
+                <div class="order-final-preview">
+                    <span>Grand Total:</span>
+                    <strong id="modalFinalTotal">₹0</strong>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="placeOrderSubmitBtn">
+                    <span>Confirm Order &bull; Send to Kitchen</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+            </form>
+        </div>
+    </div>        </div>
+    </div>
+
+    <!-- Order Confirmation & Live Status Tracker Modal -->
+    <div class="modal-backdrop" id="orderConfirmModalBackdrop">
+        <div class="checkout-modal order-confirm-modal" style="max-width: 580px;">
+            <div class="modal-header">
+                <div>
+                    <span class="michelin-star-badge" style="margin-bottom: 0.5rem; display: inline-block;">🎉 ORDER CONFIRMED</span>
+                    <h3 class="modal-title">Live Kitchen Tracker</h3>
+                    <p class="modal-sub">Thank you! Your order has been placed and sent to the kitchen.</p>
+                </div>
+                <button class="close-modal-btn" id="closeOrderConfirmModal">&times;</button>
+            </div>
+            <div class="order-confirm-body" style="padding: 1.5rem;">
+                <div style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 8px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <div>
+                        <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block;">Order Number</span>
+                        <div id="confirmOrderNumber" style="font-size: 1.4rem; font-weight: 800; color: #facc15;">ORD-1001</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block; margin-bottom: 0.25rem;">Live Status</span>
+                        <span id="confirmOrderStatusBadge" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #000;">Pending</span>
+                    </div>
+                </div>
+
+                <div class="confirm-stepper-wrapper" style="margin: 1.5rem 0;">
+                    <div class="timeline-stepper" id="confirmStepper">
+                        <div class="step-node active completed" id="confirmStepPending">
+                            <div class="step-circle">✓</div>
+                            <div class="step-info">
+                                <h5>Pending</h5>
+                                <p>Order Placed</p>
+                            </div>
+                        </div>
+                        <div class="step-connector" id="confirmConn1"></div>
+                        <div class="step-node" id="confirmStepPreparing">
+                            <div class="step-circle">🍳</div>
+                            <div class="step-info">
+                                <h5>Preparing</h5>
+                                <p>Over Hot Tawa</p>
+                            </div>
+                        </div>
+                        <div class="step-connector" id="confirmConn2"></div>
+                        <div class="step-node" id="confirmStepDelivery">
+                            <div class="step-circle">🛵</div>
+                            <div class="step-info">
+                                <h5>Out for Delivery</h5>
+                                <p>On the Road</p>
+                            </div>
+                        </div>
+                        <div class="step-connector" id="confirmConn3"></div>
+                        <div class="step-node" id="confirmStepDelivered">
+                            <div class="step-circle">✨</div>
+                            <div class="step-info">
+                                <h5>Delivered</h5>
+                                <p>Enjoy Food!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="confirmOrderSummary" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                </div>
+
+                <div style="display: flex; gap: 0.75rem;">
+                    <button class="btn btn-primary" id="trackInFullPageBtn" style="flex: 1;">
+                        <span>View Full Tracker</span>
+                    </button>
+                    <button class="btn btn-secondary" id="confirmCloseAndShopBtn" style="flex: 1;">
+                        <span>Order More Dishes</span>
+                    </button>
+                </div>
+                <p style="text-align: center; font-size: 0.75rem; color: #71717a; margin-top: 1rem;">
+                    🔄 Live polling kitchen status every 10 seconds.
+                </p>
+            </div>
+        </div>
+    </div>        </div>
+    </div>
+
+<!-- Customer Authentication & Profile Modal -->
+    <div class="modal-backdrop" id="customerAuthModalBackdrop">
+        <div class="checkout-modal customer-auth-modal" style="max-width: 490px;">
+            <div class="modal-header">
+                <div>
+                    <span class="editorial-label" id="custModalSubtitle">CUSTOMER PORTAL</span>
+                    <h3 class="modal-title" id="custModalTitle">Sign In to Kathi Junction</h3>
+                    <p class="modal-sub" id="custModalDesc">Access your past orders, live tracking, and quick checkout.</p>
+                </div>
+                <button class="close-modal-btn" id="closeCustomerAuthModal">&times;</button>
+            </div>
+
+            <!-- Tabs: Sign In / Create Account -->
+            <div class="customer-auth-tabs" id="customerAuthTabs">
+                <button type="button" class="cust-tab-btn active" id="tabCustLoginBtn">Sign In</button>
+                <button type="button" class="cust-tab-btn" id="tabCustRegisterBtn">Create Account</button>
+            </div>
+
+            <div class="customer-auth-body" style="padding: 1.5rem 1.8rem 1.8rem;">
+                <!-- Login Form -->
+                <form id="customerLoginForm" class="customer-auth-form">
+                    <div class="form-group">
+                        <label for="custLoginEmail">Email Address *</label>
+                        <input type="email" id="custLoginEmail" required placeholder="you@gmail.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="custLoginPassword">Password *</label>
+                        <input type="password" id="custLoginPassword" required placeholder="••••••••" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="submitCustLoginBtn" style="margin-top: 1.25rem;">
+                        <span>Sign In ↗</span>
+                    </button>
+                    <p style="text-align: center; margin-top: 1rem; font-size: 11.5px; color: rgba(245, 239, 230, 0.7); font-family: var(--font-mono);">
+                        New to Kathi Junction? <a href="#" id="switchToRegisterLink" style="color: var(--amber-accent); font-weight: 700;">Create an account</a>
+                    </p>
+                </form>
+
+                <!-- Register Form -->
+                <form id="customerRegisterForm" class="customer-auth-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="custRegName">Full Name *</label>
+                        <input type="text" id="custRegName" required placeholder="Aarav Sharma" autocomplete="name">
+                    </div>
+                    <div class="form-group">
+                        <label for="custRegPhone">Mobile Number (10 Digits) *</label>
+                        <input type="tel" id="custRegPhone" required placeholder="+91 98765 43210" autocomplete="tel">
+                    </div>
+                    <div class="form-group">
+                        <label for="custRegEmail">Email Address *</label>
+                        <input type="email" id="custRegEmail" required placeholder="aarav@gmail.com" autocomplete="email">
+                    </div>
+                    <div class="form-group">
+                        <label for="custRegPassword">Password (Min 6 Characters) *</label>
+                        <input type="password" id="custRegPassword" required minlength="6" placeholder="••••••••" autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="submitCustRegBtn" style="margin-top: 1.25rem;">
+                        <span>Create Customer Account ↗</span>
+                    </button>
+                    <p style="text-align: center; margin-top: 1rem; font-size: 11.5px; color: rgba(245, 239, 230, 0.7); font-family: var(--font-mono);">
+                        Already have an account? <a href="#" id="switchToLoginLink" style="color: var(--amber-accent); font-weight: 700;">Sign in here</a>
+                    </p>
+                </form>
+
+                <!-- Profile / Order History View (When Logged In) -->
+                <div id="customerProfileView" style="display: none;">
+                    <div style="background: rgba(232, 155, 60, 0.08); border: 1px solid rgba(232, 155, 60, 0.25); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                <h4 id="custProfileDisplayName" style="font-family: var(--font-display); font-size: 1.2rem; color: var(--text-cream); margin-bottom: 0.2rem;">Customer</h4>
+                                <p id="custProfileDisplayEmail" style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-accent);">customer@example.com</p>
+                                <p id="custProfileDisplayPhone" style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.65);">Phone</p>
+                            </div>
+                            <button type="button" class="btn btn-outline btn-sm" id="custLogoutBtn" style="font-size: 10px; padding: 0.4rem 0.8rem;">Sign Out</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-cream);">Your Past Orders</span>
+                        <button type="button" id="refreshCustOrdersBtn" style="background: none; border: none; color: var(--amber-accent); font-family: var(--font-mono); font-size: 10.5px; cursor: pointer; text-transform: uppercase;">Refresh ⟳</button>
+                    </div>
+
+                    <div id="custOrdersContainer" style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 4px;">
+                        <p style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.6); text-align: center; padding: 1.2rem;">Loading your orders...</p>
+                    </div>
+                </div>
+            </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Site Footer -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-col brand-col">
+                <a href="#" class="brand-logo footer-logo">
+                    <span class="logo-crest">👑</span>
+                    <span class="logo-text">KATHI JUNCTION</span>
+                    <span class="logo-sub">ROLLS THAT ROCK &bull; SAME SPICE!</span>
+                </a>
+                <p class="footer-tagline">
+                    Authentic tandoori kebabs, crispy kathi rolls, sizzling shawarma, steamed momos, and piping hot kadak chai. Good food always a good idea!
+                </p>
+                <div class="smoke-hint-footer">
+                    <span>💡 Tip: Move your mouse or click anywhere to release tandoor charcoal smoke.</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h5>Quick Navigation</h5>
+                <ul>
+                    <li><a href="#menu">KJF Special Rolls</a></li>
+                    <li><a href="#menu" data-cat-link="Kebabs & Tikkas">Kebabs & Tikkas</a></li>
+                    <li><a href="#combos">House Specials</a></li>
+                    <li><a href="#story">Our Story & Heritage</a></li>
+                    <li><a href="#tracker">Live Order Tracker</a></li>
+                    <li><a href="admin.html" style="color: var(--gold-bright); font-weight: 700;">👑 Owner & Kitchen Admin</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h5>Popular Categories</h5>
+                <ul>
+                    <li><a href="#menu" data-cat-link="KJF Special Rolls">Kathi Rolls (₹99+)</a></li>
+                    <li><a href="#menu" data-cat-link="Shawarma">Chicken Shawarma (₹150)</a></li>
+                    <li><a href="#menu" data-cat-link="Momos & Fries">Momos & Fries (₹70+)</a></li>
+                    <li><a href="#menu" data-cat-link="Tea & Coffee">Kadak Masala Chai (₹10)</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h5>Call & Order Now</h5>
+                <p><strong>Hotline:</strong> <a href="tel:+917603057090" style="color: var(--gold-bright); font-size: 1.05rem; font-weight: 700;">+91 76030 57090</a></p>
+                <p><strong>Timing:</strong> 11:30 AM &ndash; 11:30 PM (Daily)</p>
+                <p><strong>Partners:</strong> Available on Zomato & Swiggy</p>
+                <p class="footer-phone">"Same Spice! Bigger Smiles!"</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container footer-bottom-inner">
+                <p>&copy; 2026 KJF Kathi Junction Foods. All Rights Reserved. Rolls That Rock &reg;.</p>
+                <div class="backend-status-indicator" id="backendStatus">
+                    <span class="status-dot"></span>
+                    <span id="backendStatusText">Checking Backend API...</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="app.js?v=20261127_customer_auth_deploy"></script>
+</body>
+</html>

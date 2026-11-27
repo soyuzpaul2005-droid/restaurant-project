@@ -1,0 +1,17 @@
+{
+  "name": "restaurant-frontend",
+  "version": "1.0.0",
+  "description": "Luxury Aesthetic Frontend for Restaurant Application",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5173",
+    "dev": "python3 -m http.server 5173"
+  },
+  "keywords": [
+    "restaurant",
+    "frontend",
+    "aesthetic"
+  ],
+  "author": "",
+  "license": "ISC"
+}

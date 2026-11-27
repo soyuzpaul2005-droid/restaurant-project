@@ -1,0 +1,2713 @@
+/**
+ * KJF — KATHI JUNCTION OFFICIAL APPLICATION
+ * Brand: KJF Kathi Junction | "Rolls That Rock" | "Same Spice! Bigger Smiles!"
+ * Hotline: +91 76030 57090
+ *
+ * Full Menu Integration:
+ * - KJF Special Rolls (21 varieties from ₹99 to ₹200)
+ * - Kebabs & Tikkas (9 varieties from ₹200 to ₹250)
+ * - Seekh Kebab (Chicken ₹200, Mutton ₹260)
+ * - Shawarma (Roll ₹150, Salad ₹180)
+ * - Momos & French Fries (Veg/Chicken ₹70 - ₹130)
+ * - Chai & Coffee (Masala Chai ₹10 to Coffee ₹25)
+ *
+ * Features:
+ * - Real-Time Tandoor Charcoal Smoke Canvas Simulation
+ * - Tandoor Sizzle Soundscape Synthesizer
+ * - Roll Customizer (Double Egg, Extra Cheese, Paratha/Rumali wrap, Mint Chutney)
+ * - Table Reservation Floor Plan & Live Order Tracker
+ * - Currency: ₹ INR throughout
+ */
+
+const API_BASE = window.location.origin.includes("5173") 
+    ? "http://localhost:5001/api" 
+    : (window.location.origin.startsWith("http") ? `${window.location.origin}/api` : "http://localhost:5001/api");
+
+// Full Authentic Kathi Junction (KJF) Repertoire from Official Menu
+const KJF_MENU_ITEMS = [
+    // --- KJF SPECIAL ROLLS ---
+    {
+        id: "roll-1",
+        name: "Butter Chicken Roll",
+        categoryName: "KJF Special Rolls",
+        price: 99,
+        description: "Juicy chicken chunks smothered in rich makhani gravy, rolled in a flaky golden paratha with onions and mint dip.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "380 kcal",
+        spiceLevel: "Mild Makhani",
+        pairing: "Kulhad Masala Chai"
+    },
+    {
+        id: "roll-2",
+        name: "Chicken Cheese Roll",
+        categoryName: "KJF Special Rolls",
+        price: 99,
+        description: "Tender spiced chicken loaded with melted creamy cheese and herbs in a crisp grilled roll.",
+        imageUrl: "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "440 kcal",
+        spiceLevel: "Cheesy Mild",
+        pairing: "Cold Drink / Coffee"
+    },
+    {
+        id: "roll-3",
+        name: "Chicken Kali Mirch Roll",
+        categoryName: "KJF Special Rolls",
+        price: 99,
+        description: "Succulent chicken tossed with freshly crushed black peppercorns and roasted coriander seeds.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "360 kcal",
+        spiceLevel: "Black Pepper Zest",
+        pairing: "Lemon Masala Tea"
+    },
+    {
+        id: "roll-4",
+        name: "Tikka Roll",
+        categoryName: "KJF Special Rolls",
+        price: 105,
+        description: "Classic charcoal-roasted chicken tikka wrapped with pickled onions and tangy mint chutney.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "390 kcal",
+        spiceLevel: "Classic Spiced",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "roll-5",
+        name: "Boti Kebab Roll",
+        categoryName: "KJF Special Rolls",
+        price: 105,
+        description: "Bite-sized boneless chicken pieces charred on skewers and wrapped hot in paratha.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "410 kcal",
+        spiceLevel: "Medium Spice",
+        pairing: "Kadak Chai"
+    },
+    {
+        id: "roll-6",
+        name: "Achari Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Tender chicken infused with zesty mustard and pickled panch-phoron street spices.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "370 kcal",
+        spiceLevel: "Tangy & Spicy",
+        pairing: "Lemon Tea"
+    },
+    {
+        id: "roll-7",
+        name: "Malai Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Melt-in-the-mouth chicken marinated in cashew paste, thick cream, and mild green cardamom.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "450 kcal",
+        spiceLevel: "Rich & Mild",
+        pairing: "Filter Coffee"
+    },
+    {
+        id: "roll-8",
+        name: "Hariyali Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Fresh garden mint, cilantro, and green chili marinated chicken roasted over coals.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "360 kcal",
+        spiceLevel: "Herbal Green",
+        pairing: "Green Tea"
+    },
+    {
+        id: "roll-9",
+        name: "Peri Peri Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Fiery African peri-peri tossed spiced chicken with crunchy peppers and garlic mayo.",
+        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "420 kcal",
+        spiceLevel: "Fiery Peri-Peri",
+        pairing: "Chilled Soda"
+    },
+    {
+        id: "roll-10",
+        name: "Dry Chilli Chicken Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Street-style Indo-Chinese chilli chicken tossed with soy, garlic, and sliced capsicums.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "430 kcal",
+        spiceLevel: "Zesty Indo-Chinese",
+        pairing: "Cold Beverage"
+    },
+    {
+        id: "roll-11",
+        name: "Chicken Tikka Taj Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "KJF signature Taj royal spice blend roasted chicken rolled hot on tawa.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "400 kcal",
+        spiceLevel: "Royal Spiced",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "roll-12",
+        name: "Angada Chicken Roll",
+        categoryName: "KJF Special Rolls",
+        price: 110,
+        description: "Deep red tandoori spices and smoked red chilies giving that authentic angada kick.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "390 kcal",
+        spiceLevel: "Extra Hot",
+        pairing: "Sweet Tea"
+    },
+    {
+        id: "roll-13",
+        name: "Afghani Roll",
+        categoryName: "KJF Special Rolls",
+        price: 115,
+        description: "Royal white gravy marinated chicken, butter roasted and wrapped with sliced onions.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "460 kcal",
+        spiceLevel: "Creamy Afghani",
+        pairing: "Darjeeling Tea"
+    },
+    {
+        id: "roll-14",
+        name: "BBQ Roll",
+        categoryName: "KJF Special Rolls",
+        price: 115,
+        description: "Smoky sweet barbecue sauce glazed chicken with crunchy slaw and herbs.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "430 kcal",
+        spiceLevel: "Smoky Sweet",
+        pairing: "Coffee"
+    },
+    {
+        id: "roll-15",
+        name: "Chicken Seekh Roll",
+        categoryName: "KJF Special Rolls",
+        price: 115,
+        description: "Spiced minced chicken seekh kebab fresh off skewers wrapped with green chutney.",
+        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "410 kcal",
+        spiceLevel: "Seekh Spiced",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "roll-16",
+        name: "Chicken Schezwan Roll",
+        categoryName: "KJF Special Rolls",
+        price: 120,
+        description: "Spicy garlic schezwan tossed crispy chicken with spring onions and peppers.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "440 kcal",
+        spiceLevel: "Schezwan Heat",
+        pairing: "Lemon Soda"
+    },
+    {
+        id: "roll-17",
+        name: "Crispy Chicken Roll (Tossed)",
+        categoryName: "KJF Special Rolls",
+        price: 120,
+        description: "Golden fried crunchy chicken fillets tossed in KJF secret seasoning and spicy mayo.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "470 kcal",
+        spiceLevel: "Crispy Crunch",
+        pairing: "Coffee"
+    },
+    {
+        id: "roll-18",
+        name: "Mutton Seekh Roll",
+        categoryName: "KJF Special Rolls",
+        price: 170,
+        description: "Prime minced mutton infused with royal aromatic spices, charcoal grilled and wrapped hot.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "510 kcal",
+        spiceLevel: "Royal Mutton",
+        pairing: "Kadak Masala Chai"
+    },
+    {
+        id: "roll-19",
+        name: "Chicken Tikka Gravy Roll",
+        categoryName: "KJF Special Rolls",
+        price: 180,
+        description: "Overloaded with tandoori chicken tikka simmered in thick spicy tawa gravy.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "540 kcal",
+        spiceLevel: "Rich Gravy",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "roll-20",
+        name: "Chicken Malai Gravy Roll",
+        categoryName: "KJF Special Rolls",
+        price: 190,
+        description: "Decadent cream and cashew nut gravy rolled with tender malai chicken in butter paratha.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "580 kcal",
+        spiceLevel: "Rich Cashew Cream",
+        pairing: "Filter Coffee"
+    },
+    {
+        id: "roll-21",
+        name: "Chicken Afghani Gravy Roll",
+        categoryName: "KJF Special Rolls",
+        price: 200,
+        description: "The grandest roll on the menu — butter-loaded Afghani gravy with succulent charcoal chicken.",
+        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "620 kcal",
+        spiceLevel: "Royal Afghani",
+        pairing: "Darjeeling Tea"
+    },
+
+    // --- KEBABS & TIKKAS ---
+    {
+        id: "kebab-1",
+        name: "Boti Kebab (10 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 200,
+        description: "10 pieces of bite-sized tender boneless chicken roasted with tandoori spices and lemon juice.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "450 kcal",
+        spiceLevel: "Spiced",
+        pairing: "Mint Chutney & Chai"
+    },
+    {
+        id: "kebab-2",
+        name: "Tikka Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 210,
+        description: "6 pieces of iconic red tandoori chicken tikka charred over burning coals with chaat masala.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "480 kcal",
+        spiceLevel: "Charcoal Hot",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "kebab-3",
+        name: "Achari Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 220,
+        description: "6 pieces of tangy achari spiced chicken tikka with pickled chili flavor and onions.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "470 kcal",
+        spiceLevel: "Pickled Spice",
+        pairing: "Lemon Tea"
+    },
+    {
+        id: "kebab-4",
+        name: "Hariyali Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 220,
+        description: "6 pieces of aromatic green herb chicken kebab infused with fresh mint, coriander and green chilies.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "460 kcal",
+        spiceLevel: "Herbal Mint",
+        pairing: "Green Tea"
+    },
+    {
+        id: "kebab-5",
+        name: "Angada Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 220,
+        description: "6 pieces of intensely roasted angada chicken skewers with crushed dry chilies and mustard oil.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "490 kcal",
+        spiceLevel: "Fiery Tandoor",
+        pairing: "Chilled Soda"
+    },
+    {
+        id: "kebab-6",
+        name: "Malai Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 230,
+        description: "6 pieces of ultra-soft chicken breast marinated in fresh cream, cheese, and crushed white pepper.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "520 kcal",
+        spiceLevel: "Velvet Mild",
+        pairing: "Filter Coffee"
+    },
+    {
+        id: "kebab-7",
+        name: "Chicken Tikka Taj Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 230,
+        description: "6 pieces of Taj signature recipe tandoori chicken kebab seasoned with royal spices.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "500 kcal",
+        spiceLevel: "Taj Spiced",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "kebab-8",
+        name: "Afghani Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 240,
+        description: "6 pieces of succulent chicken roasted in velvety cashew-curd marinade and brushed with melted butter.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "550 kcal",
+        spiceLevel: "Rich Afghani",
+        pairing: "Darjeeling Tea"
+    },
+    {
+        id: "kebab-9",
+        name: "Chef Special Kebab (6 PCS)",
+        categoryName: "Kebabs & Tikkas",
+        price: 250,
+        description: "KJF Head Chef's master recipe: 6 pieces of prime chicken with dual-layer spice glaze and roasted garlic.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "560 kcal",
+        spiceLevel: "Chef Signature",
+        pairing: "Kadak Chai"
+    },
+
+    // --- SEEKH KEBAB ---
+    {
+        id: "seekh-1",
+        name: "Chicken Seekh Kebab",
+        categoryName: "Seekh Kebab",
+        price: 200,
+        description: "Spiced minced chicken skewers roasted on tandoor coals, served with lemon wedges and mint dip.",
+        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "440 kcal",
+        spiceLevel: "Aromatic Spice",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "seekh-2",
+        name: "Mutton Seekh Kebab",
+        categoryName: "Seekh Kebab",
+        price: 260,
+        description: "Juicy minced mutton blended with brown onions, ginger, and royal garam masala, grilled over charcoal.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "520 kcal",
+        spiceLevel: "Rich & Meaty",
+        pairing: "Kadak Chai"
+    },
+
+    // --- SHAWARMA ---
+    {
+        id: "shaw-1",
+        name: "Chicken Shawarma Roll",
+        categoryName: "Shawarma",
+        price: 150,
+        description: "Thinly sliced rotisserie chicken marinated in Lebanese spices with garlic toum and pickles in rumali.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "450 kcal",
+        spiceLevel: "Garlic Mediterranean",
+        pairing: "Cold Beverage"
+    },
+    {
+        id: "shaw-2",
+        name: "Chicken Shawarma Salad",
+        categoryName: "Shawarma",
+        price: 180,
+        description: "Heaped shredded chicken shawarma over crisp iceberg lettuce, tomatoes, jalapeños, and creamy garlic dressing.",
+        imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: false,
+        calories: "380 kcal",
+        spiceLevel: "Zesty Herb",
+        pairing: "Green Tea"
+    },
+
+    // --- MOMOS & FRIES ---
+    {
+        id: "momo-1",
+        name: "Veg Momo (6 PCS)",
+        categoryName: "Momos & Fries",
+        price: 70,
+        description: "6 pieces of steamed Himalayan dumplings filled with cabbage, carrots, onions, and served with spicy red chili chutney.",
+        imageUrl: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "220 kcal",
+        spiceLevel: "Fiery Dip",
+        pairing: "Masala Chai"
+    },
+    {
+        id: "momo-2",
+        name: "Chicken Momo (6 PCS)",
+        categoryName: "Momos & Fries",
+        price: 90,
+        description: "6 pieces of steamed chicken momos stuffed with spiced minced chicken, coriander, and served with garlic chili dip.",
+        imageUrl: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: false,
+        isChefSpecial: true,
+        calories: "280 kcal",
+        spiceLevel: "Juicy & Spiced",
+        pairing: "Kadak Chai"
+    },
+    {
+        id: "fries-1",
+        name: "French Fries (Classic Salted)",
+        categoryName: "Momos & Fries",
+        price: 90,
+        description: "Golden crispy fried potato fingers tossed in fine sea salt. Served hot with tomato ketchup.",
+        imageUrl: "https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "320 kcal",
+        spiceLevel: "Classic Salted",
+        pairing: "Cold Coffee"
+    },
+    {
+        id: "fries-2",
+        name: "Peri Peri French Fries",
+        categoryName: "Momos & Fries",
+        price: 110,
+        description: "Crispy fries dusted with fiery, zesty peri peri spice mix. 'Happier Vibes!'",
+        imageUrl: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: true,
+        calories: "340 kcal",
+        spiceLevel: "Spicy Peri Peri",
+        pairing: "Lemon Soda"
+    },
+    {
+        id: "fries-3",
+        name: "Cheesy French Fries",
+        categoryName: "Momos & Fries",
+        price: 130,
+        description: "Hot crisp fries smothered in warm, velvety melted cheese sauce and herbs.",
+        imageUrl: "https://images.unsplash.com/photo-1585109649139-366815a0d713?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: true,
+        calories: "420 kcal",
+        spiceLevel: "Cheesy Indulgence",
+        pairing: "Cold Coffee"
+    },
+
+    // --- TEA & COFFEE ---
+    {
+        id: "tea-1",
+        name: "Masala Tea (Milk)",
+        categoryName: "Tea & Coffee",
+        price: 10,
+        description: "Chai Garam! Strong Assam tea boiled with fresh milk, crushed ginger, green cardamom and cinnamon. 'Chaye Bolo, Chaye Chaye!'",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: true,
+        calories: "90 kcal",
+        spiceLevel: "Kadak Aromatic",
+        pairing: "Pairs with Any Roll"
+    },
+    {
+        id: "tea-2",
+        name: "Lemon Masala Tea",
+        categoryName: "Tea & Coffee",
+        price: 10,
+        description: "Hot black tea with freshly squeezed lemon juice, rock salt, and chaat spices.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "45 kcal",
+        spiceLevel: "Tangy Zest",
+        pairing: "Pairs with Kebabs"
+    },
+    {
+        id: "tea-3",
+        name: "Liquor Tea",
+        categoryName: "Tea & Coffee",
+        price: 10,
+        description: "Pure rich black tea liquor with warming tea aroma. No milk, clean taste.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "20 kcal",
+        spiceLevel: "Strong Black",
+        pairing: "Digestif"
+    },
+    {
+        id: "tea-4",
+        name: "Milk Tea (Powder Milk)",
+        categoryName: "Tea & Coffee",
+        price: 10,
+        description: "Classic sweet and comforting road-side style tea brewed with dairy milk powder.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "85 kcal",
+        spiceLevel: "Sweet & Creamy",
+        pairing: "Snack Time"
+    },
+    {
+        id: "tea-5",
+        name: "Darjeeling Tea (Herbal)",
+        categoryName: "Tea & Coffee",
+        price: 15,
+        description: "Delicate and floral single-estate whole leaf Darjeeling tea liquor.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "15 kcal",
+        spiceLevel: "Floral Muscatel",
+        pairing: "Light Moments"
+    },
+    {
+        id: "tea-6",
+        name: "Green Tea (Herbal)",
+        categoryName: "Tea & Coffee",
+        price: 15,
+        description: "Antioxidant-rich steamed whole green tea leaves for a detoxifying, refreshing pause.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: false,
+        calories: "10 kcal",
+        spiceLevel: "Pure Green",
+        pairing: "Health Choice"
+    },
+    {
+        id: "tea-7",
+        name: "Exotic Flavoured Tea (Herbal)",
+        categoryName: "Tea & Coffee",
+        price: 20,
+        description: "Herbal infusion with dried wild flower petals, mint sprigs, and citrus peel.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: true,
+        calories: "25 kcal",
+        spiceLevel: "Botanical Floral",
+        pairing: "After Dinner"
+    },
+    {
+        id: "coffee-1",
+        name: "Coffee",
+        categoryName: "Tea & Coffee",
+        price: 25,
+        description: "Hot freshly frothed roasted coffee with creamy milk and rich coffee crema.",
+        imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
+        isVegetarian: true,
+        isChefSpecial: true,
+        calories: "110 kcal",
+        spiceLevel: "Roasted Brew",
+        pairing: "Rolls & Fries"
+    }
+];
+
+// KJF Combos Showcase Data
+const KJF_COMBOS = [
+    {
+        num: "01",
+        title: "Butter Chicken Roll & Kulhad Chai",
+        desc: "Our best-selling ₹99 roll loaded with creamy makhani chicken, paired with piping hot ginger cardamom chai.",
+        pairing: "Combo Price: ₹109 (Save ₹5)",
+        pairingNote: "The ultimate comfort street combo loved by thousands of patrons every single day.",
+        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+        num: "02",
+        title: "Afghani Kebab 6 Pcs & Spiced Onions",
+        desc: "Six succulent pieces of white butter cream marinated chicken roasted over almond wood coals.",
+        pairing: "Portion: 6 Large Pcs (₹240)",
+        pairingNote: "Melt-in-your-mouth richness served with chilled green mint chutney and lemon wedges.",
+        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+        num: "03",
+        title: "Mutton Seekh Kebab & Tandoori Paratha",
+        desc: "Royal minced mutton skewers charcoal grilled to juicy perfection with roasted spices.",
+        pairing: "Portion: ₹260",
+        pairingNote: "Rich, meaty, and intensely satisfying for genuine kebab connoisseurs.",
+        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+        num: "04",
+        title: "Chicken Shawarma Roll & Peri Peri Fries",
+        desc: "Shredded rotisserie chicken with garlic toum wrapped in rumali, with a basket of spicy fries.",
+        pairing: "Duo Feast: ₹260",
+        pairingNote: "Crispy fries and creamy garlic chicken shawarma — happier vibes guaranteed!",
+        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"
+    },
+    {
+        num: "05",
+        title: "Kulhad Masala Chai & Steamed Momos",
+        desc: "Steamed chicken momos (6 Pcs) with fiery red dip and steaming hot ginger masala tea.",
+        pairing: "Evening Special: ₹100",
+        pairingNote: "'Chai Garam, Chaye Bolo, Chaye Chaye!' — perfect evening companion.",
+        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80"
+    }
+];
+
+// App State
+const state = {
+    menuItems: [...KJF_MENU_ITEMS],
+    activeCategory: "all",
+    searchQuery: "",
+    vegOnly: false,
+    sortBy: "featured",
+    cart: (() => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem("kjf_cart") || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    })(),
+    activeComboIndex: 0,
+    selectedTable: { id: "T1", name: "Window Booth 01", capacity: 2, zone: "Window View" },
+    customizingItem: null,
+    selectedAddons: [],
+    customSpiceLevel: "Medium Spicy",
+
+    // Tandoor Smoke Simulation
+    smokeMode: "tandoor", // tandoor | embers | intense | off
+    smokeModes: ["tandoor", "embers", "intense", "off"],
+
+    // Sizzle Soundscape
+    audioPlaying: false,
+    audioCtx: null,
+
+    // Order Tracking Status
+    orderStatusIndex: 2,
+    statuses: [
+        { key: "pending", label: "Order Accepted", time: "25 min" },
+        { key: "confirmed", label: "Tawa Rolling", time: "20 min" },
+        { key: "preparing", label: "Sizzling on Tawa", time: "15 min" },
+        { key: "ready", label: "Packed in Hot Foil", time: "8 min" },
+        { key: "completed", label: "Delivered Hot & Fresh", time: "Delivered" }
+    ],
+
+    // Customer Authentication & Portal
+    customerToken: localStorage.getItem("kjf_customer_token") || null,
+    customerUser: (() => {
+        try {
+            return JSON.parse(localStorage.getItem("kjf_customer_user") || "null");
+        } catch (_) {
+            return null;
+        }
+    })()
+};
+
+// DOM References
+const elements = {
+    menuGrid: document.getElementById("menuGrid"),
+    categoryTabs: document.getElementById("categoryTabs"),
+    vegOnlyFilter: document.getElementById("vegOnlyFilter"),
+    sortSelect: document.getElementById("sortSelect"),
+    filterStatus: document.getElementById("filterStatus"),
+    filterSummary: document.getElementById("filterSummary"),
+    clearFiltersBtn: document.getElementById("clearFiltersBtn"),
+
+    // Smoke & Sizzle
+    smokeCanvas: document.getElementById("smokeCanvas"),
+    smokeTogglePill: document.getElementById("smokeTogglePill"),
+    smokeModeText: document.getElementById("smokeModeText"),
+    triggerSmokeBurstBtn: document.getElementById("triggerSmokeBurstBtn"),
+    soundscapeBtn: document.getElementById("soundscapeBtn"),
+
+    // Combos
+    degustationSteps: document.getElementById("degustationSteps"),
+    degustationCard: document.getElementById("degustationCard"),
+
+    // Basket & Drawers
+    openCartBtn: document.getElementById("openCartBtn"),
+    closeCartBtn: document.getElementById("closeCartBtn"),
+    cartDrawer: document.getElementById("cartDrawer"),
+    cartBackdrop: document.getElementById("cartBackdrop"),
+    cartItemsContainer: document.getElementById("cartItemsContainer"),
+    cartFooter: document.getElementById("cartFooter"),
+    cartCount: document.getElementById("cartCount"),
+    cartSubtotal: document.getElementById("cartSubtotal"),
+    cartTax: document.getElementById("cartTax"),
+    cartDeliveryFee: document.getElementById("cartDeliveryFee"),
+    cartGrandTotal: document.getElementById("cartGrandTotal"),
+    checkoutTotalBadge: document.getElementById("checkoutTotalBadge"),
+    proceedCheckoutBtn: document.getElementById("proceedCheckoutBtn"),
+
+    // Customization Modal
+    customizationModalBackdrop: document.getElementById("customizationModalBackdrop"),
+    customizationModal: document.getElementById("customizationModal"),
+
+    // Checkout Modal
+    checkoutModalBackdrop: document.getElementById("checkoutModalBackdrop"),
+    closeCheckoutModal: document.getElementById("closeCheckoutModal"),
+    checkoutForm: document.getElementById("checkoutForm"),
+    modalFinalTotal: document.getElementById("modalFinalTotal"),
+
+    // Order Confirmation & Live Tracker Modal
+    orderConfirmModalBackdrop: document.getElementById("orderConfirmModalBackdrop"),
+    closeOrderConfirmModal: document.getElementById("closeOrderConfirmModal"),
+    confirmCloseAndShopBtn: document.getElementById("confirmCloseAndShopBtn"),
+    trackInFullPageBtn: document.getElementById("trackInFullPageBtn"),
+
+    // Search
+    searchTrigger: document.getElementById("searchTrigger"),
+    searchOverlay: document.getElementById("searchOverlay"),
+    modalSearchInput: document.getElementById("modalSearchInput"),
+    closeSearchBtn: document.getElementById("closeSearchBtn"),
+
+    // Tracker
+    orderSearchId: document.getElementById("orderSearchId"),
+    trackOrderBtn: document.getElementById("trackOrderBtn"),
+    simulateNextStatusBtn: document.getElementById("simulateNextStatusBtn"),
+    displayOrderId: document.getElementById("displayOrderId"),
+    displayEstTime: document.getElementById("displayEstTime"),
+    displayStatusPill: document.getElementById("displayStatusPill"),
+
+    // Backend Status & Toasts
+    backendStatus: document.getElementById("backendStatus"),
+    backendStatusText: document.getElementById("backendStatusText"),
+    toastContainer: document.getElementById("toastContainer"),
+
+    // Customer Auth & Portal
+    customerAuthModalBackdrop: document.getElementById("customerAuthModalBackdrop"),
+    closeCustomerAuthModal: document.getElementById("closeCustomerAuthModal"),
+    navCustomerBtn: document.getElementById("navCustomerBtn"),
+    customerIconTrigger: document.getElementById("customerIconTrigger"),
+    customerAuthTabs: document.getElementById("customerAuthTabs"),
+    tabCustLoginBtn: document.getElementById("tabCustLoginBtn"),
+    tabCustRegisterBtn: document.getElementById("tabCustRegisterBtn"),
+    customerLoginForm: document.getElementById("customerLoginForm"),
+    customerRegisterForm: document.getElementById("customerRegisterForm"),
+    customerProfileView: document.getElementById("customerProfileView"),
+    custLoginEmail: document.getElementById("custLoginEmail"),
+    custLoginPassword: document.getElementById("custLoginPassword"),
+    submitCustLoginBtn: document.getElementById("submitCustLoginBtn"),
+    custRegName: document.getElementById("custRegName"),
+    custRegPhone: document.getElementById("custRegPhone"),
+    custRegEmail: document.getElementById("custRegEmail"),
+    custRegPassword: document.getElementById("custRegPassword"),
+    submitCustRegBtn: document.getElementById("submitCustRegBtn"),
+    custProfileName: document.getElementById("custProfileName"),
+    custProfileEmail: document.getElementById("custProfileEmail"),
+    custProfilePhone: document.getElementById("custProfilePhone"),
+    custLogoutBtn: document.getElementById("custLogoutBtn"),
+    refreshCustOrdersBtn: document.getElementById("refreshCustOrdersBtn"),
+    custOrdersContainer: document.getElementById("custOrdersContainer"),
+    openCustRegisterFromLogin: document.getElementById("openCustRegisterFromLogin"),
+    openCustLoginFromRegister: document.getElementById("openCustLoginFromRegister"),
+    orderCustomerName: document.getElementById("orderCustomerName"),
+    orderCustomerPhone: document.getElementById("orderCustomerPhone"),
+    orderCustomerEmail: document.getElementById("orderCustomerEmail")
+};
+
+/* ==========================================================================
+   1. TANDOOR SMOKE & CHARCOAL EMBER PHYSICS
+   Volumetric billowy white smoke rolling from bottom (matching 4K stage smoke),
+   with interactive cursor clearing and scroll-driven reverse dissipation.
+   ========================================================================== */
+class TandoorSmokeSimulation {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d", { alpha: true });
+        this.particles = [];
+        this.mouse = { x: -2000, y: -2000, prevX: -2000, prevY: -2000, vx: 0, vy: 0, active: false };
+        this.width = 0;
+        this.height = 0;
+        this.maxParticles = 180;
+        this.time = 0;
+        this.mouseTimeout = null;
+        this.scrollY = 0;
+        this.lastScrollY = 0;
+        this.scrollVelocity = 0;
+
+        // Pre-render procedural volumetric smoke sprites for ultra-smooth 60fps & realistic cloud lobes
+        this.puffSprites = [this.createPuffSprite(0), this.createPuffSprite(1), this.createPuffSprite(2)];
+
+        this.initResize();
+        this.bindEvents();
+        this.spawnInitialCloudBank();
+        this.loop();
+    }
+
+    createPuffSprite(variant) {
+        const sprite = document.createElement("canvas");
+        const size = 256;
+        sprite.width = size;
+        sprite.height = size;
+        const sCtx = sprite.getContext("2d");
+        const center = size / 2;
+
+        // Multi-lobed procedural cloud wisp resembling real 4K billowy smoke
+        const lobes = variant === 0 ? [
+            { x: center, y: center, r: 80, a: 0.38 },
+            { x: center - 28, y: center + 12, r: 64, a: 0.28 },
+            { x: center + 26, y: center + 8, r: 68, a: 0.28 },
+            { x: center - 8, y: center - 24, r: 62, a: 0.24 },
+            { x: center + 16, y: center - 18, r: 56, a: 0.22 }
+        ] : variant === 1 ? [
+            { x: center, y: center, r: 85, a: 0.35 },
+            { x: center + 32, y: center - 14, r: 65, a: 0.26 },
+            { x: center - 24, y: center - 18, r: 58, a: 0.24 },
+            { x: center + 10, y: center + 26, r: 72, a: 0.30 },
+            { x: center - 30, y: center + 18, r: 62, a: 0.26 }
+        ] : [
+            { x: center, y: center, r: 76, a: 0.40 },
+            { x: center - 36, y: center - 6, r: 60, a: 0.25 },
+            { x: center + 34, y: center + 14, r: 66, a: 0.28 },
+            { x: center + 4, y: center - 30, r: 54, a: 0.22 },
+            { x: center - 12, y: center + 30, r: 68, a: 0.29 }
+        ];
+
+        lobes.forEach(lobe => {
+            const grad = sCtx.createRadialGradient(lobe.x, lobe.y, 0, lobe.x, lobe.y, lobe.r);
+            grad.addColorStop(0, `rgba(242, 245, 248, ${lobe.a})`);
+            grad.addColorStop(0.35, `rgba(215, 222, 228, ${lobe.a * 0.72})`);
+            grad.addColorStop(0.68, `rgba(175, 182, 190, ${lobe.a * 0.28})`);
+            grad.addColorStop(1, "rgba(20, 22, 25, 0)");
+
+            sCtx.fillStyle = grad;
+            sCtx.beginPath();
+            sCtx.arc(lobe.x, lobe.y, lobe.r, 0, Math.PI * 2);
+            sCtx.fill();
+        });
+
+        return sprite;
+    }
+
+    initResize() {
+        const resize = () => {
+            this.width = this.canvas.width = window.innerWidth;
+            this.height = this.canvas.height = window.innerHeight;
+        };
+        window.addEventListener("resize", resize);
+        resize();
+    }
+
+    getHeroHeight() {
+        const heroEl = document.querySelector(".hero-section");
+        return heroEl ? heroEl.offsetHeight : (this.height || window.innerHeight);
+    }
+
+    bindEvents() {
+        this.scrollY = window.scrollY || window.pageYOffset || 0;
+        this.lastScrollY = this.scrollY;
+
+        window.addEventListener("scroll", () => {
+            const currentScrollY = window.scrollY || window.pageYOffset || 0;
+            this.scrollVelocity = currentScrollY - this.lastScrollY;
+            this.lastScrollY = currentScrollY;
+            this.scrollY = currentScrollY;
+        }, { passive: true });
+
+        window.addEventListener("mousemove", (e) => {
+            const nowX = e.clientX;
+            const nowY = e.clientY;
+
+            if (this.mouse.prevX !== -2000) {
+                this.mouse.vx = nowX - this.mouse.prevX;
+                this.mouse.vy = nowY - this.mouse.prevY;
+            }
+
+            this.mouse.prevX = nowX;
+            this.mouse.prevY = nowY;
+            this.mouse.x = nowX;
+            this.mouse.y = nowY;
+            this.mouse.active = true;
+
+            clearTimeout(this.mouseTimeout);
+            this.mouseTimeout = setTimeout(() => {
+                this.mouse.vx = 0;
+                this.mouse.vy = 0;
+            }, 80);
+        });
+
+        window.addEventListener("mouseleave", () => {
+            this.mouse.active = false;
+            this.mouse.x = -2000;
+            this.mouse.y = -2000;
+        });
+
+        window.addEventListener("mousedown", (e) => {
+            if (state.smokeMode === "off") return;
+            this.burst(e.clientX, e.clientY + this.scrollY, 28);
+        });
+    }
+
+    spawnInitialCloudBank() {
+        // Realistic rolling smoke carpet spawning across the bottom of the home hero
+        const count = 38;
+        for (let i = 0; i < count; i++) {
+            const x = (this.width / count) * i + (Math.random() - 0.5) * 60;
+            const y = this.height * 0.78 + Math.random() * (this.height * 0.24);
+            this.spawnPuff(x, y, {
+                life: Math.random() * 0.6 + 0.3,
+                size: Math.random() * 80 + 70,
+                maxSize: Math.random() * 240 + 160
+            });
+        }
+    }
+
+    spawnPuff(x, y, overrides = {}) {
+        if (this.particles.length >= this.maxParticles) return;
+
+        const isEmber = state.smokeMode === "embers" || (state.smokeMode !== "off" && Math.random() < 0.10);
+        const baseSpeed = Math.random() * 0.65 + 0.35;
+        const drift = (Math.random() - 0.5) * 0.6;
+
+        this.particles.push({
+            x: x + (Math.random() - 0.5) * 50,
+            y: y + (Math.random() - 0.5) * 25,
+            vx: drift,
+            vy: -baseSpeed,
+            size: overrides.size || (isEmber ? Math.random() * 3.5 + 2 : Math.random() * 75 + 60),
+            maxSize: overrides.maxSize || (isEmber ? Math.random() * 6 + 3 : Math.random() * 260 + 170),
+            growth: isEmber ? 0.04 : Math.random() * 0.42 + 0.22,
+            life: overrides.life !== undefined ? overrides.life : 1.0,
+            maxLife: 1.0,
+            decay: isEmber ? Math.random() * 0.012 + 0.008 : Math.random() * 0.0032 + 0.0018,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.010,
+            spriteIndex: Math.floor(Math.random() * 3),
+            isEmber: isEmber,
+            seed: Math.random() * 100
+        });
+    }
+
+    burst(x, y, count = 28) {
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const force = Math.random() * 4.2 + 1.2;
+            this.particles.push({
+                x: x + Math.cos(angle) * 12,
+                y: y + Math.sin(angle) * 12,
+                vx: Math.cos(angle) * force,
+                vy: Math.sin(angle) * force - 0.6,
+                size: Math.random() * 65 + 45,
+                maxSize: Math.random() * 220 + 140,
+                growth: 0.55,
+                life: 1.0,
+                maxLife: 1.0,
+                decay: Math.random() * 0.006 + 0.0035,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.02,
+                spriteIndex: Math.floor(Math.random() * 3),
+                isEmber: Math.random() < 0.22,
+                seed: Math.random() * 100
+            });
+        }
+    }
+
+    loop() {
+        requestAnimationFrame(() => this.loop());
+        this.ctx.clearRect(0, 0, this.width, this.height);
+
+        if (state.smokeMode === "off") {
+            this.canvas.style.opacity = "0";
+            return;
+        }
+
+        const heroHeight = this.getHeroHeight();
+        // Calculate scroll ratio relative to the hero section
+        const scrollRatio = Math.max(0, this.scrollY / (heroHeight * 0.45));
+        // Exponential vanish cutoff: smoke completely vanishes as menu approaches
+        const vanishAlpha = Math.max(0, 1 - Math.pow(Math.min(1, scrollRatio), 1.6));
+
+        // When scrolled past hero into the menu, clear canvas completely and hide
+        if (vanishAlpha <= 0.005 || this.scrollY >= heroHeight * 0.48) {
+            this.canvas.style.opacity = "0";
+            if (this.particles.length > 0) {
+                this.particles.length = 0; // reset so no residual particles linger
+            }
+            return;
+        }
+
+        this.canvas.style.opacity = vanishAlpha.toString();
+        this.time += 0.016;
+        this.scrollVelocity *= 0.88;
+
+        // Continuous billowing emission from the bottom while in the hero
+        if (scrollRatio < 0.32 && this.particles.length < this.maxParticles) {
+            const spawnRate = state.smokeMode === "intense" ? 3 : 2;
+            for (let s = 0; s < spawnRate; s++) {
+                const emitX = Math.random() * (this.width + 120) - 60;
+                const emitY = this.height + Math.random() * 35;
+                this.spawnPuff(emitX, emitY);
+            }
+        }
+
+        // CURSOR REPULSION BUBBLE: Clear immediate space for the cursor
+        const repelRadius = 210; // Clearance bubble around cursor
+        const mouseX = this.mouse.x;
+        const mouseY = this.mouse.y;
+        const hasMouse = this.mouse.active && mouseX > -150 && mouseX < this.width + 150 && mouseY > -150 && mouseY < this.height + 150;
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+
+            // SCROLL MOTION: Moves along with first slide, then reverses direction & dissipates
+            if (scrollRatio > 0.02) {
+                // Upward surge pulling smoke up with the scroll
+                const surge = Math.min(6, Math.max(0, this.scrollVelocity * 0.16)) + scrollRatio * 1.8;
+                p.vy -= surge * 0.14;
+                // Reverse swirling eddies as menu approaches
+                p.vx += Math.sin(p.y * 0.018 + this.time * 3.5) * scrollRatio * 1.1;
+                // Accelerated dissipation into upward vapor
+                p.life -= scrollRatio * 0.008;
+            }
+
+            // Natural wave turbulence and buoyancy
+            const wave = Math.sin(this.time * 1.5 + p.seed) * 0.28;
+            p.vx += wave * 0.06;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.angle += p.spin;
+
+            // Deceleration / air resistance
+            p.vx *= 0.982;
+            p.vy = Math.max(-5.5, p.vy * 0.992);
+
+            // Screen Y anchored to first slide
+            const screenY = p.y - this.scrollY * 1.15;
+
+            // CURSOR REPULSION: Outward push that carves empty space for the mouse
+            let cursorDist = 9999;
+            if (hasMouse) {
+                const dx = p.x - mouseX;
+                const dy = screenY - mouseY;
+                cursorDist = Math.hypot(dx, dy);
+
+                if (cursorDist < repelRadius && cursorDist > 0.001) {
+                    const nx = dx / cursorDist;
+                    const ny = dy / cursorDist;
+                    const ratio = 1 - (cursorDist / repelRadius);
+                    const force = Math.pow(ratio, 1.35) * 16;
+
+                    // Push smoke particles outward away from cursor
+                    p.vx += nx * force * 0.45;
+                    p.vy += ny * force * 0.45;
+                    p.x += nx * force * 2.4;
+                    p.y += ny * force * 2.4;
+
+                    // Impart realistic curl from cursor velocity
+                    const mouseSpeed = Math.hypot(this.mouse.vx, this.mouse.vy);
+                    if (mouseSpeed > 0.4) {
+                        const swirl = ratio * Math.min(mouseSpeed, 18) * 0.18;
+                        p.vx += -ny * swirl;
+                        p.vy += nx * swirl;
+                    }
+                }
+            }
+
+            p.size = Math.min(p.maxSize, p.size + p.growth);
+            p.life -= p.decay;
+
+            // Cleanup offscreen or expired particles
+            if (p.life <= 0 || screenY < -p.size || p.x < -p.size || p.x > this.width + p.size) {
+                this.particles.splice(i, 1);
+                continue;
+            }
+
+            // Smooth alpha curve: gentle rise, full bloom, long soft fade
+            let baseAlpha = 1;
+            if (p.life > 0.88) {
+                baseAlpha = (1.0 - p.life) / 0.12;
+            } else {
+                baseAlpha = p.life / 0.88;
+            }
+
+            let alpha = baseAlpha * vanishAlpha;
+
+            // Clearance hole right over the cursor: guarantee transparent pocket
+            if (hasMouse && cursorDist < 160) {
+                const clearFactor = Math.pow(cursorDist / 160, 2);
+                alpha *= clearFactor;
+            }
+
+            if (alpha <= 0.006) continue;
+
+            this.ctx.save();
+            if (p.isEmber) {
+                this.ctx.globalCompositeOperation = "lighter";
+                const grad = this.ctx.createRadialGradient(p.x, screenY, 0, p.x, screenY, p.size * 2);
+                grad.addColorStop(0, `hsla(38, 95%, 70%, ${alpha * 0.85})`);
+                grad.addColorStop(0.35, `hsla(28, 90%, 55%, ${alpha * 0.45})`);
+                grad.addColorStop(1, `hsla(18, 90%, 50%, 0)`);
+                this.ctx.fillStyle = grad;
+                this.ctx.beginPath();
+                this.ctx.arc(p.x, screenY, p.size * 2, 0, Math.PI * 2);
+                this.ctx.fill();
+            } else {
+                // Volumetric billowy smoke rendered via pre-computed procedural puff sprites
+                this.ctx.globalCompositeOperation = "screen";
+                this.ctx.globalAlpha = Math.min(0.65, alpha * 0.75);
+                this.ctx.translate(p.x, screenY);
+                this.ctx.rotate(p.angle);
+                const sprite = this.puffSprites[p.spriteIndex];
+                const drawRadius = p.size;
+                this.ctx.drawImage(sprite, -drawRadius, -drawRadius, drawRadius * 2, drawRadius * 2);
+            }
+            this.ctx.restore();
+        }
+    }
+}
+
+let tandoorSmoke = null;
+
+/* ==========================================================================
+   2. TAWA SIZZLE SOUNDSCAPE SYNTHESIZER
+   ========================================================================== */
+function toggleSoundscape() {
+    if (state.audioPlaying) {
+        if (state.audioCtx) {
+            state.audioCtx.close();
+            state.audioCtx = null;
+        }
+        state.audioPlaying = false;
+        elements.soundscapeBtn.classList.remove("playing");
+        showToast("Tawa sizzle sound muted");
+        return;
+    }
+
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioCtx();
+        const ctx = state.audioCtx;
+
+        const bufferSize = ctx.sampleRate * 2;
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            const pink = b0 + b1 + b2 + white * 0.5362;
+            output[i] = pink * 0.045;
+        }
+
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 850;
+        filter.Q.value = 1.2;
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0.35, ctx.currentTime);
+
+        whiteNoise.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        whiteNoise.start();
+
+        state.audioPlaying = true;
+        elements.soundscapeBtn.classList.add("playing");
+        showToast("Now playing: Hot Tawa Sizzle & Tandoor Atmosphere 🔥");
+    } catch (e) {
+        console.error("Audio initialization error:", e);
+    }
+}
+
+/* ==========================================================================
+   3. KJF COMBOS CONTROLLER
+   ========================================================================== */
+function renderCombo(index, direction = 1) {
+    const combo = KJF_COMBOS[index];
+    const prevIndex = state.activeComboIndex;
+    const resolvedDir = direction !== undefined ? direction : (index >= prevIndex ? 1 : -1);
+    state.activeComboIndex = index;
+
+    document.querySelectorAll(".deg-step-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+    });
+
+    const card = elements.degustationCard;
+    card.classList.remove("combo-slide-next", "combo-slide-prev");
+
+    card.innerHTML = `
+        <div class="deg-card-img-wrap">
+            <img src="${combo.imageUrl}" alt="${combo.title}" class="deg-card-img" loading="lazy">
+        </div>
+        <div class="deg-card-content">
+            <div>
+                <span class="deg-course-tag">Combo ${combo.num} &bull; House Special</span>
+                <h3 class="deg-course-title">${combo.title}</h3>
+                <p class="deg-course-desc">${combo.desc}</p>
+                <div class="deg-wine-pairing">
+                    <strong>🔥 ${combo.pairing}</strong>
+                    <p>${combo.pairingNote}</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center; justify-content: space-between;">
+                <button class="btn btn-outline btn-sm" onclick="window.stepCombo(-1)" ${index === 0 ? 'disabled style="opacity:0.4;"' : ''}>&larr; Prev Combo</button>
+                <button class="btn btn-primary btn-sm" onclick="window.stepCombo(1)" ${index === KJF_COMBOS.length - 1 ? 'disabled style="opacity:0.4;"' : ''}>Next Combo &rarr;</button>
+            </div>
+        </div>
+    `;
+
+    void card.offsetWidth;
+    card.classList.add(resolvedDir < 0 ? "combo-slide-prev" : "combo-slide-next");
+}
+
+window.stepCombo = function (delta) {
+    let next = state.activeComboIndex + delta;
+    if (next >= 0 && next < KJF_COMBOS.length) {
+        renderCombo(next, delta);
+    }
+};
+
+/* ==========================================================================
+   4. MENU & DISH CARDS
+   ========================================================================== */
+function resolveSafeImageUrl(url) {
+    if (!url || typeof url !== "string") {
+        return "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80";
+    }
+    const trimmed = url.trim();
+    if (trimmed.includes("unsplash.com/photos/")) {
+        if (trimmed.includes("HPDhFrGisGQ") || trimmed.includes("rolled-crepes")) {
+            return "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80";
+        }
+        return "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80";
+    }
+    if (trimmed.includes("drive.google.com")) {
+        return "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80";
+    }
+    return trimmed;
+}
+
+function renderMenu() {
+    let items = [...state.menuItems];
+
+    if (state.activeCategory !== "all") {
+        items = items.filter(item =>
+            (item.categoryName || "").toLowerCase() === state.activeCategory.toLowerCase()
+        );
+    }
+
+    if (state.searchQuery.trim()) {
+        const q = state.searchQuery.toLowerCase().trim();
+        items = items.filter(item =>
+            item.name.toLowerCase().includes(q) ||
+            item.description.toLowerCase().includes(q) ||
+            item.categoryName.toLowerCase().includes(q)
+        );
+    }
+
+    if (state.vegOnly) {
+        items = items.filter(item => item.isVegetarian === true);
+    }
+
+    if (state.sortBy === "price-low") {
+        items.sort((a, b) => a.price - b.price);
+    } else if (state.sortBy === "price-high") {
+        items.sort((a, b) => b.price - a.price);
+    } else if (state.sortBy === "name") {
+        items.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    const isFiltered = state.activeCategory !== "all" || state.searchQuery || state.vegOnly;
+    if (isFiltered) {
+        elements.filterStatus.style.display = "flex";
+        const parts = [];
+        if (state.activeCategory !== "all") parts.push(`"${state.activeCategory}"`);
+        if (state.searchQuery) parts.push(`Query: "${state.searchQuery}"`);
+        if (state.vegOnly) parts.push("Vegetarian only");
+        elements.filterSummary.textContent = parts.join(" &bull; ");
+    } else {
+        elements.filterStatus.style.display = "none";
+    }
+
+    if (items.length === 0) {
+        elements.menuGrid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 4.5rem 1rem;">
+                <span style="font-size: 3rem;">🔍</span>
+                <h3 style="font-family: var(--font-serif); margin-top: 1rem; color: var(--gold-bright);">No Matching Rolls Found</h3>
+                <p style="color: var(--text-secondary); max-width: 420px; margin: 0.5rem auto 1.5rem;">
+                    Try resetting filters or searching for Butter Chicken, Tikka, Shawarma or Chai!
+                </p>
+                <button class="btn btn-primary" onclick="window.resetMenuFilters()">Reset All Filters</button>
+            </div>
+        `;
+        return;
+    }
+
+    elements.menuGrid.innerHTML = items.map((item, idx) => `
+        <article class="dish-card ${item.isAvailable === false ? 'is-out-of-stock' : ''}" data-id="${item.id}" style="--card-stagger: ${Math.min(idx, 15)};">
+            <div class="dish-media">
+                <img src="${resolveSafeImageUrl(item.imageUrl)}" alt="${item.name}" class="dish-img" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80';">
+                <div class="dish-badges">
+                    ${item.isVegetarian ? `<span class="badge-tag badge-veg">🌱 Veg</span>` : `<span class="badge-tag badge-veg" style="background: rgba(226, 109, 92, 0.9);">Non-Veg</span>`}
+                    ${item.isChefSpecial ? `<span class="badge-tag badge-chef">✦ KJF Special</span>` : ''}
+                    ${item.isAvailable === false ? `<span class="badge-tag badge-stock">Out of Stock</span>` : ''}
+                </div>
+                ${item.isAvailable === false ? '' : `
+                <button class="dish-quick-view-btn" onclick="window.openCustomizationStudio('${item.id}')">
+                    Customize &bull; Add-ons
+                </button>
+                `}
+            </div>
+            <div class="dish-body">
+                <div class="dish-meta-line">
+                    <span class="dish-category-label">${item.categoryName}</span>
+                    <span class="dish-calorie">${item.calories || 'Hot & Fresh'}</span>
+                </div>
+                <h3 class="dish-title">${item.name}</h3>
+                <p class="dish-desc">${item.description}</p>
+                <div class="dish-footer">
+                    <span class="dish-price">₹${item.price}</span>
+                    <div class="dish-btn-group">
+                        ${item.isAvailable === false ? `
+                            <button class="dish-add-btn" disabled style="opacity: 0.55; cursor: not-allowed; background: #374151; color: #9ca3af; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600;">
+                                Out of Stock
+                            </button>
+                        ` : `
+                            <button class="dish-customize-btn" onclick="window.openCustomizationStudio('${item.id}')">
+                                Options
+                            </button>
+                            <button class="dish-add-btn" onclick="window.quickAddToCart('${item.id}')">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>Add</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        </article>
+    `).join("");
+}
+
+/* ==========================================================================
+   6. BESPOKE ROLL CUSTOMIZATION STUDIO
+   ========================================================================== */
+window.openCustomizationStudio = function (itemId) {
+    const dish = state.menuItems.find(i => i.id === itemId);
+    if (!dish) return;
+    if (dish.isAvailable === false) {
+        showToast(`"${dish.name}" is currently out of stock.`, "error");
+        return;
+    }
+
+    state.customizingItem = dish;
+    state.selectedAddons = [];
+    state.customSpiceLevel = "Medium Spicy";
+
+    const addons = [
+        { id: "egg", name: "Add Double Egg on Paratha", price: 20 },
+        { id: "cheese", name: "Add Melted Cheddar Cheese", price: 25 },
+        { id: "wrap", name: "Upgrade to Soft Rumali Roti", price: 10 },
+        { id: "chutney", name: "Extra Spiced Mint Chutney & Onions", price: 10 },
+        { id: "chai", name: "Pair with Kulhad Masala Chai", price: 10 }
+    ];
+
+    elements.customizationModal.innerHTML = `
+        <div class="modal-header">
+            <div>
+                <h3 class="modal-title">${dish.name}</h3>
+                <p class="modal-sub">${dish.categoryName} &bull; Base Price: ₹${dish.price}</p>
+            </div>
+            <button class="close-modal-btn" onclick="window.closeCustomizationStudio()">&times;</button>
+        </div>
+
+        <div style="height: 190px; overflow: hidden; border-radius: var(--radius-md); margin-bottom: 1.4rem;">
+            <img src="${dish.imageUrl}" alt="${dish.name}" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.2rem;">
+            ${dish.description}
+        </p>
+
+        <div class="form-section-title">1. Choose Spice Level</div>
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap;">
+            ${['Mild', 'Medium Spicy (KJF Recommended)', 'Extra Fiery Mirch'].map(lvl => `
+                <button type="button" class="btn btn-outline btn-sm spice-choice-btn ${lvl.includes('Medium') ? 'active' : ''}" style="${lvl.includes('Medium') ? 'background: var(--gold-subtle); border-color: var(--gold-primary);' : ''}" onclick="window.selectSpiceLevel(this, '${lvl}')">
+                    ${lvl}
+                </button>
+            `).join('')}
+        </div>
+
+        <div class="form-section-title">2. Extra Add-ons & Chai Combos</div>
+        <div class="addon-list">
+            ${addons.map(addon => `
+                <div class="addon-card" data-addon-id="${addon.id}" data-price="${addon.price}" onclick="window.toggleAddon(this, '${addon.id}', ${addon.price}, '${addon.name}')">
+                    <div class="addon-info" style="pointer-events: none;">
+                        <input type="checkbox" id="addon_${addon.id}" tabindex="-1">
+                        <span class="addon-name">${addon.name}</span>
+                    </div>
+                    <span class="addon-price">+₹${addon.price}</span>
+                </div>
+            `).join('')}
+        </div>
+
+        <div class="order-final-preview">
+            <span>Item Total with Add-ons:</span>
+            <strong id="customDishPricePreview">₹${dish.price}</strong>
+        </div>
+
+        <button class="btn btn-primary btn-block" onclick="window.addCustomizedItemToCart()">
+            <span>Add to Basket &bull; Rolls That Rock</span>
+        </button>
+    `;
+
+    elements.customizationModalBackdrop.classList.add("open");
+};
+
+window.closeCustomizationStudio = function () {
+    elements.customizationModalBackdrop.classList.remove("open");
+    state.customizingItem = null;
+};
+
+window.selectSpiceLevel = function (btn, level) {
+    document.querySelectorAll(".spice-choice-btn").forEach(b => {
+        b.style.background = "";
+        b.style.borderColor = "";
+    });
+    btn.style.background = "var(--gold-subtle)";
+    btn.style.borderColor = "var(--gold-primary)";
+    state.customSpiceLevel = level;
+};
+
+window.toggleAddon = function (card, addonId, price, name) {
+    const cb = card.querySelector("input[type=checkbox]");
+    cb.checked = !cb.checked;
+    card.classList.toggle("selected", cb.checked);
+
+    if (cb.checked) {
+        state.selectedAddons.push({ id: addonId, name, price });
+    } else {
+        state.selectedAddons = state.selectedAddons.filter(a => a.id !== addonId);
+    }
+
+    const dish = state.customizingItem;
+    const addTotal = state.selectedAddons.reduce((s, a) => s + a.price, 0);
+    const finalPrice = dish.price + addTotal;
+    document.getElementById("customDishPricePreview").textContent = `₹${finalPrice}`;
+};
+
+window.addCustomizedItemToCart = function () {
+    const dish = state.customizingItem;
+    if (!dish) return;
+
+    const addTotal = state.selectedAddons.reduce((s, a) => s + a.price, 0);
+    const unitPrice = dish.price + addTotal;
+    const customNotes = state.selectedAddons.length > 0
+        ? `[${state.customSpiceLevel}] + ${state.selectedAddons.map(a => a.name.split(' ')[1] || a.name).join(', ')}`
+        : `[${state.customSpiceLevel}]`;
+
+    state.cart.push({
+        id: `${dish.id}-${Date.now()}`,
+        dbId: dish.dbId || null,
+        name: dish.name,
+        price: unitPrice,
+        imageUrl: dish.imageUrl,
+        categoryName: dish.categoryName,
+        addons: state.selectedAddons.map(a => a.id),
+        customNotes: customNotes,
+        quantity: 1
+    });
+
+    saveCart();
+    updateCartUI();
+    window.closeCustomizationStudio();
+    showToast(`Added custom "${dish.name}" to your basket!`);
+
+    elements.cartCount.classList.add("bump");
+    setTimeout(() => elements.cartCount.classList.remove("bump"), 300);
+};
+
+/* ==========================================================================
+   7. CART LOGIC
+   ========================================================================== */
+window.quickAddToCart = function (itemId) {
+    const dish = state.menuItems.find(i => i.id === itemId);
+    if (!dish) return;
+    if (dish.isAvailable === false) {
+        showToast(`"${dish.name}" is currently out of stock.`, "error");
+        return;
+    }
+
+    const existingIndex = state.cart.findIndex(i => i.id === itemId && !i.customNotes);
+    if (existingIndex > -1) {
+        state.cart[existingIndex].quantity += 1;
+    } else {
+        state.cart.push({
+            id: dish.id,
+            dbId: dish.dbId || null,
+            name: dish.name,
+            price: dish.price,
+            imageUrl: dish.imageUrl,
+            categoryName: dish.categoryName,
+            addons: [],
+            customNotes: "",
+            quantity: 1
+        });
+    }
+
+    saveCart();
+    updateCartUI();
+    showToast(`Added "${dish.name}" (₹${dish.price}) to basket!`);
+
+    elements.cartCount.classList.add("bump");
+    setTimeout(() => elements.cartCount.classList.remove("bump"), 300);
+};
+
+window.changeCartQty = function (itemId, delta) {
+    const itemIndex = state.cart.findIndex(i => i.id === itemId);
+    if (itemIndex === -1) return;
+
+    state.cart[itemIndex].quantity += delta;
+    if (state.cart[itemIndex].quantity <= 0) {
+        state.cart.splice(itemIndex, 1);
+        showToast("Item removed from basket");
+    }
+
+    saveCart();
+    updateCartUI();
+};
+
+window.removeFromCart = function (itemId) {
+    state.cart = state.cart.filter(i => i.id !== itemId);
+    saveCart();
+    updateCartUI();
+    showToast("Item removed from basket");
+};
+
+function saveCart() {
+    localStorage.setItem("kjf_cart", JSON.stringify(state.cart));
+}
+
+function updateCartUI() {
+    const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+    elements.cartCount.textContent = totalItems;
+
+    if (state.cart.length === 0) {
+        elements.cartItemsContainer.innerHTML = `
+            <div class="empty-cart-state">
+                <span class="empty-cart-icon">🌯</span>
+                <h4>Your KJF basket is empty</h4>
+                <p>Taste the magic! Add hot butter chicken rolls, kebabs, momos, or chai.</p>
+                <button class="btn btn-outline" onclick="window.closeCart(); window.location.hash = '#menu';">Explore Rolls</button>
+            </div>
+        `;
+        elements.cartFooter.style.display = "none";
+        return;
+    }
+
+    elements.cartFooter.style.display = "block";
+    elements.cartItemsContainer.innerHTML = state.cart.map(item => `
+        <div class="cart-item-row">
+            <img src="${item.imageUrl}" alt="${item.name}" class="cart-item-thumb">
+            <div class="cart-item-details">
+                <div class="cart-item-title-row">
+                    <div>
+                        <h5 class="cart-item-title">${item.name}</h5>
+                        ${item.customNotes ? `<div class="cart-item-custom-tags">${item.customNotes}</div>` : ''}
+                    </div>
+                    <button class="cart-item-remove-btn" onclick="window.removeFromCart('${item.id}')" title="Remove">&times;</button>
+                </div>
+                <div class="cart-item-bottom">
+                    <span class="cart-item-price">₹${item.price * item.quantity}</span>
+                    <div class="cart-qty-controls">
+                        <button class="qty-btn" onclick="window.changeCartQty('${item.id}', -1)">&minus;</button>
+                        <span class="qty-num">${item.quantity}</span>
+                        <button class="qty-btn" onclick="window.changeCartQty('${item.id}', 1)">&plus;</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join("");
+
+    const subtotal = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = Math.round(subtotal * 0.05);
+    const deliveryFee = subtotal >= 299 || subtotal === 0 ? 0 : 35;
+    const grandTotal = subtotal + tax + deliveryFee;
+
+    elements.cartSubtotal.textContent = `₹${subtotal}`;
+    elements.cartTax.textContent = `₹${tax}`;
+    elements.cartDeliveryFee.textContent = deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`;
+    elements.cartGrandTotal.textContent = `₹${grandTotal}`;
+    elements.checkoutTotalBadge.textContent = `₹${grandTotal}`;
+    elements.modalFinalTotal.textContent = `₹${grandTotal}`;
+}
+
+window.openCart = function () {
+    elements.cartDrawer.classList.add("open");
+    elements.cartBackdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+};
+
+window.closeCart = function () {
+    elements.cartDrawer.classList.remove("open");
+    elements.cartBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+};
+
+/* ==========================================================================
+   8. ORDER TRACKER SIMULATOR
+   ========================================================================== */
+function updateTrackerUI() {
+    const cur = state.statuses[state.orderStatusIndex];
+    elements.displayStatusPill.textContent = cur.label;
+    elements.displayEstTime.textContent = cur.time;
+
+    const nodes = document.querySelectorAll(".timeline-stepper .step-node");
+    const connectors = document.querySelectorAll(".timeline-stepper .step-connector");
+
+    nodes.forEach((node, idx) => {
+        node.classList.remove("completed", "in-progress", "active");
+        if (idx < state.orderStatusIndex) {
+            node.classList.add("active", "completed");
+        } else if (idx === state.orderStatusIndex) {
+            node.classList.add("active", "in-progress");
+        }
+    });
+
+    connectors.forEach((conn, idx) => {
+        conn.classList.toggle("active", idx < state.orderStatusIndex);
+    });
+}
+
+/* ==========================================================================
+   9. BACKEND SYNC & EVENT LISTENERS
+   ========================================================================== */
+async function checkBackendHealth() {
+    try {
+        const res = await fetch(`${API_BASE}/health`, { method: "GET" });
+        if (res.ok) {
+            const data = await res.json();
+            const label = data.database === "connected"
+                ? "KJF Kitchen + MongoDB Live (:5001)"
+                : "KJF API Connected (:5001, DB Fallback)";
+            elements.backendStatus.innerHTML = `
+                <span class="status-dot online"></span>
+                <span style="color: var(--success);">${label}</span>
+            `;
+            if (data.database === "connected") {
+                await syncMenuWithBackend();
+            }
+        } else {
+            setBackendNotice();
+        }
+    } catch (_) {
+        setBackendNotice();
+    }
+}
+
+async function syncMenuWithBackend() {
+    try {
+        const res = await fetch(`${API_BASE}/menu`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success || !Array.isArray(data.items) || data.items.length === 0) return;
+
+        const dbByName = new Map();
+        for (const dbItem of data.items) {
+            dbByName.set(dbItem.name.trim().toLowerCase(), dbItem);
+        }
+
+        const matchedNames = new Set();
+        const synced = [];
+
+        for (const localItem of KJF_MENU_ITEMS) {
+            const key = localItem.name.trim().toLowerCase();
+            const aliasKey = key === "chef special kebab (6 pcs)" ? "chef special (6 pcs)" : key;
+            const dbMatch = dbByName.get(key) || dbByName.get(aliasKey);
+
+            if (dbMatch) {
+                matchedNames.add(dbMatch.name.trim().toLowerCase());
+                synced.push({
+                    ...localItem,
+                    id: dbMatch.id || dbMatch._id || localItem.id,
+                    dbId: dbMatch._id,
+                    price: dbMatch.price,
+                    isAvailable: dbMatch.isAvailable !== false,
+                    description: dbMatch.description || localItem.description,
+                    imageUrl: dbMatch.imageUrl || localItem.imageUrl
+                });
+            }
+        }
+
+        for (const dbItem of data.items) {
+            const key = dbItem.name.trim().toLowerCase();
+            if (!matchedNames.has(key)) {
+                synced.push({
+                    id: dbItem.id || dbItem._id,
+                    dbId: dbItem._id,
+                    name: dbItem.name,
+                    categoryName: dbItem.categoryName || (dbItem.category && dbItem.category.name) || "KJF Special Rolls",
+                    price: dbItem.price,
+                    description: dbItem.description,
+                    imageUrl: dbItem.imageUrl || "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+                    isVegetarian: Boolean(dbItem.isVegetarian),
+                    isChefSpecial: Boolean(dbItem.isChefSpecial),
+                    isAvailable: dbItem.isAvailable !== false,
+                    calories: dbItem.calories || "Hot & Fresh",
+                    spiceLevel: dbItem.spiceLevel || "Classic Spiced",
+                    pairing: dbItem.pairing || "Kulhad Masala Chai"
+                });
+            }
+        }
+
+        if (synced.length > 0) {
+            state.menuItems = synced;
+            const countAllEl = document.getElementById("countAll");
+            if (countAllEl) countAllEl.textContent = String(synced.length);
+            renderMenu();
+        }
+    } catch (_) { }
+}
+
+function deriveAddonIdsFromNotes(notes = "") {
+    const n = notes.toLowerCase();
+    const ids = [];
+    if (n.includes("double")) ids.push("egg");
+    if (n.includes("melted") || n.includes("cheese")) ids.push("cheese");
+    if (n.includes("soft") || n.includes("rumali")) ids.push("wrap");
+    if (n.includes("spiced") || n.includes("chutney")) ids.push("chutney");
+    if (n.includes("kulhad") || n.includes("chai")) ids.push("chai");
+    return ids;
+}
+
+function setBackendNotice() {
+    elements.backendStatus.innerHTML = `
+        <span class="status-dot online"></span>
+        <span>KJF Live &bull; Available on Zomato & Swiggy</span>
+    `;
+}
+
+function setupEventListeners() {
+    elements.smokeTogglePill.addEventListener("click", () => {
+        const idx = state.smokeModes.indexOf(state.smokeMode);
+        state.smokeMode = state.smokeModes[(idx + 1) % state.smokeModes.length];
+        document.body.dataset.smoke = state.smokeMode;
+        elements.smokeModeText.textContent = state.smokeMode.toUpperCase();
+        showToast(`Tandoor Smoke: "${state.smokeMode.toUpperCase()}"`);
+    });
+
+    elements.triggerSmokeBurstBtn.addEventListener("click", () => {
+        if (tandoorSmoke) {
+            tandoorSmoke.burst(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+            showToast("Tandoor smoke burst released! 🔥");
+        }
+    });
+
+    elements.soundscapeBtn.addEventListener("click", toggleSoundscape);
+
+    elements.degustationSteps.addEventListener("click", (e) => {
+        const btn = e.target.closest(".deg-step-btn");
+        if (!btn) return;
+        const targetStep = parseInt(btn.dataset.step, 10);
+        renderCombo(targetStep, targetStep >= state.activeComboIndex ? 1 : -1);
+    });
+
+    elements.openCartBtn.addEventListener("click", window.openCart);
+    elements.closeCartBtn.addEventListener("click", window.closeCart);
+    elements.cartBackdrop.addEventListener("click", window.closeCart);
+
+    elements.categoryTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".cat-tab");
+        if (!tab) return;
+        document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.activeCategory = tab.dataset.category;
+        renderMenu();
+    });
+
+    elements.vegOnlyFilter.addEventListener("change", (e) => {
+        state.vegOnly = e.target.checked;
+        renderMenu();
+    });
+
+    elements.sortSelect.addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        renderMenu();
+    });
+
+    elements.clearFiltersBtn.addEventListener("click", window.resetMenuFilters);
+
+    elements.searchTrigger.addEventListener("click", () => {
+        elements.searchOverlay.classList.add("open");
+        elements.modalSearchInput.focus();
+    });
+    elements.closeSearchBtn.addEventListener("click", () => {
+        elements.searchOverlay.classList.remove("open");
+    });
+    elements.searchOverlay.addEventListener("click", (e) => {
+        if (e.target === elements.searchOverlay) {
+            elements.searchOverlay.classList.remove("open");
+        }
+    });
+    elements.modalSearchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderMenu();
+    });
+
+    document.querySelectorAll(".quick-tag").forEach(tag => {
+        tag.addEventListener("click", () => {
+            const term = tag.dataset.search;
+            elements.modalSearchInput.value = term;
+            state.searchQuery = term;
+            renderMenu();
+            elements.searchOverlay.classList.remove("open");
+            window.location.hash = "#menu";
+        });
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+            e.preventDefault();
+            elements.searchOverlay.classList.add("open");
+            elements.modalSearchInput.focus();
+        }
+        if (e.key === "Escape") {
+            elements.searchOverlay.classList.remove("open");
+            window.closeCart();
+            window.closeCustomizationStudio();
+            elements.checkoutModalBackdrop.classList.remove("open");
+        }
+    });
+
+    elements.proceedCheckoutBtn.addEventListener("click", () => {
+        window.closeCart();
+        elements.checkoutModalBackdrop.classList.add("open");
+    });
+    elements.closeCheckoutModal.addEventListener("click", () => {
+        elements.checkoutModalBackdrop.classList.remove("open");
+    });
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+            document.querySelectorAll(".payment-radio-label").forEach(lbl => lbl.classList.remove("active"));
+            radio.closest(".payment-radio-label")?.classList.add("active");
+        });
+    });
+
+    document.querySelectorAll("[data-cat-link]").forEach(link => {
+        link.addEventListener("click", () => {
+            const cat = link.dataset.catLink;
+            if (!cat) return;
+            state.activeCategory = cat;
+            document.querySelectorAll(".cat-tab").forEach(t => {
+                t.classList.toggle("active", t.dataset.category === cat);
+            });
+            renderMenu();
+        });
+    });
+
+    // Order Type radio buttons toggle
+    const orderTypeRadios = document.querySelectorAll('input[name="orderType"]');
+    const orderTypeDeliveryLabel = document.getElementById("orderTypeDeliveryLabel");
+    const orderTypePickupLabel = document.getElementById("orderTypePickupLabel");
+    const deliveryAddressGroup = document.getElementById("deliveryAddressGroup");
+    const orderDeliveryAddress = document.getElementById("orderDeliveryAddress");
+
+    orderTypeRadios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+            const isDelivery = e.target.value === "Delivery";
+            if (orderTypeDeliveryLabel) orderTypeDeliveryLabel.classList.toggle("active", isDelivery);
+            if (orderTypePickupLabel) orderTypePickupLabel.classList.toggle("active", !isDelivery);
+            if (deliveryAddressGroup && orderDeliveryAddress) {
+                if (isDelivery) {
+                    deliveryAddressGroup.style.display = "block";
+                    orderDeliveryAddress.required = true;
+                } else {
+                    deliveryAddressGroup.style.display = "none";
+                    orderDeliveryAddress.required = false;
+                }
+            }
+        });
+    });
+
+    // Payment method radio buttons toggle
+    const paymentRadios = document.querySelectorAll('input[name="paymentMethod"]');
+    const paymentMethodCodLabel = document.getElementById("paymentMethodCodLabel");
+    const paymentMethodOnlineLabel = document.getElementById("paymentMethodOnlineLabel");
+
+    paymentRadios.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+            const isCod = e.target.value === "COD";
+            if (paymentMethodCodLabel) paymentMethodCodLabel.classList.toggle("active", isCod);
+            if (paymentMethodOnlineLabel) paymentMethodOnlineLabel.classList.toggle("active", !isCod);
+        });
+    });
+
+    // Live Order Tracking Polling
+    let liveOrderPollTimer = null;
+
+    function updateLiveStatusStepper(status) {
+        const rawStatus = String(status || "").trim();
+        const norm = rawStatus.toLowerCase();
+
+        const badge = document.getElementById("confirmOrderStatusBadge");
+        if (badge) {
+            badge.textContent = rawStatus || "Pending";
+            if (norm === "cancelled") {
+                badge.style.background = "#e11d48";
+                badge.style.color = "#fff";
+            } else if (norm === "delivered" || norm === "completed") {
+                badge.style.background = "#10b981";
+                badge.style.color = "#fff";
+            } else if (norm.includes("delivery") || norm === "ready") {
+                badge.style.background = "#3b82f6";
+                badge.style.color = "#fff";
+            } else if (norm === "preparing") {
+                badge.style.background = "#f59e0b";
+                badge.style.color = "#000";
+            } else {
+                badge.style.background = "#eab308";
+                badge.style.color = "#000";
+            }
+        }
+
+        const stepMap = {
+            pending: 0,
+            confirmed: 0,
+            preparing: 1,
+            "out for delivery": 2,
+            ready: 2,
+            delivered: 3,
+            completed: 3
+        };
+        const stepIdx = stepMap[norm] !== undefined ? stepMap[norm] : 0;
+
+        const steps = [
+            document.getElementById("confirmStepPending"),
+            document.getElementById("confirmStepPreparing"),
+            document.getElementById("confirmStepDelivery"),
+            document.getElementById("confirmStepDelivered")
+        ];
+        const conns = [
+            document.getElementById("confirmConn1"),
+            document.getElementById("confirmConn2"),
+            document.getElementById("confirmConn3")
+        ];
+
+        steps.forEach((st, idx) => {
+            if (!st) return;
+            st.classList.remove("completed", "in-progress", "active");
+            if (idx < stepIdx) {
+                st.classList.add("active", "completed");
+            } else if (idx === stepIdx) {
+                st.classList.add("active", "in-progress");
+            }
+        });
+
+        conns.forEach((cn, idx) => {
+            if (cn) cn.classList.toggle("active", idx < stepIdx);
+        });
+
+        // Also sync page tracker display
+        const pageIdx = state.statuses.findIndex(s => s.key === norm || (norm.includes("delivery") && s.key === "ready") || (norm === "delivered" && s.key === "completed"));
+        if (pageIdx >= 0) {
+            state.orderStatusIndex = pageIdx;
+            updateTrackerUI();
+        }
+    }
+
+    async function pollOrderLiveStatus(orderNum) {
+        if (!orderNum) return;
+        try {
+            const res = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderNum)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.success && data.order) {
+                updateLiveStatusStepper(data.order.status);
+            }
+        } catch (_) { }
+    }
+
+    function openLiveTrackerModal(orderNumber, orderDetails) {
+        if (liveOrderPollTimer) clearInterval(liveOrderPollTimer);
+
+        const modal = document.getElementById("orderConfirmModalBackdrop");
+        const numEl = document.getElementById("confirmOrderNumber");
+        const sumEl = document.getElementById("confirmOrderSummary");
+
+        if (numEl) numEl.textContent = orderNumber;
+        if (sumEl && orderDetails) {
+            const itemsList = (orderDetails.items || [])
+                .map(i => `<div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;"><span>${i.quantity}x ${i.name}</span><strong style="color:#facc15;">₹${(i.price || 0) * i.quantity}</strong></div>`)
+                .join("");
+            sumEl.innerHTML = `
+                <div style="margin-bottom:0.5rem; color:#d4d4d8; font-weight:600;">Order Summary (${orderDetails.orderType || 'Delivery'} &bull; ${orderDetails.paymentMethod || 'COD'})</div>
+                ${itemsList}
+                <div style="border-top: 1px dashed rgba(255,255,255,0.15); margin-top:0.5rem; padding-top:0.5rem; display:flex; justify-content:space-between; font-weight:700;">
+                    <span>Total Amount:</span>
+                    <span style="color:#facc15; font-size:1.15rem;">₹${orderDetails.totalAmount || orderDetails.total || 0}</span>
+                </div>
+                ${orderDetails.deliveryAddress ? `<div style="font-size:0.8rem; color:#a1a1aa; margin-top:0.4rem;">📍 ${orderDetails.deliveryAddress}</div>` : ''}
+            `;
+        }
+
+        updateLiveStatusStepper(orderDetails?.status || "Pending");
+        if (modal) modal.classList.add("open");
+
+        // Poll kitchen status every 10 seconds
+        liveOrderPollTimer = setInterval(() => {
+            pollOrderLiveStatus(orderNumber);
+        }, 10000);
+    }
+
+    const closeConfirmModal = () => {
+        if (elements.orderConfirmModalBackdrop) {
+            elements.orderConfirmModalBackdrop.classList.remove("open");
+        }
+    };
+    if (elements.closeOrderConfirmModal) elements.closeOrderConfirmModal.addEventListener("click", closeConfirmModal);
+    if (elements.confirmCloseAndShopBtn) {
+        elements.confirmCloseAndShopBtn.addEventListener("click", () => {
+            closeConfirmModal();
+            window.location.hash = "#menu";
+        });
+    }
+    if (elements.trackInFullPageBtn) {
+        elements.trackInFullPageBtn.addEventListener("click", () => {
+            closeConfirmModal();
+            window.location.hash = "#tracker";
+        });
+    }
+
+    elements.checkoutForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById("placeOrderSubmitBtn");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>Sending to KJF Kitchen...</span>`;
+
+        const orderType = document.querySelector('input[name="orderType"]:checked')?.value || "Delivery";
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || "COD";
+        const customerName = document.getElementById("orderCustomerName").value.trim();
+        const customerPhone = document.getElementById("orderCustomerPhone").value.trim();
+        const customerEmail = document.getElementById("orderCustomerEmail")?.value.trim() || "";
+        const deliveryAddress = orderType === "Pickup"
+            ? "Pickup at Restaurant Counter (KJF)"
+            : (document.getElementById("orderDeliveryAddress")?.value.trim() || "");
+
+        if (orderType === "Delivery" && !deliveryAddress) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<span>Confirm Order &bull; Send to Kitchen</span>`;
+            showToast("Please enter a delivery address.", "error");
+            return;
+        }
+
+        const orderData = {
+            customerName,
+            customerEmail,
+            customerPhone,
+            deliveryAddress,
+            orderType,
+            paymentMethod,
+            items: state.cart.map(i => ({
+                menuItemId: i.dbId || i.id,
+                name: i.name,
+                price: i.price,
+                quantity: i.quantity,
+                addons: Array.isArray(i.addons) ? i.addons : deriveAddonIdsFromNotes(i.customNotes),
+                customNotes: i.customNotes || ""
+            }))
+        };
+
+        let resolvedOrderId = null;
+        let resolvedOrder = null;
+
+        const reqHeaders = { "Content-Type": "application/json" };
+        if (state.customerToken) {
+            reqHeaders["Authorization"] = `Bearer ${state.customerToken}`;
+        }
+
+        try {
+            const res = await fetch(`${API_BASE}/orders`, {
+                method: "POST",
+                headers: reqHeaders,
+                body: JSON.stringify(orderData)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>Confirm Order &bull; Send to Kitchen</span>`;
+                showToast(data.message || "Could not place order. Please review your details.", "error");
+                return;
+            }
+            resolvedOrderId = data.orderNumber || data.orderCode || data.order?.orderNumber || data.orderId || `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+            resolvedOrder = data.order || {
+                orderNumber: resolvedOrderId,
+                orderType,
+                paymentMethod,
+                totalAmount: state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                items: [...state.cart],
+                status: data.status || "Pending",
+                deliveryAddress
+            };
+        } catch (_) {
+            resolvedOrderId = `ORD-${Math.floor(1000 + Math.random() * 9000)}`;
+            resolvedOrder = {
+                orderNumber: resolvedOrderId,
+                orderType,
+                paymentMethod,
+                totalAmount: state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                items: [...state.cart],
+                status: "Pending",
+                deliveryAddress
+            };
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Confirm Order &bull; Send to Kitchen</span>`;
+        elements.checkoutModalBackdrop.classList.remove("open");
+        elements.checkoutForm.reset();
+
+        elements.displayOrderId.textContent = resolvedOrderId;
+        elements.orderSearchId.value = resolvedOrderId;
+
+        state.cart = [];
+        saveCart();
+        updateCartUI();
+
+        showToast(`Order ${resolvedOrderId} placed! Same Spice! Bigger Smiles!`, "success");
+        openLiveTrackerModal(resolvedOrderId, resolvedOrder);
+    });
+
+    elements.simulateNextStatusBtn.addEventListener("click", () => {
+        state.orderStatusIndex = (state.orderStatusIndex + 1) % state.statuses.length;
+        updateTrackerUI();
+        const cur = state.statuses[state.orderStatusIndex];
+        showToast(`KJF Kitchen status: "${cur.label}"`);
+    });
+
+    elements.trackOrderBtn.addEventListener("click", async () => {
+        const val = elements.orderSearchId.value.trim();
+        if (!val) return;
+        try {
+            const res = await fetch(`${API_BASE}/orders/track/${encodeURIComponent(val)}`);
+            const data = await res.json();
+            if (!res.ok) {
+                showToast(data.message || `No live order found for ${val}`, "error");
+                return;
+            }
+            const order = data.order;
+            elements.displayOrderId.textContent = order.orderCode || val.toUpperCase();
+            if (order.status === "cancelled") {
+                elements.displayStatusPill.textContent = "Cancelled";
+                elements.displayEstTime.textContent = "Cancelled";
+            } else {
+                const idx = state.statuses.findIndex(s => s.key === order.status);
+                state.orderStatusIndex = idx >= 0 ? idx : 0;
+                updateTrackerUI();
+            }
+            showToast(`Live status for ${order.orderCode}: "${elements.displayStatusPill.textContent}"`);
+        } catch (_) {
+            elements.displayOrderId.textContent = val.toUpperCase();
+            showToast(`Tracking KJF Order ${val}`);
+        }
+    });
+
+    const mobileToggle = document.getElementById("mobileToggle");
+    const navLinks = document.getElementById("navLinks");
+    if (mobileToggle && navLinks) {
+        mobileToggle.addEventListener("click", () => {
+            const isShown = navLinks.style.display === "flex";
+            navLinks.style.display = isShown ? "none" : "flex";
+            if (!isShown) {
+                navLinks.style.flexDirection = "column";
+                navLinks.style.position = "absolute";
+                navLinks.style.top = "100%";
+                navLinks.style.left = "0";
+                navLinks.style.right = "0";
+                navLinks.style.background = "var(--bg-glass-heavy)";
+                navLinks.style.padding = "1.5rem";
+                navLinks.style.backdropFilter = "blur(18px)";
+            }
+        });
+    }
+
+    // Customer Auth Modal & Actions
+    if (elements.navCustomerBtn) {
+        elements.navCustomerBtn.addEventListener("click", () => openCustomerAuthModal("login"));
+    }
+    if (elements.customerIconTrigger) {
+        elements.customerIconTrigger.addEventListener("click", () => openCustomerAuthModal("login"));
+    }
+    if (elements.closeCustomerAuthModal) {
+        elements.closeCustomerAuthModal.addEventListener("click", closeCustomerAuthModal);
+    }
+    if (elements.customerAuthModalBackdrop) {
+        elements.customerAuthModalBackdrop.addEventListener("click", (e) => {
+            if (e.target === elements.customerAuthModalBackdrop) closeCustomerAuthModal();
+        });
+    }
+    if (elements.tabCustLoginBtn) {
+        elements.tabCustLoginBtn.addEventListener("click", () => showCustomerAuthForms("login"));
+    }
+    if (elements.tabCustRegisterBtn) {
+        elements.tabCustRegisterBtn.addEventListener("click", () => showCustomerAuthForms("register"));
+    }
+    if (elements.openCustRegisterFromLogin) {
+        elements.openCustRegisterFromLogin.addEventListener("click", () => showCustomerAuthForms("register"));
+    }
+    if (elements.openCustLoginFromRegister) {
+        elements.openCustLoginFromRegister.addEventListener("click", () => showCustomerAuthForms("login"));
+    }
+    if (elements.customerLoginForm) {
+        elements.customerLoginForm.addEventListener("submit", handleCustomerLogin);
+    }
+    if (elements.customerRegisterForm) {
+        elements.customerRegisterForm.addEventListener("submit", handleCustomerRegister);
+    }
+    if (elements.custLogoutBtn) {
+        elements.custLogoutBtn.addEventListener("click", handleCustomerLogout);
+    }
+    if (elements.refreshCustOrdersBtn) {
+        elements.refreshCustOrdersBtn.addEventListener("click", fetchAndRenderCustomerOrders);
+    }
+}
+
+window.resetMenuFilters = function () {
+    state.activeCategory = "all";
+    state.searchQuery = "";
+    state.vegOnly = false;
+    elements.vegOnlyFilter.checked = false;
+    elements.modalSearchInput.value = "";
+    document.querySelectorAll(".cat-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.category === "all");
+    });
+    renderMenu();
+};
+
+function showToast(message, type = "info") {
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+        <span style="color: var(--gold-primary);">👑</span>
+        <span>${message}</span>
+    `;
+    elements.toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+    }, 3800);
+}
+
+/**
+ * Provides smooth IntersectionObserver entry animations on scroll for browsers
+ * without native CSS scroll-driven timelines, honoring reduced-motion preferences.
+ */
+function setupSmoothScrollTransitions() {
+    if (
+        typeof matchMedia === "function" &&
+        !matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+        return;
+    }
+    if (typeof IntersectionObserver !== "function") return;
+
+    const revealSelector = [
+        ".section-header",
+        ".menu-filter-bar",
+        ".degustation-stepper-wrapper",
+        ".story-image-wrapper",
+        ".story-content",
+        ".tracker-card",
+        ".review-card"
+    ].join(", ");
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                if (typeof entry.target.animate === "function") {
+                    entry.target.animate(
+                        [
+                            { opacity: 0, transform: "translate3d(0, 38px, 0)" },
+                            { opacity: 1, transform: "translate3d(0, 0, 0)" }
+                        ],
+                        { duration: 750, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "both" }
+                    );
+                }
+                observer.unobserve(entry.target);
+            }
+        },
+        { threshold: 0.08 }
+    );
+
+    document.querySelectorAll(revealSelector).forEach((el) => observer.observe(el));
+}
+
+/* ==========================================================================
+   CUSTOMER AUTHENTICATION & PORTAL LOGIC
+   ========================================================================== */
+
+function updateCustomerUI() {
+    const isLogged = Boolean(state.customerToken && state.customerUser);
+    const shortName = isLogged ? (state.customerUser.name || "Customer").split(" ")[0] : "SIGN IN";
+
+    if (elements.navCustomerBtn) {
+        elements.navCustomerBtn.textContent = isLogged ? `👤 ${shortName}` : "SIGN IN";
+        elements.navCustomerBtn.classList.toggle("logged-in", isLogged);
+        elements.navCustomerBtn.title = isLogged ? `Logged in as ${state.customerUser.email}` : "Customer Sign In / Create Account";
+    }
+    if (elements.customerIconTrigger) {
+        elements.customerIconTrigger.title = isLogged ? `Account: ${state.customerUser.name}` : "Sign In / Register";
+    }
+
+    // Prefill checkout inputs if customer is logged in
+    if (isLogged) {
+        if (elements.orderCustomerName && !elements.orderCustomerName.value) {
+            elements.orderCustomerName.value = state.customerUser.name || "";
+        }
+        if (elements.orderCustomerPhone && !elements.orderCustomerPhone.value) {
+            elements.orderCustomerPhone.value = state.customerUser.phone || "";
+        }
+        if (elements.orderCustomerEmail && !elements.orderCustomerEmail.value) {
+            elements.orderCustomerEmail.value = state.customerUser.email || "";
+        }
+    }
+}
+
+function openCustomerAuthModal(preferredTab = "login") {
+    if (!elements.customerAuthModalBackdrop) return;
+    elements.customerAuthModalBackdrop.classList.add("open");
+
+    if (state.customerToken && state.customerUser) {
+        showCustomerProfileView();
+    } else {
+        showCustomerAuthForms(preferredTab);
+    }
+}
+
+function closeCustomerAuthModal() {
+    if (elements.customerAuthModalBackdrop) {
+        elements.customerAuthModalBackdrop.classList.remove("open");
+    }
+}
+
+function showCustomerAuthForms(tab = "login") {
+    if (elements.customerAuthTabs) elements.customerAuthTabs.style.display = "grid";
+    if (elements.customerProfileView) elements.customerProfileView.style.display = "none";
+
+    if (tab === "register") {
+        if (elements.tabCustRegisterBtn) elements.tabCustRegisterBtn.classList.add("active");
+        if (elements.tabCustLoginBtn) elements.tabCustLoginBtn.classList.remove("active");
+        if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "flex";
+        if (elements.customerLoginForm) elements.customerLoginForm.style.display = "none";
+        elements.custRegName?.focus();
+    } else {
+        if (elements.tabCustLoginBtn) elements.tabCustLoginBtn.classList.add("active");
+        if (elements.tabCustRegisterBtn) elements.tabCustRegisterBtn.classList.remove("active");
+        if (elements.customerLoginForm) elements.customerLoginForm.style.display = "flex";
+        if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "none";
+        elements.custLoginEmail?.focus();
+    }
+}
+
+function showCustomerProfileView() {
+    if (elements.customerAuthTabs) elements.customerAuthTabs.style.display = "none";
+    if (elements.customerLoginForm) elements.customerLoginForm.style.display = "none";
+    if (elements.customerRegisterForm) elements.customerRegisterForm.style.display = "none";
+    if (elements.customerProfileView) elements.customerProfileView.style.display = "block";
+
+    if (elements.custProfileName) elements.custProfileName.textContent = state.customerUser?.name || "Customer";
+    if (elements.custProfileEmail) elements.custProfileEmail.textContent = state.customerUser?.email || "";
+    if (elements.custProfilePhone) elements.custProfilePhone.textContent = state.customerUser?.phone || "No phone added";
+
+    fetchAndRenderCustomerOrders();
+}
+
+async function handleCustomerLogin(e) {
+    e.preventDefault();
+    const email = elements.custLoginEmail?.value.trim() || "";
+    const password = elements.custLoginPassword?.value || "";
+
+    if (!email || !password) {
+        showToast("Please enter both email and password.", "error");
+        return;
+    }
+
+    if (elements.submitCustLoginBtn) {
+        elements.submitCustLoginBtn.disabled = true;
+        elements.submitCustLoginBtn.textContent = "SIGNING IN...";
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            if (elements.submitCustLoginBtn) {
+                elements.submitCustLoginBtn.disabled = false;
+                elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+            }
+            showToast(data.message || "Invalid credentials. Please try again.", "error");
+            return;
+        }
+
+        state.customerToken = data.token;
+        state.customerUser = data.user;
+        localStorage.setItem("kjf_customer_token", data.token);
+        localStorage.setItem("kjf_customer_user", JSON.stringify(data.user));
+
+        elements.customerLoginForm?.reset();
+        if (elements.submitCustLoginBtn) {
+            elements.submitCustLoginBtn.disabled = false;
+            elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+        }
+
+        updateCustomerUI();
+        showToast(`Welcome back, ${data.user?.name || "Friend"}!`, "success");
+        showCustomerProfileView();
+    } catch (err) {
+        if (elements.submitCustLoginBtn) {
+            elements.submitCustLoginBtn.disabled = false;
+            elements.submitCustLoginBtn.textContent = "SIGN IN ↗";
+        }
+        showToast("Login connection error. Make sure backend is running.", "error");
+    }
+}
+
+async function handleCustomerRegister(e) {
+    e.preventDefault();
+    const name = elements.custRegName?.value.trim() || "";
+    const phone = elements.custRegPhone?.value.trim() || "";
+    const email = elements.custRegEmail?.value.trim() || "";
+    const password = elements.custRegPassword?.value || "";
+
+    if (!name || !email || !password) {
+        showToast("Please fill in name, email and password.", "error");
+        return;
+    }
+    if (password.length < 6) {
+        showToast("Password must be at least 6 characters.", "error");
+        return;
+    }
+
+    if (elements.submitCustRegBtn) {
+        elements.submitCustRegBtn.disabled = true;
+        elements.submitCustRegBtn.textContent = "CREATING ACCOUNT...";
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, phone, email, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            if (elements.submitCustRegBtn) {
+                elements.submitCustRegBtn.disabled = false;
+                elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+            }
+            showToast(data.message || "Could not register account.", "error");
+            return;
+        }
+
+        state.customerToken = data.token;
+        state.customerUser = data.user;
+        localStorage.setItem("kjf_customer_token", data.token);
+        localStorage.setItem("kjf_customer_user", JSON.stringify(data.user));
+
+        elements.customerRegisterForm?.reset();
+        if (elements.submitCustRegBtn) {
+            elements.submitCustRegBtn.disabled = false;
+            elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+        }
+
+        updateCustomerUI();
+        showToast(`Account created! Welcome to Kathi Junction, ${data.user?.name}!`, "success");
+        showCustomerProfileView();
+    } catch (err) {
+        if (elements.submitCustRegBtn) {
+            elements.submitCustRegBtn.disabled = false;
+            elements.submitCustRegBtn.textContent = "CREATE ACCOUNT ↗";
+        }
+        showToast("Registration connection error.", "error");
+    }
+}
+
+function handleCustomerLogout() {
+    state.customerToken = null;
+    state.customerUser = null;
+    localStorage.removeItem("kjf_customer_token");
+    localStorage.removeItem("kjf_customer_user");
+    updateCustomerUI();
+    showToast("Signed out successfully. Come back soon!", "info");
+    showCustomerAuthForms("login");
+    closeCustomerAuthModal();
+}
+
+async function fetchAndRenderCustomerOrders() {
+    if (!elements.custOrdersContainer) return;
+    if (!state.customerToken) {
+        elements.custOrdersContainer.innerHTML = `<div class="cust-orders-empty">Sign in to view your orders.</div>`;
+        return;
+    }
+
+    elements.custOrdersContainer.innerHTML = `<div class="cust-orders-loading" style="padding: 1.5rem; text-align: center; color: #E89B3C; font-family: 'Space Mono', monospace; font-size: 0.8rem;">LOADING ORDER HISTORY...</div>`;
+
+    try {
+        const res = await fetch(`${API_BASE}/orders/my-orders`, {
+            headers: {
+                "Authorization": `Bearer ${state.customerToken}`
+            }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            elements.custOrdersContainer.innerHTML = `<div class="cust-orders-empty" style="padding: 1.5rem; text-align: center; color: #8F9A8A;">Could not load orders: ${data.message || "Network issue"}</div>`;
+            return;
+        }
+
+        const orders = data.orders || [];
+        if (orders.length === 0) {
+            elements.custOrdersContainer.innerHTML = `
+                <div class="cust-orders-empty" style="padding: 2rem; text-align: center;">
+                    <p style="margin: 0 0 0.5rem 0; font-size: 0.95rem; color: #F5EFE6; font-weight: 600;">No orders found yet!</p>
+                    <p style="margin: 0; font-size: 0.8rem; color: #8F9A8A; font-family: 'Space Mono', monospace;">Ready for authentic charcoal rolls? Order from the menu.</p>
+                </div>
+            `;
+            return;
+        }
+
+        elements.custOrdersContainer.innerHTML = orders.map(order => {
+            const dateStr = new Date(order.createdAt).toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+            const statusClass = (order.status || "pending").toLowerCase().replace(/\s+/g, "-");
+            const itemsSummary = (order.items || []).map(i => `${i.name} × ${i.quantity}`).join(", ") || "Order Items";
+            const orderCode = order.orderNumber || order.orderCode || "ORD";
+
+            return `
+                <div class="cust-order-card">
+                    <div class="cust-order-header">
+                        <div>
+                            <span class="cust-order-code">${orderCode}</span>
+                            <span class="cust-order-type"> • ${order.orderType || "Delivery"}</span>
+                        </div>
+                        <span class="order-status-pill ${statusClass}">${order.status || "Pending"}</span>
+                    </div>
+                    <div class="cust-order-items">${itemsSummary}</div>
+                    <div class="cust-order-footer">
+                        <span class="cust-order-date">${dateStr}</span>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span class="cust-order-total">₹${order.totalAmount}</span>
+                            <button type="button" class="cust-track-order-btn" data-order-code="${orderCode}">TRACK ↗</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+        // Attach track button clicks
+        elements.custOrdersContainer.querySelectorAll(".cust-track-order-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const code = btn.dataset.orderCode;
+                closeCustomerAuthModal();
+                if (elements.orderSearchId) elements.orderSearchId.value = code;
+                if (elements.trackOrderBtn) elements.trackOrderBtn.click();
+                const trackerSection = document.getElementById("tracker");
+                if (trackerSection) trackerSection.scrollIntoView({ behavior: "smooth" });
+            });
+        });
+    } catch (err) {
+        elements.custOrdersContainer.innerHTML = `<div class="cust-orders-empty" style="padding: 1.5rem; text-align: center; color: #8F9A8A;">Failed to fetch orders. Please check your connection.</div>`;
+    }
+}
+
+async function verifyCustomerTokenOnBoot() {
+    if (!state.customerToken) return;
+    try {
+        const res = await fetch(`${API_BASE}/auth/me`, {
+            headers: { "Authorization": `Bearer ${state.customerToken}` }
+        });
+        if (res.ok) {
+            const data = await res.json();
+            if (data.user) {
+                state.customerUser = data.user;
+                localStorage.setItem("kjf_customer_user", JSON.stringify(data.user));
+                updateCustomerUI();
+            }
+        } else {
+            state.customerToken = null;
+            state.customerUser = null;
+            localStorage.removeItem("kjf_customer_token");
+            localStorage.removeItem("kjf_customer_user");
+            updateCustomerUI();
+        }
+    } catch (_) {
+        updateCustomerUI();
+    }
+}
+
+// App Boot
+window.addEventListener("DOMContentLoaded", () => {
+    document.body.dataset.smoke = state.smokeMode;
+    tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
+    setupEventListeners();
+    renderCombo(0, 1);
+    updateCartUI();
+    renderMenu();
+    updateTrackerUI();
+    setupSmoothScrollTransitions();
+    updateCustomerUI();
+    verifyCustomerTokenOnBoot();
+    checkBackendHealth();
+});
