@@ -726,8 +726,9 @@
 
         <div class="nav-actions" id="navActions" style="display: none;">
             <span id="adminGreeting" style="font-size: 0.82rem; color: var(--text-secondary);"></span>
+            <button type="button" class="btn-icon-action" id="openCredentialsModalBtn">🔐 Security / Password</button>
             <a href="index.html" class="view-site-link">&larr; Customer Site</a>
-            <button class="btn-logout" id="logoutBtn">Logout</button>
+            <button type="button" class="btn-logout" id="logoutBtn">Logout</button>
         </div>
     </header>
 
@@ -736,17 +737,17 @@
         <div class="login-card">
             <div class="login-logo">👑</div>
             <h2 class="login-title">KJF Admin Portal</h2>
-            <p class="login-sub">Sign in to manage live orders and menu inventory.</p>
+            <p class="login-sub">Restricted to authorized kitchen staff &amp; owners.</p>
 
             <form id="adminLoginForm">
                 <div class="form-group-admin">
                     <label for="adminEmail">Email / Username</label>
-                    <input type="text" id="adminEmail" required placeholder="admin@restaurant.com" value="admin@restaurant.com" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                    <input type="text" id="adminEmail" name="email" required placeholder="Enter admin email or username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
                 </div>
                 <div class="form-group-admin">
                     <label for="adminPassword">Password</label>
                     <div class="password-wrap-admin">
-                        <input type="password" id="adminPassword" required placeholder="••••••••" value="admin123" autocomplete="current-password" enterkeyhint="done">
+                        <input type="password" id="adminPassword" name="password" required placeholder="Enter your password" autocomplete="current-password" enterkeyhint="done">
                         <button type="button" class="password-toggle-admin" id="toggleAdminPassBtn" aria-pressed="false" aria-label="Show password">Show</button>
                     </div>
                 </div>
@@ -756,7 +757,7 @@
             </form>
 
             <div class="login-demo-hint">
-                Default: <strong>admin@restaurant.com</strong> / <strong>admin123</strong>
+                🔒 Need to update your credentials? Sign in and click <strong>Security / Password</strong>, or update <code>ADMIN_EMAIL</code> / <code>ADMIN_PASSWORD</code> in Vercel Environment Variables.
             </div>
         </div>
     </div>
@@ -931,6 +932,44 @@
         </div>
     </div>
 
+    <!-- Admin Security / Credentials Update Modal -->
+    <div class="modal-overlay" id="credentialsModalOverlay">
+        <div class="modal-box" style="max-width: 460px;">
+            <div class="modal-box-header">
+                <h3>🔐 Change Admin ID &amp; Password</h3>
+                <button type="button" class="close-btn" id="closeCredentialsModalBtn" aria-label="Close security settings">&times;</button>
+            </div>
+
+            <form id="credentialsForm" class="modal-form">
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.5;">
+                    Set your own private admin login email, username, and password. All older sessions are signed out automatically on update.
+                </p>
+
+                <div class="form-group-admin">
+                    <label for="credCurrentPassword">Current Password *</label>
+                    <input type="password" id="credCurrentPassword" required placeholder="Verify current password" autocomplete="current-password">
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="credNewEmail">New Admin Login Email *</label>
+                    <input type="email" id="credNewEmail" required placeholder="you@your-domain.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="credNewUsername">New Admin Username (Optional)</label>
+                    <input type="text" id="credNewUsername" minlength="3" placeholder="e.g. soyuz_owner" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+
+                <div class="form-group-admin">
+                    <label for="credNewPassword">New Password (Min 6 Characters)</label>
+                    <input type="password" id="credNewPassword" minlength="6" placeholder="Leave blank to keep current password" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-login-submit" id="saveCredentialsBtn">Update Admin Credentials</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div class="admin-toast-container" id="adminToastContainer"></div>
 
@@ -951,6 +990,10 @@
         const adminGreeting = document.getElementById("adminGreeting");
         const logoutBtn = document.getElementById("logoutBtn");
         const adminLoginForm = document.getElementById("adminLoginForm");
+        const openCredentialsModalBtn = document.getElementById("openCredentialsModalBtn");
+        const credentialsModalOverlay = document.getElementById("credentialsModalOverlay");
+        const closeCredentialsModalBtn = document.getElementById("closeCredentialsModalBtn");
+        const credentialsForm = document.getElementById("credentialsForm");
 
         const tabOrdersBtn = document.getElementById("tabOrdersBtn");
         const tabMenuBtn = document.getElementById("tabMenuBtn");
@@ -992,12 +1035,75 @@
             dishModalOverlay.addEventListener("click", (e) => {
                 if (e.target === dishModalOverlay) dishModalOverlay.classList.remove("open");
             });
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && dishModalOverlay.classList.contains("open")) {
-                    dishModalOverlay.classList.remove("open");
-                }
+        }
+        if (openCredentialsModalBtn && credentialsModalOverlay) {
+            openCredentialsModalBtn.addEventListener("click", () => {
+                document.getElementById("credNewEmail").value = localStorage.getItem("kjf_admin_email") || "";
+                document.getElementById("credNewUsername").value = localStorage.getItem("kjf_admin_username") || "";
+                document.getElementById("credCurrentPassword").value = "";
+                document.getElementById("credNewPassword").value = "";
+                credentialsModalOverlay.classList.add("open");
+            });
+            closeCredentialsModalBtn?.addEventListener("click", () => {
+                credentialsModalOverlay.classList.remove("open");
+            });
+            credentialsModalOverlay.addEventListener("click", (e) => {
+                if (e.target === credentialsModalOverlay) credentialsModalOverlay.classList.remove("open");
             });
         }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                dishModalOverlay?.classList.remove("open");
+                credentialsModalOverlay?.classList.remove("open");
+            }
+        });
+
+        credentialsForm?.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const currentPassword = document.getElementById("credCurrentPassword").value;
+            const newEmail = document.getElementById("credNewEmail").value.trim();
+            const newUsername = document.getElementById("credNewUsername").value.trim();
+            const newPassword = document.getElementById("credNewPassword").value;
+            const saveBtn = document.getElementById("saveCredentialsBtn");
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Updating...";
+
+            try {
+                const payload = { currentPassword, newEmail };
+                if (newUsername) payload.newUsername = newUsername;
+                if (newPassword) payload.newPassword = newPassword;
+
+                const res = await fetch(`${API_BASE}/admin/credentials`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAdminToast(data.message || "Failed to update credentials", "error");
+                    return;
+                }
+
+                adminToken = data.token;
+                localStorage.setItem("kjf_admin_token", data.token);
+                localStorage.setItem("kjf_admin_email", data.admin?.email || newEmail);
+                if (data.admin?.username) {
+                    localStorage.setItem("kjf_admin_username", data.admin.username);
+                }
+                adminGreeting.textContent = data.admin?.email || newEmail;
+                credentialsModalOverlay.classList.remove("open");
+                showAdminToast("Admin ID & password updated! Note: also update ADMIN_EMAIL/ADMIN_PASSWORD in Vercel if you want env vars synced.", "success");
+            } catch (err) {
+                showAdminToast("Connection error while updating credentials.", "error");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Update Admin Credentials";
+            }
+        });
 
         // Audio notification for new orders
         function playChime() {
@@ -1074,10 +1180,13 @@
                 adminToken = data.token;
                 localStorage.setItem("kjf_admin_token", data.token);
                 localStorage.setItem("kjf_admin_email", data.admin?.email || email);
+                if (data.admin?.username) {
+                    localStorage.setItem("kjf_admin_username", data.admin.username);
+                }
                 showAdminToast("Welcome to KJF Kitchen Dashboard!", "success");
                 checkAuth();
             } catch (err) {
-                showAdminToast("Server unreachable. Please verify backend is running on 5001.", "error");
+                showAdminToast("Server unreachable. Please try again in a moment.", "error");
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Sign In to Dashboard →";
@@ -1089,6 +1198,7 @@
             adminToken = null;
             localStorage.removeItem("kjf_admin_token");
             localStorage.removeItem("kjf_admin_email");
+            localStorage.removeItem("kjf_admin_username");
             showAdminToast("Logged out successfully");
             checkAuth();
         });

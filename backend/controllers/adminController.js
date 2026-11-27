@@ -6,14 +6,34 @@ import MenuItem from "../models/MenuItem.js";
 import Order from "../models/Order.js";
 import User from "../models/User.js";
 import { AppError } from "../middleware/errorMiddleware.js";
-import { isValidObjectId } from "../utils/validators.js";
+import { isValidEmail, isValidObjectId } from "../utils/validators.js";
+import { ensureDefaultAdmin } from "../utils/initAdmin.js";
 
 function getJwtSecret() {
-    return process.env.JWT_SECRET || "6169636252c39b052e899ed44579f32879bc8ca157ad208876026b7384167d68";
+    if (process.env.JWT_SECRET) {
+        return process.env.JWT_SECRET;
+    }
+    if (process.env.NODE_ENV === "test") {
+        return "test-jwt-secret-for-kjf-suite";
+    }
+    throw new Error("JWT_SECRET environment variable is required.");
+}
+
+function signAdminJwt(adminRecord) {
+    return jwt.sign(
+        {
+            id: adminRecord._id.toString(),
+            role: "admin",
+            email: adminRecord.email,
+            tokenVersion: adminRecord.tokenVersion || 0
+        },
+        getJwtSecret(),
+        { expiresIn: "7d" }
+    );
 }
 
 /**
- * Admin Login: Verifies credentials and signs a JWT.
+ * Admin Login: Verifies hashed credentials in MongoDB and signs a JWT.
  * POST /api/admin/login
  */
 export async function adminLogin(req, res) {
@@ -24,54 +44,36 @@ export async function adminLogin(req, res) {
         throw new AppError("Email/username and password are required.", 400);
     }
 
-    // Check environment default credentials first for fast-path / offline mode
-    const envAdminEmail = (process.env.ADMIN_EMAIL || "admin@restaurant.com").toLowerCase().trim();
-    const envAdminPassword = process.env.ADMIN_PASSWORD || "admin123";
+    // Ensure environment-configured admin is synced if no admin exists yet (no hardcoded defaults)
+    if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+        await ensureDefaultAdmin();
+    }
 
     let adminRecord = null;
     let isMatch = false;
 
-    if ((identifier === envAdminEmail || identifier === "admin") && password === envAdminPassword) {
-        isMatch = true;
-        adminRecord = {
-            _id: "default-admin-id",
-            email: envAdminEmail,
-            name: "Restaurant Owner",
-            role: "admin"
-        };
+    const adm = await Admin.findOne({
+        $or: [{ email: identifier }, { username: identifier }]
+    }).select("+password");
+
+    if (adm && adm.password) {
+        isMatch = await bcrypt.compare(String(password), adm.password);
+        if (isMatch) adminRecord = adm;
     }
 
     if (!isMatch) {
-        try {
-            const userAdmin = await User.findOne({ email: identifier }).select("+password");
-            if (userAdmin && userAdmin.role === "admin") {
-                isMatch = await bcrypt.compare(password, userAdmin.password);
-                if (isMatch) adminRecord = userAdmin;
-            }
-        } catch (_) {}
-    }
-
-    if (!isMatch) {
-        try {
-            const adm = await Admin.findOne({
-                $or: [{ email: identifier }, { username: identifier }]
-            }).select("+password");
-            if (adm) {
-                isMatch = await bcrypt.compare(password, adm.password);
-                if (isMatch) adminRecord = adm;
-            }
-        } catch (_) {}
+        const userAdmin = await User.findOne({ email: identifier, role: "admin" }).select("+password");
+        if (userAdmin && userAdmin.isActive !== false && userAdmin.password) {
+            isMatch = await bcrypt.compare(String(password), userAdmin.password);
+            if (isMatch) adminRecord = userAdmin;
+        }
     }
 
     if (!isMatch || !adminRecord) {
         throw new AppError("Invalid admin credentials.", 401);
     }
 
-    const token = jwt.sign(
-        { id: adminRecord._id ? adminRecord._id.toString() : "default-admin-id", role: "admin", email: adminRecord.email },
-        getJwtSecret(),
-        { expiresIn: "7d" }
-    );
+    const token = signAdminJwt(adminRecord);
 
     res.status(200).json({
         success: true,
@@ -79,10 +81,129 @@ export async function adminLogin(req, res) {
         admin: {
             id: adminRecord._id,
             email: adminRecord.email,
+            username: adminRecord.username || "",
             name: adminRecord.name || "Restaurant Owner",
             role: "admin"
         },
         message: "Admin authentication successful"
+    });
+}
+
+/**
+ * Update Admin Credentials (ID / Email / Username / Password):
+ * PUT /api/admin/credentials
+ */
+export async function updateAdminCredentials(req, res) {
+    const { currentPassword, newEmail, newUsername, newPassword } = req.body || {};
+
+    if (!currentPassword) {
+        throw new AppError("Current password is required to update admin credentials.", 400);
+    }
+
+    let adminRecord = await Admin.findById(req.user.id).select("+password");
+    let userRecord = null;
+
+    if (!adminRecord) {
+        adminRecord = await Admin.findOne({ email: req.user.email }).select("+password");
+    }
+    if (!adminRecord) {
+        userRecord = await User.findById(req.user.id).select("+password");
+    }
+
+    const authSource = adminRecord || userRecord;
+    if (!authSource || !authSource.password) {
+        throw new AppError("Admin account record not found.", 404);
+    }
+
+    const verified = await bcrypt.compare(String(currentPassword), authSource.password);
+    if (!verified) {
+        throw new AppError("Current password is incorrect.", 401);
+    }
+
+    const updatesRequested = newEmail !== undefined || newUsername !== undefined || (newPassword && String(newPassword).length > 0);
+    if (!updatesRequested) {
+        throw new AppError("Provide a new email, username, or password to update.", 400);
+    }
+
+    const oldEmail = authSource.email;
+    const resolvedEmail = newEmail !== undefined && String(newEmail).trim() !== ""
+        ? String(newEmail).trim().toLowerCase()
+        : oldEmail;
+
+    if (!isValidEmail(resolvedEmail)) {
+        throw new AppError("Provide a valid email address.", 400);
+    }
+
+    if (newUsername !== undefined && String(newUsername).trim() !== "" && String(newUsername).trim().length < 3) {
+        throw new AppError("Username must be at least 3 characters long.", 400);
+    }
+
+    if (newPassword !== undefined && String(newPassword) !== "" && String(newPassword).length < 6) {
+        throw new AppError("New password must be at least 6 characters long.", 400);
+    }
+
+    if (resolvedEmail !== oldEmail) {
+        const collision = await User.findOne({ email: resolvedEmail, role: { $ne: "admin" } }).lean();
+        if (collision) {
+            throw new AppError("That email is already used by a customer account. Use a dedicated admin email.", 409);
+        }
+    }
+
+    const hashedPassword = newPassword && String(newPassword) !== ""
+        ? await bcrypt.hash(String(newPassword), 10)
+        : authSource.password;
+
+    const resolvedUsername = newUsername !== undefined && String(newUsername).trim() !== ""
+        ? String(newUsername).trim().toLowerCase()
+        : (adminRecord?.username || resolvedEmail.split("@")[0]);
+
+    if (adminRecord) {
+        adminRecord.email = resolvedEmail;
+        adminRecord.username = resolvedUsername;
+        adminRecord.password = hashedPassword;
+        adminRecord.tokenVersion = (adminRecord.tokenVersion || 0) + 1;
+        await adminRecord.save();
+    } else {
+        adminRecord = await Admin.create({
+            username: resolvedUsername,
+            email: resolvedEmail,
+            password: hashedPassword,
+            name: authSource.name || "KJF Restaurant Owner",
+            role: "admin",
+            tokenVersion: 1
+        });
+    }
+
+    if (oldEmail && oldEmail !== resolvedEmail) {
+        await User.deleteMany({ email: oldEmail, role: "admin" });
+    }
+    await User.findOneAndUpdate(
+        { email: resolvedEmail },
+        {
+            $set: {
+                name: adminRecord.name || "KJF Restaurant Owner",
+                email: resolvedEmail,
+                password: hashedPassword,
+                role: "admin",
+                isActive: true
+            }
+        },
+        { upsert: true, new: true }
+    );
+
+    const freshToken = signAdminJwt(adminRecord);
+
+    res.status(200).json({
+        success: true,
+        token: freshToken,
+        admin: {
+            id: adminRecord._id,
+            email: adminRecord.email,
+            username: adminRecord.username,
+            name: adminRecord.name || "Restaurant Owner",
+            role: "admin"
+        },
+        message: "Admin ID & password updated successfully!"
     });
 }
 

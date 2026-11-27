@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
@@ -12,9 +13,15 @@ import Admin from "../models/Admin.js";
 import User from "../models/User.js";
 
 async function setupAdmin() {
-    const email = (process.env.ADMIN_EMAIL || process.argv[2] || "admin@restaurant.com").toLowerCase().trim();
-    const password = process.env.ADMIN_PASSWORD || process.argv[3] || "admin123";
-    const name = process.env.ADMIN_NAME || "Restaurant Owner";
+    const email = (process.argv[2] || process.env.ADMIN_EMAIL || "").toLowerCase().trim();
+    const password = process.argv[3] || process.env.ADMIN_PASSWORD || "";
+    const name = process.env.ADMIN_NAME || "KJF Restaurant Owner";
+
+    if (!email || !password) {
+        console.error("Usage: node scripts/setupAdmin.js <admin-email> <strong-password>");
+        console.error("Or set ADMIN_EMAIL and ADMIN_PASSWORD in environment / backend/.env.");
+        process.exit(1);
+    }
 
     console.log(`Setting up Admin account for: ${email}`);
 
@@ -28,18 +35,26 @@ async function setupAdmin() {
     });
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const envFingerprint = crypto.createHash("sha256").update(`${email}:${password}`).digest("hex");
+
+    // Remove legacy insecure defaults and previous stale admin records
+    await Admin.deleteMany({ email: { $ne: email } });
+    await User.deleteMany({ role: "admin", email: { $ne: email } });
 
     // Upsert into Admin collection
-    const adminDoc = await Admin.findOneAndUpdate(
+    await Admin.findOneAndUpdate(
         { email },
         {
             $set: {
                 username: email.split("@")[0],
                 email,
                 password: hashedPassword,
+                name,
                 role: "admin",
+                envFingerprint,
                 updatedAt: new Date()
-            }
+            },
+            $inc: { tokenVersion: 1 }
         },
         { upsert: true, new: true }
     );

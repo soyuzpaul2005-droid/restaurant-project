@@ -28,6 +28,14 @@ const adminSchema = new mongoose.Schema(
         role: {
             type: String,
             default: "admin"
+        },
+        tokenVersion: {
+            type: Number,
+            default: 0
+        },
+        envFingerprint: {
+            type: String,
+            select: false
         }
     },
     { timestamps: true }

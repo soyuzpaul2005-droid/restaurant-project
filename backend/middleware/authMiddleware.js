@@ -4,7 +4,13 @@ import Admin from "../models/Admin.js";
 import { AppError } from "./errorMiddleware.js";
 
 function getJwtSecret() {
-    return process.env.JWT_SECRET || "6169636252c39b052e899ed44579f32879bc8ca157ad208876026b7384167d68";
+    if (process.env.JWT_SECRET) {
+        return process.env.JWT_SECRET;
+    }
+    if (process.env.NODE_ENV === "test") {
+        return "test-jwt-secret-for-kjf-suite";
+    }
+    throw new Error("JWT_SECRET environment variable is required.");
 }
 
 function extractBearerToken(req) {
@@ -21,7 +27,12 @@ function extractBearerToken(req) {
  */
 export function signAuthToken(user) {
     return jwt.sign(
-        { id: user._id.toString(), role: user.role, email: user.email },
+        {
+            id: user._id.toString(),
+            role: user.role,
+            email: user.email,
+            tokenVersion: user.tokenVersion || 0
+        },
         getJwtSecret(),
         { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
     );
@@ -39,22 +50,12 @@ export async function protect(req, res, next) {
     try {
         const decoded = jwt.verify(token, getJwtSecret());
 
-        // Fast-track default admin or admin role
-        if (decoded.role === "admin") {
-            req.user = {
-                _id: decoded.id,
-                id: decoded.id,
-                role: "admin",
-                email: decoded.email || "admin@restaurant.com",
-                name: "Restaurant Owner",
-                isActive: true
-            };
-            return next();
-        }
-
         let user = await User.findById(decoded.id).select("-password");
-        if (!user) {
-            user = await Admin.findById(decoded.id).select("-password");
+        if (!user && decoded.role === "admin") {
+            const adminDoc = await Admin.findById(decoded.id).select("-password");
+            if (adminDoc && (decoded.tokenVersion ?? 0) === (adminDoc.tokenVersion ?? 0)) {
+                user = adminDoc;
+            }
         }
 
         if (!user) {
@@ -72,7 +73,7 @@ export async function protect(req, res, next) {
 }
 
 /**
- * Dedicated Admin Route Guard
+ * Dedicated Admin Route Guard (verifies live Admin / User record & tokenVersion)
  */
 export async function protectAdmin(req, res, next) {
     const token = extractBearerToken(req);
@@ -86,12 +87,29 @@ export async function protectAdmin(req, res, next) {
             return next(new AppError("Forbidden: admin access required.", 403));
         }
 
+        let adminRecord = await Admin.findById(decoded.id).select("-password");
+        if (adminRecord && (decoded.tokenVersion ?? 0) !== (adminRecord.tokenVersion ?? 0)) {
+            return next(new AppError("Session invalidated after credential change. Please log in again.", 401));
+        }
+
+        if (!adminRecord) {
+            const userAdmin = await User.findById(decoded.id).select("-password");
+            if (userAdmin && userAdmin.role === "admin" && userAdmin.isActive !== false) {
+                adminRecord = userAdmin;
+            }
+        }
+
+        if (!adminRecord) {
+            return next(new AppError("Admin account is no longer valid. Please sign in again.", 401));
+        }
+
         req.user = {
-            _id: decoded.id,
-            id: decoded.id,
+            _id: adminRecord._id,
+            id: adminRecord._id,
             role: "admin",
-            email: decoded.email || "admin@restaurant.com",
-            name: "Restaurant Owner",
+            email: adminRecord.email,
+            username: adminRecord.username || "",
+            name: adminRecord.name || "Restaurant Owner",
             isActive: true
         };
         next();
@@ -114,7 +132,10 @@ export async function optionalAuth(req, res, next) {
         const decoded = jwt.verify(token, getJwtSecret());
         let user = await User.findById(decoded.id).select("-password");
         if (!user && decoded.role === "admin") {
-            user = { _id: decoded.id, role: "admin", email: decoded.email, isActive: true };
+            const adminDoc = await Admin.findById(decoded.id).select("-password");
+            if (adminDoc && (decoded.tokenVersion ?? 0) === (adminDoc.tokenVersion ?? 0)) {
+                user = adminDoc;
+            }
         }
         req.user = user && user.isActive !== false ? user : null;
     } catch {

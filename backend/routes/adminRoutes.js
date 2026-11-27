@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
     adminLogin,
+    updateAdminCredentials,
     getAdminOrders,
     updateAdminOrderStatus,
     addAdminMenuItem,
@@ -16,6 +17,9 @@ router.post("/login", adminLogin);
 
 // Protected Admin Management Endpoints
 router.use(protectAdmin);
+
+// Admin Account Credentials Management
+router.put("/credentials", updateAdminCredentials);
 
 // Orders Management
 router.get("/orders", getAdminOrders);

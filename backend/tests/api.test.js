@@ -1,12 +1,16 @@
 import { after, beforeEach, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-jwt-secret-for-kjf-suite";
+delete process.env.ADMIN_EMAIL;
+delete process.env.ADMIN_PASSWORD;
 
 import { createApp } from "../app.js";
 import { calculateOrderPricing } from "../config/catalog.js";
+import Admin from "../models/Admin.js";
 import User from "../models/User.js";
 import Category from "../models/Category.js";
 import MenuItem from "../models/MenuItem.js";
@@ -37,6 +41,7 @@ describe("KJF Backend Unit & API Integration Suite", () => {
     let mockReadyState = 0;
 
     const users = [];
+    const admins = [];
     const categories = [
         {
             _id: new mongoose.Types.ObjectId(),
@@ -106,6 +111,7 @@ describe("KJF Backend Unit & API Integration Suite", () => {
     beforeEach(() => {
         mock.restoreAll();
         users.length = 0;
+        admins.length = 0;
         orders.length = 0;
         reservations.length = 0;
         mockReadyState = 1;
@@ -115,8 +121,13 @@ describe("KJF Backend Unit & API Integration Suite", () => {
             get: () => mockReadyState
         });
 
-        mock.method(User, "findOne", (query) => {
-            const match = users.find((u) => u.email === query.email) || null;
+        mock.method(User, "findOne", (query = {}) => {
+            const match = users.find((u) => {
+                if (query.email && u.email !== query.email) return false;
+                if (query.role && typeof query.role === "string" && u.role !== query.role) return false;
+                if (query.role?.$ne && u.role === query.role.$ne) return false;
+                return true;
+            }) || null;
             return makeLeanable(match);
         });
         mock.method(User, "findById", (id) => {
@@ -133,6 +144,56 @@ describe("KJF Backend Unit & API Integration Suite", () => {
             }, users);
             users.push(created);
             return created;
+        });
+        mock.method(User, "findOneAndUpdate", async (query = {}, update = {}) => {
+            const data = update.$set || update;
+            let match = users.find((u) => u.email === query.email);
+            if (!match) {
+                match = wrapDoc({ _id: new mongoose.Types.ObjectId(), ...data }, users);
+                users.push(match);
+            } else {
+                Object.assign(match, data);
+            }
+            return match;
+        });
+        mock.method(User, "deleteMany", async (query = {}) => {
+            for (let i = users.length - 1; i >= 0; i--) {
+                const u = users[i];
+                if ((!query.email || u.email === query.email) && (!query.role || u.role === query.role)) {
+                    users.splice(i, 1);
+                }
+            }
+        });
+
+        mock.method(Admin, "findOne", (query = {}) => {
+            const match = admins.find((a) => {
+                if (Array.isArray(query.$or)) {
+                    return query.$or.some((cond) =>
+                        (cond.email && a.email === cond.email) || (cond.username && a.username === cond.username)
+                    );
+                }
+                if (query.email && a.email !== query.email) return false;
+                if (query.role && a.role !== query.role) return false;
+                return true;
+            }) || null;
+            return makeLeanable(match ? wrapDoc(match, admins) : null);
+        });
+        mock.method(Admin, "findById", (id) => {
+            const match = admins.find((a) => String(a._id) === String(id)) || null;
+            return makeLeanable(match ? wrapDoc(match, admins) : null);
+        });
+        mock.method(Admin, "create", async (doc) => {
+            const created = wrapDoc({
+                _id: new mongoose.Types.ObjectId(),
+                tokenVersion: 0,
+                role: "admin",
+                ...doc
+            }, admins);
+            admins.push(created);
+            return created;
+        });
+        mock.method(Admin, "deleteMany", async () => {
+            admins.length = 0;
         });
 
         mock.method(Category, "find", (filter = {}) => {
@@ -679,8 +740,31 @@ describe("KJF Backend Unit & API Integration Suite", () => {
         assert.equal(badJsonRes.status, 400);
     });
 
-    it("verifies public menu endpoint, admin authentication, admin order management, and admin dish CRUD", async () => {
+    it("verifies admin auth lockdown, credential rotation, order management, and dish CRUD", async () => {
         await ensureServer();
+
+        // 0. Legacy/default hardcoded admin credentials must be rejected with 401
+        const rejectedRes = await fetch(`${baseUrl}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: "admin@restaurant.com",
+                password: "admin123"
+            })
+        });
+        assert.equal(rejectedRes.status, 401);
+
+        // Seed hashed admin account in mock Admin store
+        const initialPassword = "StrongTestPassword#2026";
+        const initialHash = await bcrypt.hash(initialPassword, 10);
+        await Admin.create({
+            email: "owner@kjftest.local",
+            username: "kjfowner",
+            password: initialHash,
+            name: "KJF Owner",
+            role: "admin",
+            tokenVersion: 0
+        });
 
         // 1. Public Menu API (GET /api/menu)
         const menuRes = await fetch(`${baseUrl}/api/menu`);
@@ -694,8 +778,8 @@ describe("KJF Backend Unit & API Integration Suite", () => {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                email: "admin@restaurant.com",
-                password: "admin123"
+                email: "owner@kjftest.local",
+                password: initialPassword
             })
         });
         assert.equal(loginRes.status, 200);
@@ -763,5 +847,47 @@ describe("KJF Backend Unit & API Integration Suite", () => {
         assert.equal(deleteRes.status, 200);
         const deleteData = await deleteRes.json();
         assert.equal(deleteData.success, true);
+
+        // 7. Admin Credentials Update (PUT /api/admin/credentials) invalidates old token & old password
+        const rotatedPassword = "NewOwnerSecret#2026";
+        const credRes = await fetch(`${baseUrl}/api/admin/credentials`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${adminToken}`
+            },
+            body: JSON.stringify({
+                currentPassword: initialPassword,
+                newEmail: "newowner@kjftest.local",
+                newUsername: "soyuz_boss",
+                newPassword: rotatedPassword
+            })
+        });
+        assert.equal(credRes.status, 200);
+        const credData = await credRes.json();
+        assert.equal(credData.admin.email, "newowner@kjftest.local");
+        assert.ok(credData.token);
+
+        // Old token must fail immediately
+        const staleTokenRes = await fetch(`${baseUrl}/api/admin/orders`, {
+            headers: { Authorization: `Bearer ${adminToken}` }
+        });
+        assert.equal(staleTokenRes.status, 401);
+
+        // Old password must fail immediately
+        const oldPassLoginRes = await fetch(`${baseUrl}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "newowner@kjftest.local", password: initialPassword })
+        });
+        assert.equal(oldPassLoginRes.status, 401);
+
+        // New credentials succeed
+        const newPassLoginRes = await fetch(`${baseUrl}/api/admin/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "soyuz_boss", password: rotatedPassword })
+        });
+        assert.equal(newPassLoginRes.status, 200);
     });
 });
