@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261127_fix_roll_image">
+    <link rel="stylesheet" href="styles.css?v=20261127_live_tracking_sync">
 </head>
 <body>
     <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
@@ -364,27 +364,23 @@
 
                     <div class="tracker-card">
                         <div class="tracker-input-row">
-                            <input type="text" id="orderSearchId" placeholder="Order ID (e.g. KJF-84920)..." value="KJF-84920">
+                            <input type="text" id="orderSearchId" placeholder="Order ID (e.g. KJF-31075CC)..." value="KJF-31075CC">
                             <button class="btn btn-primary" id="trackOrderBtn">Track Status</button>
-                            <button class="btn btn-outline" id="simulateNextStatusBtn" title="Simulate advancing the order in the kitchen">
-                                <span>Advance Kitchen Status</span>
-                                <span class="badge-mini">Demo</span>
-                            </button>
                         </div>
 
                         <div class="tracker-display" id="trackerDisplay">
                             <div class="order-meta-bar">
                                 <div>
                                     <span class="meta-label">KJF Order No:</span>
-                                    <strong id="displayOrderId">KJF-84920</strong>
+                                    <strong id="displayOrderId">KJF-31075CC</strong>
                                 </div>
                                 <div>
                                     <span class="meta-label">Est. Time:</span>
-                                    <strong id="displayEstTime">18 Minutes</strong>
+                                    <strong id="displayEstTime">10 min</strong>
                                 </div>
                                 <div>
                                     <span class="meta-label">Kitchen Phase:</span>
-                                    <span class="status-pill status-preparing" id="displayStatusPill">Sizzling on Tawa</span>
+                                    <span class="status-pill status-ready" id="displayStatusPill">Out for Delivery</span>
                                 </div>
                             </div>
 
@@ -405,27 +401,27 @@
                                     </div>
                                 </div>
                                 <div class="step-connector active"></div>
-                                <div class="step-node active in-progress" data-step="preparing">
+                                <div class="step-node active completed" data-step="preparing">
                                     <div class="step-circle">🍳</div>
                                     <div class="step-info">
                                         <h5>Sizzling</h5>
                                         <p>Over hot tawa</p>
                                     </div>
                                 </div>
-                                <div class="step-connector"></div>
-                                <div class="step-node" data-step="ready">
-                                    <div class="step-circle">📦</div>
+                                <div class="step-connector active"></div>
+                                <div class="step-node active in-progress" data-step="ready">
+                                    <div class="step-circle">🛵</div>
                                     <div class="step-info">
-                                        <h5>Packed</h5>
-                                        <p>Foil wrapped hot</p>
+                                        <h5>Out for Delivery</h5>
+                                        <p>Dispatched & on the way</p>
                                     </div>
                                 </div>
                                 <div class="step-connector"></div>
                                 <div class="step-node" data-step="completed">
-                                    <div class="step-circle">🛵</div>
+                                    <div class="step-circle">✨</div>
                                     <div class="step-info">
                                         <h5>Delivered</h5>
-                                        <p>Enjoy your rolls!</p>
+                                        <p>Enjoy hot & fresh!</p>
                                     </div>
                                 </div>
                             </div>
@@ -832,6 +828,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261127_customer_auth_deploy"></script>
+    <script type="module" src="app.js?v=20261127_live_tracking_sync"></script>
 </body>
 </html>

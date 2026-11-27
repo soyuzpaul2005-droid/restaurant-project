@@ -722,15 +722,10 @@ const state = {
     audioPlaying: false,
     audioCtx: null,
 
-    // Order Tracking Status
-    orderStatusIndex: 2,
-    statuses: [
-        { key: "pending", label: "Order Accepted", time: "25 min" },
-        { key: "confirmed", label: "Tawa Rolling", time: "20 min" },
-        { key: "preparing", label: "Sizzling on Tawa", time: "15 min" },
-        { key: "ready", label: "Packed in Hot Foil", time: "8 min" },
-        { key: "completed", label: "Delivered Hot & Fresh", time: "Delivered" }
-    ],
+    // Real-Time Live Order Tracking
+    activeTrackingOrderId: localStorage.getItem("kjf_active_order_code") || "KJF-31075CC",
+    trackingPollTimer: null,
+    currentOrderStatusInfo: null,
 
     // Customer Authentication & Portal
     customerToken: localStorage.getItem("kjf_customer_token") || null,
@@ -804,7 +799,6 @@ const elements = {
     // Tracker
     orderSearchId: document.getElementById("orderSearchId"),
     trackOrderBtn: document.getElementById("trackOrderBtn"),
-    simulateNextStatusBtn: document.getElementById("simulateNextStatusBtn"),
     displayOrderId: document.getElementById("displayOrderId"),
     displayEstTime: document.getElementById("displayEstTime"),
     displayStatusPill: document.getElementById("displayStatusPill"),
@@ -1692,28 +1686,150 @@ window.closeCart = function () {
 };
 
 /* ==========================================================================
-   8. ORDER TRACKER SIMULATOR
+   8. REAL-TIME LIVE ORDER TRACKER
+   Seamless connection between Admin status changes and Customer tracker.
    ========================================================================== */
-function updateTrackerUI() {
-    const cur = state.statuses[state.orderStatusIndex];
-    elements.displayStatusPill.textContent = cur.label;
-    elements.displayEstTime.textContent = cur.time;
+
+function resolveOrderStatusInfo(statusString) {
+    const raw = String(statusString || "").trim();
+    const s = raw.toLowerCase();
+
+    if (s.includes("cancel")) {
+        return {
+            index: -1,
+            label: "Cancelled",
+            time: "Cancelled",
+            pillClass: "status-cancelled",
+            isCancelled: true
+        };
+    }
+    if (s.includes("deliver") || s === "completed" || s === "done") {
+        return {
+            index: 4,
+            label: "Delivered",
+            time: "Delivered",
+            pillClass: "status-completed",
+            isCancelled: false
+        };
+    }
+    if (s.includes("out") || s.includes("dispatch") || s === "ready" || s.includes("way")) {
+        return {
+            index: 3,
+            label: "Out for Delivery",
+            time: "10 min",
+            pillClass: "status-ready",
+            isCancelled: false
+        };
+    }
+    if (s.includes("prepar") || s.includes("cook") || s.includes("sizzl")) {
+        return {
+            index: 2,
+            label: "Sizzling on Tawa",
+            time: "15 min",
+            pillClass: "status-preparing",
+            isCancelled: false
+        };
+    }
+    if (s.includes("confirm") || s.includes("roll")) {
+        return {
+            index: 1,
+            label: "Parathas Rolling",
+            time: "20 min",
+            pillClass: "status-confirmed",
+            isCancelled: false
+        };
+    }
+
+    return {
+        index: 0,
+        label: "Order Accepted",
+        time: "25 min",
+        pillClass: "status-pending",
+        isCancelled: false
+    };
+}
+
+function updateTrackerUI(statusInfo) {
+    if (!statusInfo) return;
+    state.currentOrderStatusInfo = statusInfo;
+
+    if (elements.displayStatusPill) {
+        elements.displayStatusPill.textContent = statusInfo.label;
+        elements.displayStatusPill.className = `status-pill ${statusInfo.pillClass}`;
+    }
+    if (elements.displayEstTime) {
+        elements.displayEstTime.textContent = statusInfo.time;
+    }
 
     const nodes = document.querySelectorAll(".timeline-stepper .step-node");
     const connectors = document.querySelectorAll(".timeline-stepper .step-connector");
 
+    if (statusInfo.isCancelled) {
+        nodes.forEach(node => node.classList.remove("completed", "in-progress", "active"));
+        connectors.forEach(conn => conn.classList.remove("active"));
+        return;
+    }
+
     nodes.forEach((node, idx) => {
         node.classList.remove("completed", "in-progress", "active");
-        if (idx < state.orderStatusIndex) {
+        if (idx < statusInfo.index) {
             node.classList.add("active", "completed");
-        } else if (idx === state.orderStatusIndex) {
-            node.classList.add("active", "in-progress");
+        } else if (idx === statusInfo.index) {
+            if (statusInfo.index === 4) {
+                node.classList.add("active", "completed");
+            } else {
+                node.classList.add("active", "in-progress");
+            }
         }
     });
 
     connectors.forEach((conn, idx) => {
-        conn.classList.toggle("active", idx < state.orderStatusIndex);
+        conn.classList.toggle("active", idx < statusInfo.index);
     });
+}
+
+async function fetchLiveOrderStatus(orderId, silent = false) {
+    const val = (orderId || elements.orderSearchId?.value || "").trim();
+    if (!val) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/orders/track/${encodeURIComponent(val)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+            if (!silent) showToast(data.message || `No live order found for ${val}`, "error");
+            return;
+        }
+
+        const order = data.order || data;
+        const resolvedCode = order.orderCode || order.orderNumber || val.toUpperCase();
+
+        if (elements.displayOrderId) elements.displayOrderId.textContent = resolvedCode;
+        if (elements.orderSearchId) elements.orderSearchId.value = resolvedCode;
+
+        state.activeTrackingOrderId = resolvedCode;
+        localStorage.setItem("kjf_active_order_code", resolvedCode);
+
+        const statusInfo = resolveOrderStatusInfo(order.status);
+        updateTrackerUI(statusInfo);
+
+        if (!silent) {
+            showToast(`Live status for ${resolvedCode}: "${statusInfo.label}"`, "info");
+        }
+    } catch (err) {
+        if (!silent) showToast("Could not check live status. Please check connection.", "error");
+    }
+}
+
+function startLiveTrackerPolling(orderId) {
+    if (state.trackingPollTimer) clearInterval(state.trackingPollTimer);
+    const id = (orderId || state.activeTrackingOrderId || "").trim();
+    if (!id) return;
+
+    // Automatically poll every 5 seconds so Admin status updates sync in real time!
+    state.trackingPollTimer = setInterval(() => {
+        fetchLiveOrderStatus(id, true);
+    }, 5000);
 }
 
 /* ==========================================================================
@@ -2212,42 +2328,32 @@ function setupEventListeners() {
         updateCartUI();
 
         showToast(`Order ${resolvedOrderId} placed! Same Spice! Bigger Smiles!`, "success");
+        state.activeTrackingOrderId = resolvedOrderId;
+        localStorage.setItem("kjf_active_order_code", resolvedOrderId);
+        fetchLiveOrderStatus(resolvedOrderId, true);
+        startLiveTrackerPolling(resolvedOrderId);
         openLiveTrackerModal(resolvedOrderId, resolvedOrder);
     });
 
-    elements.simulateNextStatusBtn.addEventListener("click", () => {
-        state.orderStatusIndex = (state.orderStatusIndex + 1) % state.statuses.length;
-        updateTrackerUI();
-        const cur = state.statuses[state.orderStatusIndex];
-        showToast(`KJF Kitchen status: "${cur.label}"`);
-    });
-
-    elements.trackOrderBtn.addEventListener("click", async () => {
-        const val = elements.orderSearchId.value.trim();
-        if (!val) return;
-        try {
-            const res = await fetch(`${API_BASE}/orders/track/${encodeURIComponent(val)}`);
-            const data = await res.json();
-            if (!res.ok) {
-                showToast(data.message || `No live order found for ${val}`, "error");
+    if (elements.trackOrderBtn) {
+        elements.trackOrderBtn.addEventListener("click", () => {
+            const val = elements.orderSearchId?.value?.trim();
+            if (!val) {
+                showToast("Please enter an Order ID.", "error");
                 return;
             }
-            const order = data.order;
-            elements.displayOrderId.textContent = order.orderCode || val.toUpperCase();
-            if (order.status === "cancelled") {
-                elements.displayStatusPill.textContent = "Cancelled";
-                elements.displayEstTime.textContent = "Cancelled";
-            } else {
-                const idx = state.statuses.findIndex(s => s.key === order.status);
-                state.orderStatusIndex = idx >= 0 ? idx : 0;
-                updateTrackerUI();
+            fetchLiveOrderStatus(val, false);
+            startLiveTrackerPolling(val);
+        });
+    }
+
+    if (elements.orderSearchId) {
+        elements.orderSearchId.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                elements.trackOrderBtn?.click();
             }
-            showToast(`Live status for ${order.orderCode}: "${elements.displayStatusPill.textContent}"`);
-        } catch (_) {
-            elements.displayOrderId.textContent = val.toUpperCase();
-            showToast(`Tracking KJF Order ${val}`);
-        }
-    });
+        });
+    }
 
     const mobileToggle = document.getElementById("mobileToggle");
     const navLinks = document.getElementById("navLinks");
@@ -2705,9 +2811,15 @@ window.addEventListener("DOMContentLoaded", () => {
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();
-    updateTrackerUI();
     setupSmoothScrollTransitions();
     updateCustomerUI();
     verifyCustomerTokenOnBoot();
     checkBackendHealth();
+
+    // Boot real-time live order tracking
+    const initialTrackCode = localStorage.getItem("kjf_active_order_code") || "KJF-31075CC";
+    if (elements.orderSearchId) elements.orderSearchId.value = initialTrackCode;
+    if (elements.displayOrderId) elements.displayOrderId.textContent = initialTrackCode;
+    fetchLiveOrderStatus(initialTrackCode, true);
+    startLiveTrackerPolling(initialTrackCode);
 });

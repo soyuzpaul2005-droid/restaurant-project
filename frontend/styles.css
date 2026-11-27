@@ -1998,11 +1998,39 @@ h1, h2, h3, h4, h5, h6 {
     border-radius: var(--radius-full);
     font-size: 0.82rem;
     font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.status-pending, .status-received {
+    background: rgba(232, 155, 60, 0.18);
+    color: #E89B3C;
+    border: 1px solid rgba(232, 155, 60, 0.35);
+}
+.status-confirmed {
+    background: rgba(59, 130, 246, 0.18);
+    color: #60A5FA;
+    border: 1px solid rgba(59, 130, 246, 0.35);
 }
 .status-preparing {
     background: rgba(245, 158, 11, 0.18);
     color: #FBBF24;
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+.status-ready, .status-dispatched {
+    background: rgba(168, 85, 247, 0.18);
+    color: #C084FC;
+    border: 1px solid rgba(168, 85, 247, 0.35);
+}
+.status-completed, .status-delivered {
+    background: rgba(34, 197, 94, 0.18);
+    color: #4ADE80;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+}
+.status-cancelled {
+    background: rgba(239, 68, 68, 0.18);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
 /* Timeline Stepper */
