@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>KATHI JUNCTION | Rolls That Rock &bull; KJF</title>
-    <meta name="description" content="KJF Kathi Junction - Rolls That Rock! Same Spice! Bigger Smiles! Tandoori Kebabs, Kathi Rolls, Shawarma, Momos, and Kadak Chai. Order now on +91 76030 57090.">
+    <title>KATHI JUNCTION Barasat | Rolls That Rock &bull; KJF</title>
+    <meta name="description" content="Kathi Junction Barasat (KJF) at Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125. Authentic Kathi Rolls, Kebabs, Shawarma, Momos & Masala Chai. Call +91 76030 57090.">
     <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261127_mobile_auth_v2">
+    <link rel="stylesheet" href="styles.css?v=20261128_location_reviews_menu">
 </head>
 <body>
     <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
@@ -26,22 +26,22 @@
                 <span class="logo-crest" aria-hidden="true">👑</span>
                 <div class="brand-text-group">
                     <span class="logo-text">KATHI JUNCTION</span>
-                    <span class="logo-sub">ROLLS THAT ROCK &bull; SAME SPICE!</span>
+                    <span class="logo-sub">BARASAT &bull; ROLLS THAT ROCK!</span>
                 </div>
             </a>
 
             <!-- Center: Clean Spaced Uppercase Links in Space Mono -->
             <nav class="nav-links" id="navLinks" aria-label="Primary">
                 <a href="#menu" class="nav-link active">THE MENU</a>
-                <a href="#combos" class="nav-link">SPECIAL COMBOS</a>
-                <a href="#story" class="nav-link">OUR STORY</a>
+                <a href="#combos" class="nav-link">COMBOS</a>
+                <a href="#location" class="nav-link">LOCATION</a>
+                <a href="#reviews" class="nav-link">REVIEWS</a>
                 <a href="#tracker" class="nav-link">TRACK ORDER</a>
                 <button type="button" class="nav-link nav-link-customer" id="navCustomerBtn">SIGN IN</button>
-                <a href="admin.html" class="nav-link nav-link-admin">ADMIN</a>
                 <a href="tel:+917603057090" class="nav-link nav-link-mobile-cta">ORDER PICKUP &bull; CALL ↗</a>
             </nav>
 
-            <!-- Right: Search, Sound, Basket & Sharp Rectangular CTA -->
+            <!-- Right: Search, Sound, Basket, CTA & Subtle Settings Menu -->
             <div class="header-actions">
                 <!-- Customer Account Button -->
                 <button type="button" class="nav-icon-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
@@ -53,7 +53,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </button>
 
-                <!-- Soundscape Sizzle Toggle (Sleek Minimal) -->
+                <!-- Soundscape Sizzle Toggle (Desktop; also in More/Settings popover on phone) -->
                 <button type="button" class="nav-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
                     <span class="audio-bars" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
@@ -79,6 +79,35 @@
                 <a href="tel:+917603057090" class="nav-cta-btn">
                     <span>ORDER PICKUP ↗</span>
                 </a>
+
+                <!-- Subtle More & Settings Popover (Admin/Staff Portal tucked inside) -->
+                <button
+                    type="button"
+                    class="nav-icon-btn more-settings-trigger"
+                    id="moreSettingsTrigger"
+                    popovertarget="moreSettingsPopover"
+                    popovertargetaction="toggle"
+                    aria-controls="moreSettingsPopover"
+                    aria-label="Outlet details and settings"
+                    title="Outlet Info &amp; Settings"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="5" r="1.5"></circle>
+                        <circle cx="12" cy="12" r="1.5"></circle>
+                        <circle cx="12" cy="19" r="1.5"></circle>
+                    </svg>
+                </button>
+                <div id="moreSettingsPopover" popover="auto" class="more-settings-panel" aria-label="Outlet info and settings">
+                    <div class="more-panel-section-label">KATHI JUNCTION BARASAT</div>
+                    <a href="#location" class="more-panel-item">📍 Location &amp; Map</a>
+                    <a href="#reviews" class="more-panel-item">★ Google Reviews</a>
+                    <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="more-panel-item">🗺️ Get Directions ↗</a>
+                    <a href="tel:+917603057090" class="more-panel-item">📞 Call +91 76030 57090</a>
+                    <div class="more-panel-divider" aria-hidden="true"></div>
+                    <div class="more-panel-section-label">SETTINGS</div>
+                    <button type="button" class="more-panel-item more-panel-btn" id="moreSoundToggleBtn">🔊 Toggle Sizzle Audio</button>
+                    <a href="admin.html" class="more-panel-item more-panel-staff">⚙️ Staff Access &amp; Settings</a>
+                </div>
 
                 <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="navLinks">
                     <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
@@ -431,47 +460,147 @@
             </div>
         </section>
 
-        <!-- Patron Reviews -->
+        <!-- Verified Google Reviews -->
         <section class="reviews-section" id="reviews">
             <div class="container">
                 <div class="section-header text-center">
-                    <div class="editorial-label">ROLLS LOVERS' REVIEWS</div>
-                    <h2 class="section-title">What Roll Lovers Say About KJF</h2>
+                    <div class="editorial-label">GOOGLE MAPS REVIEWS &bull; BARASAT OUTLET</div>
+                    <h2 class="section-title">Real Google Reviews for Kathi Junction Barasat</h2>
+                    <p class="section-desc">Explore verified customer reviews posted directly on our official Google Maps listing at Shalbagan, Barasat.</p>
                 </div>
 
                 <div class="reviews-grid">
-                    <div class="review-card">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-quote">"The Butter Chicken Roll for ₹99 is unmatched in flavor. Loaded with chicken, flaky paratha, and spicy onions. Absolute value for money!"</p>
-                        <div class="review-author">
-                            <div class="author-avatar">RS</div>
-                            <div>
-                                <strong>Rohan Sen</strong>
-                                <span>Kolkata Street Food Explorer</span>
+                    <article class="review-card">
+                        <div>
+                            <div class="stars" aria-label="Google Maps Customer Review">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #1</span>
+                            <p class="review-quote">Featured customer review from Kathi Junction Barasat at Shalbagan, Barrackpore - Barasat Rd.</p>
+                        </div>
+                        <div>
+                            <div class="review-author">
+                                <div class="author-avatar" aria-hidden="true">G</div>
+                                <div>
+                                    <strong>Barasat Diner Review</strong>
+                                    <span>Posted on Google Maps</span>
+                                </div>
                             </div>
+                            <a href="https://maps.app.goo.gl/qgiZzzB5fVkSfNd8A" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
+                                Read Full Review on Google ↗
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="review-card highlight-card">
+                        <div>
+                            <div class="stars" aria-label="Google Maps Customer Review">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #2</span>
+                            <p class="review-quote">Featured customer review from our Barasat outlet shared directly via Google Maps.</p>
+                        </div>
+                        <div>
+                            <div class="review-author">
+                                <div class="author-avatar" aria-hidden="true">G</div>
+                                <div>
+                                    <strong>Barasat Patron Review</strong>
+                                    <span>Posted on Google Maps</span>
+                                </div>
+                            </div>
+                            <a href="https://maps.app.goo.gl/KscS2ndJB2oTQdam6" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
+                                Read Full Review on Google ↗
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="review-card">
+                        <div>
+                            <div class="stars" aria-label="Kathi Junction Barasat Google Listing">📍 GOOGLE LISTING</div>
+                            <span class="review-source-tag">KATHI JUNCTION BARASAT</span>
+                            <p class="review-quote">Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
+                        </div>
+                        <div>
+                            <div class="review-author">
+                                <div class="author-avatar" aria-hidden="true">★</div>
+                                <div>
+                                    <strong>All Google Reviews &amp; Photos</strong>
+                                    <span>Leave us a review after dining</span>
+                                </div>
+                            </div>
+                            <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
+                                View All Reviews &amp; Rate Us ↗
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real Location, Outlet Details & Google Maps Embed -->
+        <section class="location-section" id="location">
+            <div class="container">
+                <div class="section-header text-center">
+                    <div class="editorial-label">VISIT OUR OUTLET &bull; BARASAT</div>
+                    <h2 class="section-title">Find Kathi Junction Barasat</h2>
+                    <p class="section-desc">Hot rolls off the tawa &mdash; drop by for quick takeaway, dine-in, or get direct delivery across Barasat.</p>
+                </div>
+
+                <div class="location-card">
+                    <div class="location-details-pane">
+                        <div>
+                            <span class="editorial-label">OFFICIAL OUTLET DETAILS</span>
+                            <h3 class="location-outlet-name">Kathi Junction Barasat</h3>
+
+                            <div class="location-info-list">
+                                <div class="location-detail-item">
+                                    <span class="location-detail-icon" aria-hidden="true">📍</span>
+                                    <div>
+                                        <strong>Address</strong>
+                                        <p>Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
+                                    </div>
+                                </div>
+                                <div class="location-detail-item">
+                                    <span class="location-detail-icon" aria-hidden="true">📞</span>
+                                    <div>
+                                        <strong>Order Hotline</strong>
+                                        <p><a href="tel:+917603057090" class="location-link">+91 76030 57090</a></p>
+                                    </div>
+                                </div>
+                                <div class="location-detail-item">
+                                    <span class="location-detail-icon" aria-hidden="true">🕒</span>
+                                    <div>
+                                        <strong>Opening Hours</strong>
+                                        <p>11:30 AM &ndash; 11:30 PM &bull; Open Daily</p>
+                                    </div>
+                                </div>
+                                <div class="location-detail-item">
+                                    <span class="location-detail-icon" aria-hidden="true">🛵</span>
+                                    <div>
+                                        <strong>Order Options</strong>
+                                        <p>Takeaway &bull; Dine-In &bull; Direct Delivery &bull; Swiggy &amp; Zomato</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="location-actions">
+                            <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                                <span>Get Directions ↗</span>
+                            </a>
+                            <a href="tel:+917603057090" class="btn btn-secondary">
+                                <span>Call +91 76030 57090</span>
+                            </a>
                         </div>
                     </div>
-                    <div class="review-card highlight-card">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-quote">"Their Mutton Seekh Roll and Afghani Kebab with Masala Chai at 10 PM hits different. Truly the best rolls in town!"</p>
-                        <div class="review-author">
-                            <div class="author-avatar">PP</div>
-                            <div>
-                                <strong>Pooja Patel</strong>
-                                <span>Verified Zomato Diner</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="review-card">
-                        <div class="stars">★★★★★</div>
-                        <p class="review-quote">"Crispy hot chicken momos with fiery red dip followed by a hot cup of kulhad chai. KJF never disappoints!"</p>
-                        <div class="review-author">
-                            <div class="author-avatar">AM</div>
-                            <div>
-                                <strong>Ankit Mishra</strong>
-                                <span>Frequent Swiggy Patron</span>
-                            </div>
-                        </div>
+
+                    <div class="location-map-pane">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3680.059288638479!2d88.4774789!3d22.726037599999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f899005dfd95ed%3A0x7db4c56bb438015b!2sKathi%20Junction%20Barasat!5e0!3m2!1sen!2sin!4v1795888065288!5m2!1sen!2sin"
+                            width="600"
+                            height="450"
+                            class="location-map-frame"
+                            allowfullscreen=""
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            title="Kathi Junction Barasat on Google Maps"
+                        ></iframe>
                     </div>
                 </div>
             </div>
@@ -777,12 +906,12 @@
         <div class="container footer-grid">
             <div class="footer-col brand-col">
                 <a href="#" class="brand-logo footer-logo">
-                    <span class="logo-crest">👑</span>
+                    <span class="logo-crest" aria-hidden="true">👑</span>
                     <span class="logo-text">KATHI JUNCTION</span>
-                    <span class="logo-sub">ROLLS THAT ROCK &bull; SAME SPICE!</span>
+                    <span class="logo-sub">BARASAT &bull; ROLLS THAT ROCK!</span>
                 </a>
                 <p class="footer-tagline">
-                    Authentic tandoori kebabs, crispy kathi rolls, sizzling shawarma, steamed momos, and piping hot kadak chai. Good food always a good idea!
+                    Authentic tandoori kebabs, crispy kathi rolls, sizzling shawarma, steamed momos, and piping hot kadak chai in Shalbagan, Barasat.
                 </p>
                 <div class="smoke-hint-footer">
                     <span>💡 Tip: Move your mouse or click anywhere to release tandoor charcoal smoke.</span>
@@ -793,11 +922,11 @@
                 <h5>Quick Navigation</h5>
                 <ul>
                     <li><a href="#menu">KJF Special Rolls</a></li>
-                    <li><a href="#menu" data-cat-link="Kebabs & Tikkas">Kebabs & Tikkas</a></li>
+                    <li><a href="#menu" data-cat-link="Kebabs & Tikkas">Kebabs &amp; Tikkas</a></li>
                     <li><a href="#combos">House Specials</a></li>
-                    <li><a href="#story">Our Story & Heritage</a></li>
+                    <li><a href="#location">Barasat Location &amp; Map</a></li>
+                    <li><a href="#reviews">Verified Google Reviews</a></li>
                     <li><a href="#tracker">Live Order Tracker</a></li>
-                    <li><a href="admin.html" style="color: var(--gold-bright); font-weight: 700;">👑 Owner & Kitchen Admin</a></li>
                 </ul>
             </div>
 
@@ -806,23 +935,28 @@
                 <ul>
                     <li><a href="#menu" data-cat-link="KJF Special Rolls">Kathi Rolls (₹99+)</a></li>
                     <li><a href="#menu" data-cat-link="Shawarma">Chicken Shawarma (₹150)</a></li>
-                    <li><a href="#menu" data-cat-link="Momos & Fries">Momos & Fries (₹70+)</a></li>
+                    <li><a href="#menu" data-cat-link="Momos & Fries">Momos &amp; Fries (₹70+)</a></li>
                     <li><a href="#menu" data-cat-link="Tea & Coffee">Kadak Masala Chai (₹10)</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h5>Call & Order Now</h5>
-                <p><strong>Hotline:</strong> <a href="tel:+917603057090" style="color: var(--gold-bright); font-size: 1.05rem; font-weight: 700;">+91 76030 57090</a></p>
+                <h5>Kathi Junction Barasat</h5>
+                <p><strong>Address:</strong> Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
+                <p><strong>Hotline:</strong> <a href="tel:+917603057090" style="color: var(--gold-bright); font-size: 1.02rem; font-weight: 700;">+91 76030 57090</a></p>
                 <p><strong>Timing:</strong> 11:30 AM &ndash; 11:30 PM (Daily)</p>
-                <p><strong>Partners:</strong> Available on Zomato & Swiggy</p>
+                <p><strong>Google Maps:</strong> <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" style="color: var(--amber-accent);">View Location &amp; Reviews ↗</a></p>
                 <p class="footer-phone">"Same Spice! Bigger Smiles!"</p>
             </div>
         </div>
 
         <div class="footer-bottom">
             <div class="container footer-bottom-inner">
-                <p>&copy; 2026 KJF Kathi Junction Foods. All Rights Reserved. Rolls That Rock &reg;.</p>
+                <p>
+                    &copy; 2026 KJF Kathi Junction Barasat. All Rights Reserved.
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="admin.html" class="footer-staff-link">Staff Access</a>
+                </p>
                 <div class="backend-status-indicator" id="backendStatus">
                     <span class="status-dot"></span>
                     <span id="backendStatusText">Checking Backend API...</span>
@@ -831,6 +965,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261127_mobile_auth_fix"></script>
+    <script type="module" src="app.js?v=20261128_location_reviews_menu"></script>
 </body>
 </html>

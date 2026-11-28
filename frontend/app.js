@@ -2296,7 +2296,7 @@ function setupEventListeners() {
         const customerPhone = document.getElementById("orderCustomerPhone").value.trim();
         const customerEmail = document.getElementById("orderCustomerEmail")?.value.trim() || "";
         const deliveryAddress = orderType === "Pickup"
-            ? "Pickup at Restaurant Counter (KJF)"
+            ? "Pickup at Kathi Junction Barasat (Shalbagan, 2nd Lane, 700125)"
             : (document.getElementById("orderDeliveryAddress")?.value.trim() || "");
 
         if (orderType === "Delivery" && !deliveryAddress) {
@@ -2909,11 +2909,56 @@ async function verifyCustomerTokenOnBoot() {
     }
 }
 
+function setupMoreSettingsPopover() {
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+        import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
+    }
+
+    const trigger = document.getElementById("moreSettingsTrigger");
+    const panel = document.getElementById("moreSettingsPopover");
+    const moreSoundBtn = document.getElementById("moreSoundToggleBtn");
+    if (!trigger || !panel) return;
+
+    const positionFallback = () => {
+        if (CSS.supports("position-area", "block-end")) return;
+        const tRect = trigger.getBoundingClientRect();
+        const pRect = panel.getBoundingClientRect();
+        const pad = 12;
+        let top = tRect.bottom + 8;
+        if (top + pRect.height > window.innerHeight - pad) {
+            top = Math.max(pad, tRect.top - pRect.height - 8);
+        }
+        const left = Math.max(pad, Math.min(tRect.right - pRect.width, window.innerWidth - pRect.width - pad));
+        panel.style.top = `${Math.round(top)}px`;
+        panel.style.left = `${Math.round(left)}px`;
+    };
+
+    panel.addEventListener("toggle", (e) => {
+        if (e.newState === "open") {
+            requestAnimationFrame(positionFallback);
+        }
+    });
+
+    panel.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            if (typeof panel.hidePopover === "function") panel.hidePopover();
+        });
+    });
+
+    if (moreSoundBtn) {
+        moreSoundBtn.addEventListener("click", () => {
+            toggleSoundscape();
+            if (typeof panel.hidePopover === "function") panel.hidePopover();
+        });
+    }
+}
+
 // App Boot
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
     tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
     setupEventListeners();
+    setupMoreSettingsPopover();
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();

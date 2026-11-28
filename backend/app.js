@@ -27,7 +27,19 @@ export function createApp() {
     const app = express();
 
     app.use(helmet({
-        crossOriginResourcePolicy: false
+        crossOriginResourcePolicy: false,
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com"],
+                scriptSrcAttr: ["'unsafe-inline'"],
+                styleSrc: ["'self'", "https:", "'unsafe-inline'"],
+                fontSrc: ["'self'", "https:", "data:"],
+                imgSrc: ["'self'", "https:", "data:"],
+                frameSrc: ["'self'", "https://www.google.com", "https://maps.google.com"],
+                connectSrc: ["'self'", "http://localhost:*", "https://*.vercel.app"]
+            }
+        }
     }));
 
     app.use(cors({
