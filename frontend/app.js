@@ -1425,7 +1425,7 @@ function renderMenu() {
                     ${item.isAvailable === false ? `<span class="badge-tag badge-stock">Out of Stock</span>` : ''}
                 </div>
                 ${item.isAvailable === false ? '' : `
-                <button class="dish-quick-view-btn" onclick="window.openCustomizationStudio('${item.id}')">
+                <button type="button" class="dish-quick-view-btn" onclick="window.openCustomizationStudio('${item.id}')">
                     Customize &bull; Add-ons
                 </button>
                 `}
@@ -1441,17 +1441,16 @@ function renderMenu() {
                     <span class="dish-price">₹${item.price}</span>
                     <div class="dish-btn-group">
                         ${item.isAvailable === false ? `
-                            <button class="dish-add-btn" disabled style="opacity: 0.55; cursor: not-allowed; background: #374151; color: #9ca3af; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600;">
+                            <button type="button" class="dish-add-btn" disabled style="opacity: 0.55; cursor: not-allowed; background: #374151; color: #9ca3af; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600;">
                                 Out of Stock
                             </button>
                         ` : `
-                            <button class="dish-customize-btn" onclick="window.openCustomizationStudio('${item.id}')">
+                            <button type="button" class="dish-customize-btn" onclick="window.openCustomizationStudio('${item.id}')">
                                 Options
                             </button>
-                            <button class="dish-add-btn" onclick="window.quickAddToCart('${item.id}')">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                <span>Add</span>
-                            </button>
+                            <span class="dish-action-slot" data-dish-id="${item.id}" data-dish-name="${item.name.replace(/"/g, '&quot;')}">
+                                ${renderDishActionMarkup(item.id, item.name)}
+                            </span>
                         `}
                     </div>
                 </div>
@@ -1579,6 +1578,7 @@ window.addCustomizedItemToCart = function () {
 
     state.cart.push({
         id: `${dish.id}-${Date.now()}`,
+        baseDishId: dish.id,
         dbId: dish.dbId || null,
         name: dish.name,
         price: unitPrice,
@@ -1599,8 +1599,105 @@ window.addCustomizedItemToCart = function () {
 };
 
 /* ==========================================================================
-   7. CART LOGIC
+   7. CART LOGIC & INLINE DISH QUANTITY STEPPERS
    ========================================================================== */
+function getDishCartQty(dishId) {
+    return state.cart.reduce((total, item) => {
+        if (item.id === dishId || item.baseDishId === dishId || String(item.id).startsWith(`${dishId}-`)) {
+            return total + (item.quantity || 0);
+        }
+        return total;
+    }, 0);
+}
+
+function renderDishActionMarkup(dishId, dishName = "dish") {
+    const qty = getDishCartQty(dishId);
+    const safeName = String(dishName).replace(/"/g, "&quot;");
+    if (qty <= 0) {
+        return `
+            <button type="button" class="dish-add-btn" onclick="window.quickAddToCart('${dishId}')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add</span>
+            </button>
+        `;
+    }
+    return `
+        <div class="dish-qty-stepper" role="group" aria-label="Quantity for ${safeName}">
+            <button type="button" class="dish-qty-btn dish-qty-dec" onclick="window.adjustDishQtyFromCard('${dishId}', -1)" aria-label="Decrease quantity of ${safeName}">&minus;</button>
+            <span class="dish-qty-count" aria-live="polite">${qty}</span>
+            <button type="button" class="dish-qty-btn dish-qty-inc" onclick="window.adjustDishQtyFromCard('${dishId}', 1)" aria-label="Increase quantity of ${safeName}">+</button>
+        </div>
+    `;
+}
+
+function syncDishCardActionSlots(changedDishId = null) {
+    document.querySelectorAll(".dish-action-slot[data-dish-id]").forEach(slot => {
+        const dishId = slot.dataset.dishId;
+        const dishName = slot.dataset.dishName || "dish";
+        const newQty = getDishCartQty(dishId);
+        const countEl = slot.querySelector(".dish-qty-count");
+
+        if (newQty > 0 && countEl) {
+            if (countEl.textContent !== String(newQty)) {
+                countEl.textContent = String(newQty);
+                countEl.classList.remove("bump");
+                void countEl.offsetWidth;
+                countEl.classList.add("bump");
+                setTimeout(() => countEl.classList.remove("bump"), 220);
+            }
+            return;
+        }
+
+        if (newQty === 0 && !countEl && slot.querySelector(".dish-add-btn")) {
+            return;
+        }
+
+        const activeEl = document.activeElement;
+        const wasFocused = activeEl && slot.contains(activeEl);
+        slot.innerHTML = renderDishActionMarkup(dishId, dishName);
+
+        if (wasFocused) {
+            const target = newQty > 0 ? slot.querySelector(".dish-qty-inc") : slot.querySelector(".dish-add-btn");
+            target?.focus({ preventScroll: true });
+        }
+
+        if (changedDishId === dishId && newQty > 0) {
+            const newCount = slot.querySelector(".dish-qty-count");
+            if (newCount) {
+                newCount.classList.add("bump");
+                setTimeout(() => newCount.classList.remove("bump"), 220);
+            }
+        }
+    });
+}
+
+window.adjustDishQtyFromCard = function (dishId, delta) {
+    if (delta > 0) {
+        window.quickAddToCart(dishId);
+        return;
+    }
+
+    let targetIdx = state.cart.findIndex(i => i.id === dishId && !i.customNotes);
+    if (targetIdx === -1) {
+        for (let i = state.cart.length - 1; i >= 0; i--) {
+            const item = state.cart[i];
+            if (item.baseDishId === dishId || String(item.id).startsWith(`${dishId}-`)) {
+                targetIdx = i;
+                break;
+            }
+        }
+    }
+    if (targetIdx === -1) return;
+
+    state.cart[targetIdx].quantity -= 1;
+    if (state.cart[targetIdx].quantity <= 0) {
+        state.cart.splice(targetIdx, 1);
+    }
+
+    saveCart();
+    updateCartUI(dishId);
+};
+
 window.quickAddToCart = function (itemId) {
     const dish = state.menuItems.find(i => i.id === itemId);
     if (!dish) return;
@@ -1609,9 +1706,11 @@ window.quickAddToCart = function (itemId) {
         return;
     }
 
+    let updatedQty = 1;
     const existingIndex = state.cart.findIndex(i => i.id === itemId && !i.customNotes);
     if (existingIndex > -1) {
         state.cart[existingIndex].quantity += 1;
+        updatedQty = state.cart[existingIndex].quantity;
     } else {
         state.cart.push({
             id: dish.id,
@@ -1627,8 +1726,13 @@ window.quickAddToCart = function (itemId) {
     }
 
     saveCart();
-    updateCartUI();
-    showToast(`Added "${dish.name}" (₹${dish.price}) to basket!`);
+    updateCartUI(itemId);
+    const totalDishQty = getDishCartQty(itemId);
+    showToast(
+        totalDishQty > 1
+            ? `${dish.name} (×${totalDishQty}) in basket`
+            : `Added "${dish.name}" (₹${dish.price}) to basket!`
+    );
 
     elements.cartCount.classList.add("bump");
     setTimeout(() => elements.cartCount.classList.remove("bump"), 300);
@@ -1638,6 +1742,7 @@ window.changeCartQty = function (itemId, delta) {
     const itemIndex = state.cart.findIndex(i => i.id === itemId);
     if (itemIndex === -1) return;
 
+    const dishId = state.cart[itemIndex].baseDishId || state.cart[itemIndex].id;
     state.cart[itemIndex].quantity += delta;
     if (state.cart[itemIndex].quantity <= 0) {
         state.cart.splice(itemIndex, 1);
@@ -1645,7 +1750,7 @@ window.changeCartQty = function (itemId, delta) {
     }
 
     saveCart();
-    updateCartUI();
+    updateCartUI(dishId);
 };
 
 window.removeFromCart = function (itemId) {
@@ -1659,9 +1764,10 @@ function saveCart() {
     localStorage.setItem("kjf_cart", JSON.stringify(state.cart));
 }
 
-function updateCartUI() {
+function updateCartUI(changedDishId = null) {
     const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
     elements.cartCount.textContent = totalItems;
+    syncDishCardActionSlots(changedDishId);
 
     if (state.cart.length === 0) {
         elements.cartItemsContainer.innerHTML = `

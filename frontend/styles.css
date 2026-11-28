@@ -1315,6 +1315,65 @@ h1, h2, h3, h4, h5, h6 {
     box-shadow: 0 4px 14px var(--gold-glow);
 }
 
+.dish-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: #161915;
+    border: 1px solid var(--amber-accent);
+    border-radius: 0px;
+    box-shadow: 0 4px 14px rgba(232, 155, 60, 0.16);
+}
+
+.dish-qty-btn {
+    background: transparent;
+    border: none;
+    color: var(--amber-accent);
+    width: 34px;
+    height: 36px;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.dish-qty-btn:hover,
+.dish-qty-btn:focus-visible {
+    background: var(--amber-accent);
+    color: #161915;
+}
+
+.dish-qty-count {
+    min-width: 28px;
+    padding: 0 0.25rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-cream);
+    transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.dish-qty-count.bump {
+    transform: scale(1.28);
+    color: var(--amber-accent);
+}
+
+@media (pointer: coarse) {
+    .dish-qty-btn {
+        width: 42px;
+        height: 44px;
+    }
+    .dish-qty-count {
+        min-width: 32px;
+        font-size: 13px;
+    }
+}
+
 /* ==========================================================================
    DEGUSTATION TASTING ODYSSEY
    ========================================================================== */
