@@ -2592,7 +2592,7 @@ function showToast(message, type = "info") {
     const toast = document.createElement("div");
     toast.className = `toast toast-${type}`;
     toast.innerHTML = `
-        <span style="color: var(--gold-primary);">👑</span>
+        <img src="kjf-mascot.png" alt="" width="151" height="207" class="toast-mascot-icon" aria-hidden="true">
         <span>${message}</span>
     `;
     elements.toastContainer.appendChild(toast);

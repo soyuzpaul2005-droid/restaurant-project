@@ -78,7 +78,12 @@
             color: var(--text-primary);
         }
         .admin-brand-crest {
-            font-size: 1.4rem;
+            display: block;
+            height: 40px;
+            width: auto;
+            flex-shrink: 0;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(212, 168, 83, 0.28));
         }
         .admin-brand-title {
             font-size: 1.05rem;
@@ -553,8 +558,16 @@
             text-align: center;
         }
         .login-logo {
-            font-size: 2.2rem;
-            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+        .login-logo-img {
+            display: block;
+            height: 76px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 16px rgba(212, 168, 83, 0.3));
         }
         .login-title {
             font-size: 1.45rem;
@@ -706,6 +719,13 @@
             font-size: 0.88rem;
             animation: slideIn 0.3s ease;
         }
+        .admin-toast-icon {
+            display: block;
+            height: 24px;
+            width: auto;
+            flex-shrink: 0;
+            object-fit: contain;
+        }
         @keyframes slideIn {
             from { transform: translateX(100%); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
@@ -717,7 +737,7 @@
     <!-- Admin Nav -->
     <header class="admin-nav">
         <a href="admin.html" class="admin-brand">
-            <span class="admin-brand-crest">👑</span>
+            <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="admin-brand-crest" aria-hidden="true">
             <div>
                 <div class="admin-brand-title">KATHI JUNCTION</div>
                 <div class="admin-brand-sub">Owner & Kitchen Portal</div>
@@ -735,7 +755,9 @@
     <!-- Login View -->
     <div class="login-wrap" id="loginView">
         <div class="login-card">
-            <div class="login-logo">👑</div>
+            <div class="login-logo">
+                <img src="kjf-mascot.png" alt="Kathi Junction mascot" width="151" height="207" decoding="async" class="login-logo-img">
+            </div>
             <h2 class="login-title">KJF Admin Portal</h2>
             <p class="login-sub">Restricted to authorized kitchen staff &amp; owners.</p>
 
@@ -1127,7 +1149,7 @@
             const container = document.getElementById("adminToastContainer");
             const toast = document.createElement("div");
             toast.className = "admin-toast";
-            toast.innerHTML = `<span>👑</span><span>${msg}</span>`;
+            toast.innerHTML = `<img src="kjf-mascot.png" alt="" width="151" height="207" class="admin-toast-icon" aria-hidden="true"><span>${msg}</span>`;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = "0";

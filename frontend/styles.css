@@ -238,14 +238,16 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .logo-crest {
-    color: var(--amber-accent);
-    font-size: 1.45rem;
-    line-height: 1;
-    filter: drop-shadow(0 0 10px var(--amber-glow));
-    transition: transform 0.4s ease;
+    display: block;
+    height: 44px;
+    width: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 10px rgba(245, 166, 35, 0.35));
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .brand-logo:hover .logo-crest {
-    transform: rotate(25deg);
+    transform: translateY(-2px) scale(1.07);
 }
 
 .brand-text-group {
@@ -3172,6 +3174,14 @@ dialog.search-overlay::backdrop {
     animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.toast-mascot-icon {
+    display: block;
+    height: 26px;
+    width: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
 @keyframes toastIn {
     from {
         opacity: 0;
@@ -3597,6 +3607,9 @@ dialog.search-overlay::backdrop {
     .logo-text {
         font-size: 1rem;
     }
+    .logo-crest {
+        height: 36px;
+    }
     .logo-sub {
         font-size: 0.52rem;
         letter-spacing: 0.14em;
@@ -3656,7 +3669,7 @@ dialog.search-overlay::backdrop {
         display: none;
     }
     .logo-crest {
-        font-size: 1.2rem;
+        height: 32px;
     }
     .hero-display-title {
         font-size: clamp(2.4rem, 12.5vw, 3.2rem);
