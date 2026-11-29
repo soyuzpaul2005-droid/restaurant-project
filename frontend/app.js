@@ -759,11 +759,10 @@ const elements = {
     degustationSteps: document.getElementById("degustationSteps"),
     degustationCard: document.getElementById("degustationCard"),
 
-    // Basket & Drawers
+    // Basket Modal Dialog
     openCartBtn: document.getElementById("openCartBtn"),
     closeCartBtn: document.getElementById("closeCartBtn"),
     cartDrawer: document.getElementById("cartDrawer"),
-    cartBackdrop: document.getElementById("cartBackdrop"),
     cartItemsContainer: document.getElementById("cartItemsContainer"),
     cartFooter: document.getElementById("cartFooter"),
     cartCount: document.getElementById("cartCount"),
@@ -843,8 +842,31 @@ const elements = {
     orderCustomerEmail: document.getElementById("orderCustomerEmail")
 };
 
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+        supportsDisplayTransition = false;
+        return false;
+    }
+    const probe = document.createElement("div");
+    probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = "none";
+    supportsDisplayTransition = getComputedStyle(probe).display === "block";
+    probe.remove();
+    return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay());
+}
+
 function openModalDialog(dialogEl) {
     if (!dialogEl) return;
+    dialogEl.removeAttribute("data-closing");
+    if (window.kjfLenis) window.kjfLenis.stop();
     if (typeof dialogEl.showModal === "function") {
         if (!dialogEl.open) dialogEl.showModal();
     } else {
@@ -852,17 +874,50 @@ function openModalDialog(dialogEl) {
     }
 }
 
-function closeModalDialog(dialogEl) {
-    if (!dialogEl) return;
+async function closeModalDialog(dialogEl) {
+    if (!dialogEl || (!dialogEl.open && !dialogEl.hasAttribute("open"))) return;
+
+    if (!supportsTopLayerExit() && typeof dialogEl.getAnimations === "function") {
+        dialogEl.setAttribute("data-closing", "");
+        const animations = dialogEl.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+            await Promise.race([
+                Promise.allSettled(animations.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 420))
+            ]);
+        }
+        if (!dialogEl.hasAttribute("data-closing")) return;
+        dialogEl.removeAttribute("data-closing");
+    }
+
     if (typeof dialogEl.close === "function") {
         if (dialogEl.open) dialogEl.close();
     } else {
         dialogEl.removeAttribute("open");
     }
+    if (window.kjfLenis && !document.querySelector("dialog[open]")) {
+        window.kjfLenis.start();
+    }
 }
 
 function setupDialogLightDismiss(dialogEl) {
-    if (!dialogEl || "closedBy" in HTMLDialogElement.prototype) return;
+    if (!dialogEl) return;
+
+    dialogEl.addEventListener("close", () => {
+        dialogEl.removeAttribute("data-closing");
+        if (window.kjfLenis && !document.querySelector("dialog[open]")) {
+            window.kjfLenis.start();
+        }
+    });
+
+    dialogEl.addEventListener("cancel", (e) => {
+        if (!supportsTopLayerExit()) {
+            e.preventDefault();
+            closeModalDialog(dialogEl);
+        }
+    });
+
+    if ("closedBy" in HTMLDialogElement.prototype) return;
     const isOutside = (e) => {
         const r = dialogEl.getBoundingClientRect();
         return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -882,7 +937,7 @@ function setupDialogLightDismiss(dialogEl) {
 /* ==========================================================================
    1. TANDOOR SMOKE & CHARCOAL EMBER PHYSICS
    Volumetric billowy white smoke rolling from bottom (matching 4K stage smoke),
-   with interactive cursor clearing and scroll-driven reverse dissipation.
+   with cached sprites, cached hero dimensions, and auto-pause when offscreen.
    ========================================================================== */
 class TandoorSmokeSimulation {
     constructor(canvas) {
@@ -892,20 +947,39 @@ class TandoorSmokeSimulation {
         this.mouse = { x: -2000, y: -2000, prevX: -2000, prevY: -2000, vx: 0, vy: 0, active: false };
         this.width = 0;
         this.height = 0;
-        this.maxParticles = 180;
+        this.heroHeight = 0;
+        this.maxParticles = 140;
         this.time = 0;
         this.mouseTimeout = null;
         this.scrollY = 0;
         this.lastScrollY = 0;
         this.scrollVelocity = 0;
+        this.rafId = null;
 
-        // Pre-render procedural volumetric smoke sprites for ultra-smooth 60fps & realistic cloud lobes
+        // Pre-render smoke lobes & ember glow sprites once to avoid per-frame gradient allocation
         this.puffSprites = [this.createPuffSprite(0), this.createPuffSprite(1), this.createPuffSprite(2)];
+        this.emberSprite = this.createEmberSprite();
 
         this.initResize();
         this.bindEvents();
         this.spawnInitialCloudBank();
-        this.loop();
+        this.ensureLoopRunning();
+    }
+
+    createEmberSprite() {
+        const sprite = document.createElement("canvas");
+        const size = 96;
+        sprite.width = size;
+        sprite.height = size;
+        const sCtx = sprite.getContext("2d");
+        const c = size / 2;
+        const grad = sCtx.createRadialGradient(c, c, 0, c, c, c);
+        grad.addColorStop(0, "hsla(38, 95%, 70%, 0.9)");
+        grad.addColorStop(0.35, "hsla(28, 90%, 55%, 0.48)");
+        grad.addColorStop(1, "hsla(18, 90%, 50%, 0)");
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(0, 0, size, size);
+        return sprite;
     }
 
     createPuffSprite(variant) {
@@ -916,7 +990,6 @@ class TandoorSmokeSimulation {
         const sCtx = sprite.getContext("2d");
         const center = size / 2;
 
-        // Multi-lobed procedural cloud wisp resembling real 4K billowy smoke
         const lobes = variant === 0 ? [
             { x: center, y: center, r: 80, a: 0.38 },
             { x: center - 28, y: center + 12, r: 64, a: 0.28 },
@@ -954,17 +1027,33 @@ class TandoorSmokeSimulation {
     }
 
     initResize() {
+        const heroEl = document.getElementById("heroSection");
         const resize = () => {
             this.width = this.canvas.width = window.innerWidth;
             this.height = this.canvas.height = window.innerHeight;
+            this.heroHeight = heroEl ? heroEl.offsetHeight : (this.height || window.innerHeight);
         };
-        window.addEventListener("resize", resize);
+        window.addEventListener("resize", resize, { passive: true });
+        if (typeof ResizeObserver === "function" && heroEl) {
+            new ResizeObserver(() => {
+                this.heroHeight = heroEl.offsetHeight || this.height || window.innerHeight;
+            }).observe(heroEl);
+        }
         resize();
     }
 
-    getHeroHeight() {
-        const heroEl = document.querySelector(".hero-section");
-        return heroEl ? heroEl.offsetHeight : (this.height || window.innerHeight);
+    syncScroll(currentScrollY) {
+        this.scrollVelocity = currentScrollY - this.lastScrollY;
+        this.lastScrollY = currentScrollY;
+        this.scrollY = currentScrollY;
+        if (state.smokeMode !== "off" && currentScrollY < (this.heroHeight || window.innerHeight) * 0.48) {
+            this.ensureLoopRunning();
+        }
+    }
+
+    ensureLoopRunning() {
+        if (this.rafId !== null || document.hidden) return;
+        this.rafId = requestAnimationFrame(() => this.loop());
     }
 
     bindEvents() {
@@ -972,13 +1061,17 @@ class TandoorSmokeSimulation {
         this.lastScrollY = this.scrollY;
 
         window.addEventListener("scroll", () => {
-            const currentScrollY = window.scrollY || window.pageYOffset || 0;
-            this.scrollVelocity = currentScrollY - this.lastScrollY;
-            this.lastScrollY = currentScrollY;
-            this.scrollY = currentScrollY;
+            if (!window.kjfLenis) {
+                this.syncScroll(window.scrollY || window.pageYOffset || 0);
+            }
         }, { passive: true });
 
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) this.ensureLoopRunning();
+        });
+
         window.addEventListener("mousemove", (e) => {
+            if (this.rafId === null) return;
             const nowX = e.clientX;
             const nowY = e.clientY;
 
@@ -998,7 +1091,7 @@ class TandoorSmokeSimulation {
                 this.mouse.vx = 0;
                 this.mouse.vy = 0;
             }, 80);
-        });
+        }, { passive: true });
 
         window.addEventListener("mouseleave", () => {
             this.mouse.active = false;
@@ -1007,14 +1100,14 @@ class TandoorSmokeSimulation {
         });
 
         window.addEventListener("mousedown", (e) => {
-            if (state.smokeMode === "off") return;
+            if (state.smokeMode === "off" || this.scrollY >= (this.heroHeight || this.height) * 0.48) return;
             this.burst(e.clientX, e.clientY + this.scrollY, 28);
+            this.ensureLoopRunning();
         });
     }
 
     spawnInitialCloudBank() {
-        // Realistic rolling smoke carpet spawning across the bottom of the home hero
-        const count = 38;
+        const count = 32;
         for (let i = 0; i < count; i++) {
             const x = (this.width / count) * i + (Math.random() - 0.5) * 60;
             const y = this.height * 0.78 + Math.random() * (this.height * 0.24);
@@ -1074,37 +1167,39 @@ class TandoorSmokeSimulation {
                 seed: Math.random() * 100
             });
         }
+        this.ensureLoopRunning();
     }
 
     loop() {
-        requestAnimationFrame(() => this.loop());
-        this.ctx.clearRect(0, 0, this.width, this.height);
-
-        if (state.smokeMode === "off") {
+        this.rafId = null;
+        if (document.hidden || state.smokeMode === "off") {
             this.canvas.style.opacity = "0";
+            this.canvas.style.visibility = "hidden";
+            this.ctx.clearRect(0, 0, this.width, this.height);
             return;
         }
 
-        const heroHeight = this.getHeroHeight();
-        // Calculate scroll ratio relative to the hero section
+        const heroHeight = this.heroHeight || this.height || window.innerHeight;
         const scrollRatio = Math.max(0, this.scrollY / (heroHeight * 0.45));
-        // Exponential vanish cutoff: smoke completely vanishes as menu approaches
         const vanishAlpha = Math.max(0, 1 - Math.pow(Math.min(1, scrollRatio), 1.6));
 
-        // When scrolled past hero into the menu, clear canvas completely and hide
+        // Pause canvas rendering cleanly while scrolled past hero into Menu
         if (vanishAlpha <= 0.005 || this.scrollY >= heroHeight * 0.48) {
             this.canvas.style.opacity = "0";
+            this.canvas.style.visibility = "hidden";
             if (this.particles.length > 0) {
-                this.particles.length = 0; // reset so no residual particles linger
+                this.particles.length = 0;
+                this.ctx.clearRect(0, 0, this.width, this.height);
             }
             return;
         }
 
+        this.canvas.style.visibility = "visible";
         this.canvas.style.opacity = vanishAlpha.toString();
+        this.ctx.clearRect(0, 0, this.width, this.height);
         this.time += 0.016;
         this.scrollVelocity *= 0.88;
 
-        // Continuous billowing emission from the bottom while in the hero
         if (scrollRatio < 0.32 && this.particles.length < this.maxParticles) {
             const spawnRate = state.smokeMode === "intense" ? 3 : 2;
             for (let s = 0; s < spawnRate; s++) {
@@ -1114,8 +1209,7 @@ class TandoorSmokeSimulation {
             }
         }
 
-        // CURSOR REPULSION BUBBLE: Clear immediate space for the cursor
-        const repelRadius = 210; // Clearance bubble around cursor
+        const repelRadius = 210;
         const mouseX = this.mouse.x;
         const mouseY = this.mouse.y;
         const hasMouse = this.mouse.active && mouseX > -150 && mouseX < this.width + 150 && mouseY > -150 && mouseY < this.height + 150;
@@ -1123,32 +1217,24 @@ class TandoorSmokeSimulation {
         for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
 
-            // SCROLL MOTION: Moves along with first slide, then reverses direction & dissipates
             if (scrollRatio > 0.02) {
-                // Upward surge pulling smoke up with the scroll
                 const surge = Math.min(6, Math.max(0, this.scrollVelocity * 0.16)) + scrollRatio * 1.8;
                 p.vy -= surge * 0.14;
-                // Reverse swirling eddies as menu approaches
                 p.vx += Math.sin(p.y * 0.018 + this.time * 3.5) * scrollRatio * 1.1;
-                // Accelerated dissipation into upward vapor
                 p.life -= scrollRatio * 0.008;
             }
 
-            // Natural wave turbulence and buoyancy
             const wave = Math.sin(this.time * 1.5 + p.seed) * 0.28;
             p.vx += wave * 0.06;
             p.x += p.vx;
             p.y += p.vy;
             p.angle += p.spin;
 
-            // Deceleration / air resistance
             p.vx *= 0.982;
             p.vy = Math.max(-5.5, p.vy * 0.992);
 
-            // Screen Y anchored to first slide
             const screenY = p.y - this.scrollY * 1.15;
 
-            // CURSOR REPULSION: Outward push that carves empty space for the mouse
             let cursorDist = 9999;
             if (hasMouse) {
                 const dx = p.x - mouseX;
@@ -1161,13 +1247,11 @@ class TandoorSmokeSimulation {
                     const ratio = 1 - (cursorDist / repelRadius);
                     const force = Math.pow(ratio, 1.35) * 16;
 
-                    // Push smoke particles outward away from cursor
                     p.vx += nx * force * 0.45;
                     p.vy += ny * force * 0.45;
                     p.x += nx * force * 2.4;
                     p.y += ny * force * 2.4;
 
-                    // Impart realistic curl from cursor velocity
                     const mouseSpeed = Math.hypot(this.mouse.vx, this.mouse.vy);
                     if (mouseSpeed > 0.4) {
                         const swirl = ratio * Math.min(mouseSpeed, 18) * 0.18;
@@ -1180,26 +1264,16 @@ class TandoorSmokeSimulation {
             p.size = Math.min(p.maxSize, p.size + p.growth);
             p.life -= p.decay;
 
-            // Cleanup offscreen or expired particles
             if (p.life <= 0 || screenY < -p.size || p.x < -p.size || p.x > this.width + p.size) {
                 this.particles.splice(i, 1);
                 continue;
             }
 
-            // Smooth alpha curve: gentle rise, full bloom, long soft fade
-            let baseAlpha = 1;
-            if (p.life > 0.88) {
-                baseAlpha = (1.0 - p.life) / 0.12;
-            } else {
-                baseAlpha = p.life / 0.88;
-            }
-
+            let baseAlpha = p.life > 0.88 ? (1.0 - p.life) / 0.12 : p.life / 0.88;
             let alpha = baseAlpha * vanishAlpha;
 
-            // Clearance hole right over the cursor: guarantee transparent pocket
             if (hasMouse && cursorDist < 160) {
-                const clearFactor = Math.pow(cursorDist / 160, 2);
-                alpha *= clearFactor;
+                alpha *= Math.pow(cursorDist / 160, 2);
             }
 
             if (alpha <= 0.006) continue;
@@ -1207,16 +1281,10 @@ class TandoorSmokeSimulation {
             this.ctx.save();
             if (p.isEmber) {
                 this.ctx.globalCompositeOperation = "lighter";
-                const grad = this.ctx.createRadialGradient(p.x, screenY, 0, p.x, screenY, p.size * 2);
-                grad.addColorStop(0, `hsla(38, 95%, 70%, ${alpha * 0.85})`);
-                grad.addColorStop(0.35, `hsla(28, 90%, 55%, ${alpha * 0.45})`);
-                grad.addColorStop(1, `hsla(18, 90%, 50%, 0)`);
-                this.ctx.fillStyle = grad;
-                this.ctx.beginPath();
-                this.ctx.arc(p.x, screenY, p.size * 2, 0, Math.PI * 2);
-                this.ctx.fill();
+                this.ctx.globalAlpha = Math.min(1, alpha * 0.9);
+                const r = p.size * 2;
+                this.ctx.drawImage(this.emberSprite, p.x - r, screenY - r, r * 2, r * 2);
             } else {
-                // Volumetric billowy smoke rendered via pre-computed procedural puff sprites
                 this.ctx.globalCompositeOperation = "screen";
                 this.ctx.globalAlpha = Math.min(0.65, alpha * 0.75);
                 this.ctx.translate(p.x, screenY);
@@ -1227,6 +1295,8 @@ class TandoorSmokeSimulation {
             }
             this.ctx.restore();
         }
+
+        this.rafId = requestAnimationFrame(() => this.loop());
     }
 }
 
@@ -1308,7 +1378,7 @@ function renderCombo(index, direction = 1) {
 
     card.innerHTML = `
         <div class="deg-card-img-wrap">
-            <img src="${combo.imageUrl}" alt="${combo.title}" class="deg-card-img" loading="lazy">
+            <img src="${combo.imageUrl}" alt="${combo.title}" class="deg-card-img" width="800" height="500" loading="lazy" decoding="async">
         </div>
         <div class="deg-card-content">
             <div>
@@ -1417,7 +1487,7 @@ function renderMenu() {
     elements.menuGrid.innerHTML = items.map((item, idx) => `
         <article class="dish-card ${item.isAvailable === false ? 'is-out-of-stock' : ''}" data-id="${item.id}" style="--card-stagger: ${Math.min(idx, 15)};">
             <div class="dish-media">
-                <img src="${resolveSafeImageUrl(item.imageUrl)}" alt="${item.name}" class="dish-img" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80';">
+                <img src="${resolveSafeImageUrl(item.imageUrl)}" alt="${item.name}" class="dish-img" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80';">
                 <div class="dish-badges">
                     ${item.isVegetarian ? `<span class="badge-tag badge-veg">🌱 Veg</span>` : `<span class="badge-tag badge-veg" style="background: rgba(226, 109, 92, 0.9);">Non-Veg</span>`}
                     ${item.isChefSpecial ? `<span class="badge-tag badge-chef">✦ KJF Special</span>` : ''}
@@ -1774,7 +1844,7 @@ function updateCartUI(changedDishId = null) {
                 <span class="empty-cart-icon">🌯</span>
                 <h4>Your KJF basket is empty</h4>
                 <p>Taste the magic! Add hot butter chicken rolls, kebabs, momos, or chai.</p>
-                <button class="btn btn-outline" onclick="window.closeCart(); window.location.hash = '#menu';">Explore Rolls</button>
+                <button type="button" class="btn btn-outline" onclick="Promise.resolve(window.closeCart()).then(() => window.navigateToSection('#menu'));">Explore Rolls</button>
             </div>
         `;
         elements.cartFooter.style.display = "none";
@@ -1784,23 +1854,29 @@ function updateCartUI(changedDishId = null) {
     elements.cartFooter.style.display = "block";
     elements.cartItemsContainer.innerHTML = state.cart.map(item => `
         <div class="cart-item-row">
-            <img src="${item.imageUrl}" alt="${item.name}" class="cart-item-thumb">
+            <img src="${resolveSafeImageUrl(item.imageUrl)}" alt="${item.name}" width="56" height="56" loading="lazy" decoding="async" class="cart-item-thumb" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80';">
             <div class="cart-item-details">
-                <div class="cart-item-title-row">
-                    <div>
-                        <h5 class="cart-item-title">${item.name}</h5>
-                        ${item.customNotes ? `<div class="cart-item-custom-tags">${item.customNotes}</div>` : ''}
-                    </div>
-                    <button class="cart-item-remove-btn" onclick="window.removeFromCart('${item.id}')" title="Remove">&times;</button>
-                </div>
-                <div class="cart-item-bottom">
-                    <span class="cart-item-price">₹${item.price * item.quantity}</span>
+                <h5 class="cart-item-title">${item.name}</h5>
+                ${item.customNotes ? `<div class="cart-item-custom-tags">${item.customNotes}</div>` : ''}
+                <div class="cart-item-controls-wrap">
                     <div class="cart-qty-controls">
-                        <button class="qty-btn" onclick="window.changeCartQty('${item.id}', -1)">&minus;</button>
-                        <span class="qty-num">${item.quantity}</span>
-                        <button class="qty-btn" onclick="window.changeCartQty('${item.id}', 1)">&plus;</button>
+                        <button type="button" class="qty-btn" onclick="window.changeCartQty('${item.id}', -1)" aria-label="Decrease ${item.name} quantity">&minus;</button>
+                        <span class="qty-num">&times;${item.quantity}</span>
+                        <button type="button" class="qty-btn" onclick="window.changeCartQty('${item.id}', 1)" aria-label="Increase ${item.name} quantity">&plus;</button>
                     </div>
                 </div>
+            </div>
+            <div class="cart-item-actions-right">
+                <span class="cart-item-price">₹${item.price * item.quantity}</span>
+                <button type="button" class="cart-item-remove-btn" onclick="window.removeFromCart('${item.id}')" title="Remove item" aria-label="Remove ${item.name}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </button>
             </div>
         </div>
     `).join("");
@@ -1819,13 +1895,11 @@ function updateCartUI(changedDishId = null) {
 }
 
 window.openCart = function () {
-    elements.cartDrawer.classList.add("open");
-    elements.cartBackdrop.classList.add("open");
+    openModalDialog(elements.cartDrawer);
 };
 
 window.closeCart = function () {
-    elements.cartDrawer.classList.remove("open");
-    elements.cartBackdrop.classList.remove("open");
+    return closeModalDialog(elements.cartDrawer);
 };
 
 /* ==========================================================================
@@ -2112,7 +2186,6 @@ function setupEventListeners() {
 
     elements.openCartBtn.addEventListener("click", window.openCart);
     elements.closeCartBtn.addEventListener("click", window.closeCart);
-    elements.cartBackdrop.addEventListener("click", window.closeCart);
 
     elements.categoryTabs.addEventListener("click", (e) => {
         const tab = e.target.closest(".cat-tab");
@@ -2154,7 +2227,11 @@ function setupEventListeners() {
             state.searchQuery = term;
             renderMenu();
             closeModalDialog(elements.searchOverlay);
-            window.location.hash = "#menu";
+            if (typeof window.navigateToSection === "function") {
+                window.navigateToSection("#menu");
+            } else {
+                window.location.hash = "#menu";
+            }
         });
     });
 
@@ -2163,9 +2240,6 @@ function setupEventListeners() {
             e.preventDefault();
             openModalDialog(elements.searchOverlay);
             elements.modalSearchInput?.focus();
-        }
-        if (e.key === "Escape") {
-            window.closeCart();
         }
     });
 
@@ -2179,6 +2253,7 @@ function setupEventListeners() {
     });
 
     [
+        elements.cartDrawer,
         elements.searchOverlay,
         elements.customizationModalBackdrop,
         elements.checkoutModalBackdrop,
@@ -3098,9 +3173,14 @@ function setupActiveSectionObserver(navItems, panel) {
     };
 
     navItems.forEach((link) => {
-        link.addEventListener("click", () => {
+        link.addEventListener("click", (e) => {
             if (link.dataset.navSection) setActiveItem(link.dataset.navSection);
             if (panel && typeof panel.hidePopover === "function") panel.hidePopover();
+            const href = link.getAttribute("href");
+            if (href && href.startsWith("#")) {
+                e.preventDefault();
+                window.navigateToSection(href);
+            }
         });
     });
 
@@ -3177,6 +3257,167 @@ function setupNewsletterSignupForm() {
 }
 
 /**
+ * Smoothly transitions between the Hero Homepage and Menu / target sections using
+ * Same-Document View Transitions with focus routing and Lenis synchronization.
+ */
+function setupRouteTransitions() {
+    const pageStage = document.getElementById("pageStage");
+    const stackedPopover = document.getElementById("stackedNavPopover");
+
+    const computeTargetY = (targetEl) => {
+        if (!targetEl || targetEl.id === "heroSection") return 0;
+        const headerEl = document.getElementById("header");
+        const headerOffset = headerEl ? headerEl.offsetHeight + 8 : 78;
+        const top = targetEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
+        return Math.max(0, Math.round(top));
+    };
+
+    const focusDestination = (targetEl) => {
+        if (!targetEl) return;
+        const focusTarget = targetEl.querySelector("h1, h2, .section-title") || targetEl;
+        if (!focusTarget.hasAttribute("tabindex")) {
+            focusTarget.setAttribute("tabindex", "-1");
+        }
+        focusTarget.focus({ preventScroll: true });
+    };
+
+    const applyImmediateScroll = (targetY) => {
+        if (window.kjfLenis) {
+            window.kjfLenis.scrollTo(targetY, { immediate: true, force: true });
+        } else {
+            window.scrollTo({ top: targetY, behavior: "instant" });
+        }
+        if (tandoorSmoke) tandoorSmoke.syncScroll(targetY);
+    };
+
+    window.navigateToSection = (hashOrId) => {
+        const cleanId = (!hashOrId || hashOrId === "#") ? "heroSection" : String(hashOrId).replace(/^#/, "");
+        const targetEl = document.getElementById(cleanId);
+        if (!targetEl) return;
+
+        if (stackedPopover) {
+            try {
+                if (stackedPopover.matches(":popover-open") || stackedPopover.classList.contains(":popover-open")) {
+                    stackedPopover.hidePopover?.();
+                }
+            } catch (_) {}
+        }
+
+        const currentY = window.scrollY || window.pageYOffset || 0;
+        const targetY = computeTargetY(targetEl);
+        const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const distance = Math.abs(targetY - currentY);
+
+        if (reduceMotion) {
+            applyImmediateScroll(targetY);
+            focusDestination(targetEl);
+            return;
+        }
+
+        if (pageStage && typeof document.startViewTransition === "function" && distance > 140) {
+            pageStage.style.viewTransitionName = "page-stage";
+            const transition = document.startViewTransition(() => {
+                applyImmediateScroll(targetY);
+            });
+            transition.finished.finally(() => {
+                pageStage.style.viewTransitionName = "";
+                focusDestination(targetEl);
+            });
+            return;
+        }
+
+        if (window.kjfLenis) {
+            window.kjfLenis.scrollTo(targetY, {
+                duration: 0.9,
+                onComplete: () => focusDestination(targetEl)
+            });
+        } else {
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+            setTimeout(() => focusDestination(targetEl), 420);
+        }
+    };
+
+    // Intercept all internal hash links outside the stacked nav (hero CTAs, header CTA, footer links)
+    document.addEventListener("click", (e) => {
+        const link = e.target.closest('a[href^="#"]');
+        if (!link || link.closest("#stackedNavPopover")) return;
+        const href = link.getAttribute("href");
+        if (!href) return;
+        e.preventDefault();
+        window.navigateToSection(href);
+    });
+}
+
+/**
+ * Pauses idle hero rotation animations cleanly once scrolled past the hero viewport.
+ */
+function setupHeroAnimationPause() {
+    const heroEl = document.getElementById("heroSection");
+    const sunSvg = document.querySelector(".hero-sun-svg");
+    if (!heroEl || !sunSvg || typeof IntersectionObserver !== "function") return;
+
+    const heroObserver = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                sunSvg.classList.toggle("is-offscreen", !entry.isIntersecting);
+            }
+        },
+        { threshold: 0.02 }
+    );
+    heroObserver.observe(heroEl);
+}
+
+/**
+ * Initializes GPU-friendly Lenis smooth inertial scrolling (honoring reduced-motion).
+ */
+async function setupLenisSmoothScrolling() {
+    if (
+        typeof matchMedia === "function" &&
+        !matchMedia("(prefers-reduced-motion: no-preference)").matches
+    ) {
+        return;
+    }
+
+    try {
+        const mod = await import("https://unpkg.com/lenis@1.3.29/dist/lenis.mjs");
+        const Lenis = mod.default || mod.Lenis;
+        if (typeof Lenis !== "function") return;
+
+        const lenis = new Lenis({
+            lerp: 0.11,
+            smoothWheel: true,
+            wheelMultiplier: 1.0,
+            touchMultiplier: 1.3,
+            autoRaf: false
+        });
+        window.kjfLenis = lenis;
+
+        lenis.on("scroll", ({ scroll }) => {
+            if (tandoorSmoke) tandoorSmoke.syncScroll(scroll);
+        });
+
+        let lenisRafId = null;
+        const tick = (time) => {
+            lenis.raf(time);
+            if (!document.hidden) {
+                lenisRafId = requestAnimationFrame(tick);
+            } else {
+                lenisRafId = null;
+            }
+        };
+        lenisRafId = requestAnimationFrame(tick);
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && lenisRafId === null) {
+                lenisRafId = requestAnimationFrame(tick);
+            }
+        });
+    } catch (_) {
+        // Fallback smoothly to native scrolling if offline/CSP blocks CDN
+    }
+}
+
+/**
  * Configures the floating stacked modular card menu popover, labels, and fallback anchoring.
  */
 function setupStackedNavigation() {
@@ -3250,6 +3491,9 @@ window.addEventListener("DOMContentLoaded", () => {
     tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
     setupEventListeners();
     setupStackedNavigation();
+    setupRouteTransitions();
+    setupHeroAnimationPause();
+    setupLenisSmoothScrolling();
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();

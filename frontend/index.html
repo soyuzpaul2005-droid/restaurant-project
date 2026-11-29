@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261129_stacked_nav">
+    <link rel="stylesheet" href="styles.css?v=20261129_perf_popup">
 </head>
 <body>
     <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
@@ -65,7 +65,7 @@
                 </div>
 
                 <!-- Dark Pill CTA: ORDER NOW • -->
-                <a href="tel:+917603057090" class="pill-cta-btn" title="Call +91 76030 57090 to Order Pickup">
+                <a href="#menu" class="pill-cta-btn" data-route-nav="menu" title="Jump smoothly to Menu">
                     <span>ORDER NOW</span>
                     <span class="pill-cta-dot" aria-hidden="true"></span>
                 </a>
@@ -192,6 +192,7 @@
         </div>
     </header>
 
+    <div id="pageStage" class="page-stage">
     <!-- Full-Bleed Asymmetric Hero Section (Luz de Agave Reference Architecture) -->
     <section class="hero-section hero-luz-style" id="heroSection">
         <div class="hero-bg-media" aria-hidden="true">
@@ -415,7 +416,7 @@
         <section class="story-section" id="story">
             <div class="container story-container">
                 <div class="story-image-wrapper">
-                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=80" alt="Crispy Kathi Rolls Preparation" class="story-img" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=80" alt="Crispy Kathi Rolls Preparation" class="story-img" width="1000" height="667" loading="lazy" decoding="async">
                     <div class="story-floating-card">
                         <div class="floating-icon">🌯</div>
                         <div class="floating-text">
@@ -682,19 +683,24 @@
             </div>
         </section>
     </main>
+    </div><!-- /#pageStage -->
 
-    <!-- Slide-Out Cart Basket Drawer -->
-    <div class="cart-backdrop" id="cartBackdrop"></div>
-    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Cart Basket">
+    <!-- Centered Floating Cart Popup Card -->
+    <dialog class="modal-dialog cart-popup-dialog" id="cartDrawer" closedby="any" aria-labelledby="cartModalTitle">
         <div class="cart-drawer-header">
             <div class="cart-title-row">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                <h3>Your KJF Basket</h3>
+                <span class="cart-title-badge" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                </span>
+                <div>
+                    <h2 id="cartModalTitle">Your KJF Basket</h2>
+                    <span class="cart-header-sub">Hot off the charcoal tawa</span>
+                </div>
             </div>
-            <button class="close-cart-btn" id="closeCartBtn" aria-label="Close basket">&times;</button>
+            <button type="button" class="close-cart-btn" id="closeCartBtn" aria-label="Close basket">&times;</button>
         </div>
 
-        <div class="cart-items-container" id="cartItemsContainer">
+        <div class="cart-items-container" id="cartItemsContainer" data-lenis-prevent>
             <!-- Populated by app.js -->
         </div>
 
@@ -705,7 +711,7 @@
                     <span id="cartSubtotal">₹0</span>
                 </div>
                 <div class="summary-line">
-                    <span>GST & Packaging (5%)</span>
+                    <span>GST &amp; Packaging (5%)</span>
                     <span id="cartTax">₹0</span>
                 </div>
                 <div class="summary-line">
@@ -719,13 +725,13 @@
                 </div>
             </div>
 
-            <button class="btn btn-primary btn-block" id="proceedCheckoutBtn">
+            <button type="button" class="btn btn-primary btn-block cart-checkout-pill-btn" id="proceedCheckoutBtn">
                 <span>Proceed to Checkout</span>
                 <span id="checkoutTotalBadge">₹0</span>
             </button>
             <p class="cart-secure-note">⚡ Free delivery on orders above ₹299 &bull; Same Spice! Bigger Smiles!</p>
         </div>
-    </aside>
+    </dialog>
 
     <!-- Bespoke Roll Customization Studio Dialog -->
     <dialog class="modal-dialog customization-modal" id="customizationModalBackdrop" closedby="any" aria-labelledby="customDishTitle">
@@ -1043,6 +1049,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261129_stacked_nav"></script>
+    <script type="module" src="app.js?v=20261129_perf_popup"></script>
 </body>
 </html>
