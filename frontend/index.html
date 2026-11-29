@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261129_mascot_logo">
+    <link rel="stylesheet" href="styles.css?v=20261129_stacked_nav">
 </head>
 <body>
     <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
@@ -18,11 +18,11 @@
     <!-- Tactile Street-Atelier Noise Texture Overlay -->
     <div class="noise-overlay" aria-hidden="true"></div>
 
-    <!-- Navigation Header (Sleek Horizontal Bar matching Luz de Agave) -->
+    <!-- Navigation Header (Minimalist Pill Header + Stacked Modular Card Pop-Up) -->
     <header class="site-header" id="header">
         <div class="header-container">
-            <!-- Left: Brand Logo & Subtitle in Space Mono -->
-            <a href="#" class="brand-logo">
+            <!-- Left: Brand Mascot Crest & Subtitle -->
+            <a href="#" class="brand-logo" id="brandHomeLink">
                 <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="logo-crest" aria-hidden="true">
                 <div class="brand-text-group">
                     <span class="logo-text">KATHI JUNCTION</span>
@@ -30,44 +30,28 @@
                 </div>
             </a>
 
-            <!-- Center: Clean Spaced Uppercase Links in Space Mono -->
-            <nav class="nav-links" id="navLinks" aria-label="Primary">
-                <a href="#menu" class="nav-link active">THE MENU</a>
-                <a href="#combos" class="nav-link">COMBOS</a>
-                <a href="#location" class="nav-link">LOCATION</a>
-                <a href="#reviews" class="nav-link">REVIEWS</a>
-                <a href="#tracker" class="nav-link">TRACK ORDER</a>
-                <button type="button" class="nav-link nav-link-customer" id="navCustomerBtn">SIGN IN</button>
-                <a href="tel:+917603057090" class="nav-link nav-link-mobile-cta">ORDER PICKUP &bull; CALL ↗</a>
-            </nav>
-
-            <!-- Right: Search, Sound, Basket, CTA & Subtle Settings Menu -->
-            <div class="header-actions">
-                <!-- Customer Account Button -->
-                <button type="button" class="nav-icon-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                </button>
-
-                <!-- Search Button -->
-                <button type="button" class="nav-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                </button>
-
-                <!-- Soundscape Sizzle Toggle (Desktop; also in More/Settings popover on phone) -->
-                <button type="button" class="nav-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
+            <!-- Right: Pill Controls + Stacked Modular Navigation Pop-Up -->
+            <div class="header-actions pill-header-actions">
+                <!-- Soundscape Toggle Circle Pill -->
+                <button type="button" class="pill-circle-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
                     <span class="audio-bars" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
                     </span>
                 </button>
 
-                <!-- Smoke Mode Indicator (Hidden helper for script state) -->
-                <div id="smokeTogglePill" style="display:none;" aria-hidden="true">
-                    <span id="smokeModeText">TANDOOR</span>
-                </div>
+                <!-- Search Circle Pill -->
+                <button type="button" class="pill-circle-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
 
-                <!-- Minimal Shopping Bag / Basket Icon with Count -->
-                <button type="button" class="cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <!-- Customer Account Circle Pill -->
+                <button type="button" class="pill-circle-btn nav-customer-icon-btn" id="customerIconTrigger" title="Customer Account / Orders" aria-label="Sign In or View Account">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </button>
+
+                <!-- Basket Circle Pill -->
+                <button type="button" class="pill-circle-btn cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
                         <path d="M16 10a4 4 0 0 1-8 0"></path>
@@ -75,49 +59,141 @@
                     <span class="cart-count-badge" id="cartCount">0</span>
                 </button>
 
-                <!-- Sharp Rectangular Outlined CTA: ORDER PICKUP ↗ -->
-                <a href="tel:+917603057090" class="nav-cta-btn">
-                    <span>ORDER PICKUP ↗</span>
-                </a>
-
-                <!-- Subtle More & Settings Popover (Admin/Staff Portal tucked inside) -->
-                <button
-                    type="button"
-                    class="nav-icon-btn more-settings-trigger"
-                    id="moreSettingsTrigger"
-                    popovertarget="moreSettingsPopover"
-                    popovertargetaction="toggle"
-                    aria-controls="moreSettingsPopover"
-                    aria-label="Outlet details and settings"
-                    title="Outlet Info &amp; Settings"
-                >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="5" r="1.5"></circle>
-                        <circle cx="12" cy="12" r="1.5"></circle>
-                        <circle cx="12" cy="19" r="1.5"></circle>
-                    </svg>
-                </button>
-                <div id="moreSettingsPopover" popover="auto" class="more-settings-panel" aria-label="Outlet info and settings">
-                    <div class="more-panel-section-label">KATHI JUNCTION BARASAT</div>
-                    <a href="#location" class="more-panel-item">📍 Location &amp; Map</a>
-                    <a href="#reviews" class="more-panel-item">★ Google Reviews</a>
-                    <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="more-panel-item">🗺️ Get Directions ↗</a>
-                    <a href="tel:+917603057090" class="more-panel-item">📞 Call +91 76030 57090</a>
-                    <div class="more-panel-divider" aria-hidden="true"></div>
-                    <div class="more-panel-section-label">SETTINGS</div>
-                    <button type="button" class="more-panel-item more-panel-btn" id="moreSoundToggleBtn">🔊 Toggle Sizzle Audio</button>
-                    <a href="admin.html" class="more-panel-item more-panel-staff">⚙️ Staff Access &amp; Settings</a>
+                <!-- Smoke Mode Indicator (Hidden helper for script state) -->
+                <div id="smokeTogglePill" style="display:none;" aria-hidden="true">
+                    <span id="smokeModeText">TANDOOR</span>
                 </div>
 
-                <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="navLinks">
-                    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-                </button>
+                <!-- Dark Pill CTA: ORDER NOW • -->
+                <a href="tel:+917603057090" class="pill-cta-btn" title="Call +91 76030 57090 to Order Pickup">
+                    <span>ORDER NOW</span>
+                    <span class="pill-cta-dot" aria-hidden="true"></span>
+                </a>
+
+                <!-- Primary Menu Trigger & Floating Stacked Modular Card Pop-Up -->
+                <nav class="stacked-nav-wrap" aria-label="Primary">
+                    <button
+                        type="button"
+                        class="pill-menu-trigger"
+                        id="navMenuTrigger"
+                        popovertarget="stackedNavPopover"
+                        popovertargetaction="toggle"
+                        aria-controls="stackedNavPopover"
+                        aria-expanded="false"
+                    >
+                        <span class="pill-menu-label" id="navMenuTriggerLabel">MENU</span>
+                        <svg class="pill-menu-dots" width="6" height="14" viewBox="0 0 6 14" fill="currentColor" aria-hidden="true">
+                            <circle cx="3" cy="3.5" r="1.65"></circle>
+                            <circle cx="3" cy="10.5" r="1.65"></circle>
+                        </svg>
+                    </button>
+
+                    <div id="stackedNavPopover" popover="auto" class="stacked-nav-popover" aria-label="Site navigation and newsletter">
+                        <!-- Top Card: Stacked Navigation Links with 60fps Directional Roll-On & Active Dot -->
+                        <div class="nav-stack-card nav-links-card" data-stack-card="0">
+                            <ul class="stack-nav-list">
+                                <li>
+                                    <a href="#heroSection" class="roll-nav-item is-active" aria-current="page" data-nav-section="heroSection">
+                                        <span class="roll-pill-bg" aria-hidden="true"></span>
+                                        <span class="roll-text-viewport">
+                                            <span class="roll-text-track">
+                                                <span class="roll-clone roll-clone-top" aria-hidden="true">HOME</span>
+                                                <span class="roll-main-text">HOME</span>
+                                                <span class="roll-clone roll-clone-bottom" aria-hidden="true">HOME</span>
+                                            </span>
+                                        </span>
+                                        <span class="roll-active-dot" aria-hidden="true"></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#story" class="roll-nav-item" data-nav-section="story">
+                                        <span class="roll-pill-bg" aria-hidden="true"></span>
+                                        <span class="roll-text-viewport">
+                                            <span class="roll-text-track">
+                                                <span class="roll-clone roll-clone-top" aria-hidden="true">OUR STORY</span>
+                                                <span class="roll-main-text">OUR STORY</span>
+                                                <span class="roll-clone roll-clone-bottom" aria-hidden="true">OUR STORY</span>
+                                            </span>
+                                        </span>
+                                        <span class="roll-active-dot" aria-hidden="true"></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#menu" class="roll-nav-item" data-nav-section="menu">
+                                        <span class="roll-pill-bg" aria-hidden="true"></span>
+                                        <span class="roll-text-viewport">
+                                            <span class="roll-text-track">
+                                                <span class="roll-clone roll-clone-top" aria-hidden="true">THE MENU</span>
+                                                <span class="roll-main-text">THE MENU</span>
+                                                <span class="roll-clone roll-clone-bottom" aria-hidden="true">THE MENU</span>
+                                            </span>
+                                        </span>
+                                        <span class="roll-active-dot" aria-hidden="true"></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#location" class="roll-nav-item" data-nav-section="location">
+                                        <span class="roll-pill-bg" aria-hidden="true"></span>
+                                        <span class="roll-text-viewport">
+                                            <span class="roll-text-track">
+                                                <span class="roll-clone roll-clone-top" aria-hidden="true">CONTACT</span>
+                                                <span class="roll-main-text">CONTACT</span>
+                                                <span class="roll-clone roll-clone-bottom" aria-hidden="true">CONTACT</span>
+                                            </span>
+                                        </span>
+                                        <span class="roll-active-dot" aria-hidden="true"></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Middle Card: Newsletter Signup Block -->
+                        <div class="nav-stack-card nav-newsletter-card" data-stack-card="1">
+                            <h2 class="nav-newsletter-heading">Subscribe to<br>our newsletter</h2>
+                            <form id="navNewsletterForm" class="nav-newsletter-form" novalidate>
+                                <label for="navNewsletterEmail" class="sr-only">Email address</label>
+                                <div class="nav-newsletter-input-wrap">
+                                    <input
+                                        type="email"
+                                        id="navNewsletterEmail"
+                                        name="email"
+                                        placeholder="Your email"
+                                        autocomplete="email"
+                                        inputmode="email"
+                                        required
+                                    >
+                                    <button type="submit" id="navNewsletterSubmit" class="nav-newsletter-submit" aria-label="Subscribe to newsletter">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                            <polyline points="12 5 19 12 12 19"></polyline>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="nav-newsletter-feedback" id="navNewsletterFeedback" aria-live="polite"></p>
+                            </form>
+                        </div>
+
+                        <!-- Bottom Card: High-Contrast Dark Banner (Google Maps & Reviews) -->
+                        <div class="nav-stack-card nav-banner-card" data-stack-card="2">
+                            <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="nav-banner-link">
+                                <span class="nav-banner-brand">
+                                    <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="nav-banner-mascot" aria-hidden="true">
+                                    <span class="nav-banner-title">BARASAT MAP</span>
+                                </span>
+                                <svg class="nav-banner-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                                    <polyline points="7 7 17 7 17 17"></polyline>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </nav>
             </div>
         </div>
     </header>
 
     <!-- Full-Bleed Asymmetric Hero Section (Luz de Agave Reference Architecture) -->
-    <section class="hero-section hero-luz-style">
+    <section class="hero-section hero-luz-style" id="heroSection">
         <div class="hero-bg-media" aria-hidden="true">
             <img
                 src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85"
@@ -967,6 +1043,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261129_mascot_logo"></script>
+    <script type="module" src="app.js?v=20261129_stacked_nav"></script>
 </body>
 </html>

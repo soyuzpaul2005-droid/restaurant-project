@@ -18,6 +18,7 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import reservationRoutes from "./routes/reservationRoutes.js";
+import newsletterRoutes from "./routes/newsletterRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 
 /**
@@ -103,6 +104,7 @@ export function createApp() {
     app.use("/api/menu-items", requireDB, menuRoutes);
     app.use("/api/orders", requireDB, orderRoutes);
     app.use("/api/reservations", requireDB, reservationRoutes);
+    app.use("/api/newsletter", requireDB, newsletterRoutes);
 
     // Owner / Manager Admin Management Endpoints
     app.use("/api/admin", requireDB, adminRoutes);

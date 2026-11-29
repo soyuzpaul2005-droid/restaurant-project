@@ -16,6 +16,7 @@ import Category from "../models/Category.js";
 import MenuItem from "../models/MenuItem.js";
 import Order from "../models/Order.js";
 import Reservation from "../models/Reservation.js";
+import NewsletterSubscriber from "../models/NewsletterSubscriber.js";
 
 function makeLeanable(docOrArray) {
     return {
@@ -90,6 +91,7 @@ describe("KJF Backend Unit & API Integration Suite", () => {
     ];
     const orders = [];
     const reservations = [];
+    const subscribers = [];
 
     function wrapDoc(data, collection) {
         return Object.assign(data, {
@@ -114,11 +116,33 @@ describe("KJF Backend Unit & API Integration Suite", () => {
         admins.length = 0;
         orders.length = 0;
         reservations.length = 0;
+        subscribers.length = 0;
         mockReadyState = 1;
 
         Object.defineProperty(mongoose.connection, "readyState", {
             configurable: true,
             get: () => mockReadyState
+        });
+
+        mock.method(NewsletterSubscriber, "findOne", (query = {}) => {
+            const match = subscribers.find((s) => s.email === query.email) || null;
+            return makeLeanable(match ? wrapDoc(match, subscribers) : null);
+        });
+        mock.method(NewsletterSubscriber, "create", async (doc) => {
+            const created = wrapDoc({
+                _id: new mongoose.Types.ObjectId(),
+                createdAt: new Date(),
+                subscribedAt: new Date(),
+                ...doc
+            }, subscribers);
+            subscribers.push(created);
+            return created;
+        });
+        mock.method(NewsletterSubscriber, "find", (query = {}) => {
+            const res = subscribers.filter((s) =>
+                query.isActive === undefined ? true : s.isActive === query.isActive
+            );
+            return makeLeanable(res);
         });
 
         mock.method(User, "findOne", (query = {}) => {
@@ -889,5 +913,38 @@ describe("KJF Backend Unit & API Integration Suite", () => {
             body: JSON.stringify({ email: "soyuz_boss", password: rotatedPassword })
         });
         assert.equal(newPassLoginRes.status, 200);
+    });
+
+    it("validates, stores, and deduplicates newsletter subscribers while protecting subscriber list", async () => {
+        const badRes = await fetch(`${baseUrl}/api/newsletter`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "not-an-email" })
+        });
+        assert.equal(badRes.status, 400);
+
+        const subRes = await fetch(`${baseUrl}/api/newsletter`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: " Foodie@Example.com ", source: "navbar-popup" })
+        });
+        assert.equal(subRes.status, 201);
+        const subData = await subRes.json();
+        assert.equal(subData.success, true);
+        assert.equal(subData.alreadySubscribed, false);
+        assert.equal(subData.subscriber.email, "foodie@example.com");
+
+        const dupRes = await fetch(`${baseUrl}/api/newsletter`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "foodie@example.com" })
+        });
+        assert.equal(dupRes.status, 200);
+        const dupData = await dupRes.json();
+        assert.equal(dupData.success, true);
+        assert.equal(dupData.alreadySubscribed, true);
+
+        const unauthList = await fetch(`${baseUrl}/api/newsletter`);
+        assert.equal(unauthList.status, 401);
     });
 });

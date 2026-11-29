@@ -811,7 +811,6 @@ const elements = {
     // Customer Auth & Portal
     customerAuthModalBackdrop: document.getElementById("customerAuthModalBackdrop"),
     closeCustomerAuthModal: document.getElementById("closeCustomerAuthModal"),
-    navCustomerBtn: document.getElementById("navCustomerBtn"),
     customerIconTrigger: document.getElementById("customerIconTrigger"),
     custModalSubtitle: document.getElementById("custModalSubtitle"),
     custModalTitle: document.getElementById("custModalTitle"),
@@ -2167,12 +2166,6 @@ function setupEventListeners() {
         }
         if (e.key === "Escape") {
             window.closeCart();
-            const navLinksEl = document.getElementById("navLinks");
-            const mobileToggleBtn = document.getElementById("mobileToggle");
-            if (navLinksEl?.classList.contains("mobile-open")) {
-                navLinksEl.classList.remove("mobile-open");
-                mobileToggleBtn?.setAttribute("aria-expanded", "false");
-            }
         }
     });
 
@@ -2513,31 +2506,7 @@ function setupEventListeners() {
         });
     }
 
-    const mobileToggle = document.getElementById("mobileToggle");
-    const navLinks = document.getElementById("navLinks");
-    const closeMobileNav = () => {
-        if (!navLinks || !mobileToggle) return;
-        navLinks.classList.remove("mobile-open");
-        mobileToggle.setAttribute("aria-expanded", "false");
-    };
-    if (mobileToggle && navLinks) {
-        mobileToggle.addEventListener("click", () => {
-            const opening = !navLinks.classList.contains("mobile-open");
-            navLinks.classList.toggle("mobile-open", opening);
-            mobileToggle.setAttribute("aria-expanded", String(opening));
-        });
-        navLinks.querySelectorAll("a, button").forEach(item => {
-            item.addEventListener("click", closeMobileNav);
-        });
-        window.addEventListener("resize", () => {
-            if (window.innerWidth > 960) closeMobileNav();
-        });
-    }
-
     // Customer Auth Modal & Actions
-    if (elements.navCustomerBtn) {
-        elements.navCustomerBtn.addEventListener("click", () => openCustomerAuthModal("login"));
-    }
     if (elements.customerIconTrigger) {
         elements.customerIconTrigger.addEventListener("click", () => openCustomerAuthModal("login"));
     }
@@ -2656,15 +2625,14 @@ function setupSmoothScrollTransitions() {
 
 function updateCustomerUI() {
     const isLogged = Boolean(state.customerToken && state.customerUser);
-    const shortName = isLogged ? (state.customerUser.name || "Customer").split(" ")[0] : "SIGN IN";
 
-    if (elements.navCustomerBtn) {
-        elements.navCustomerBtn.textContent = isLogged ? `👤 ${shortName}` : "SIGN IN";
-        elements.navCustomerBtn.classList.toggle("logged-in", isLogged);
-        elements.navCustomerBtn.title = isLogged ? `Logged in as ${state.customerUser.email}` : "Customer Sign In / Create Account";
-    }
     if (elements.customerIconTrigger) {
+        elements.customerIconTrigger.classList.toggle("logged-in", isLogged);
         elements.customerIconTrigger.title = isLogged ? `Account: ${state.customerUser.name}` : "Sign In / Register";
+        elements.customerIconTrigger.setAttribute(
+            "aria-label",
+            isLogged ? `Customer Account (${state.customerUser.name})` : "Sign In or View Account"
+        );
     }
 
     // Prefill checkout inputs if customer is logged in
@@ -3015,48 +2983,265 @@ async function verifyCustomerTokenOnBoot() {
     }
 }
 
-function setupMoreSettingsPopover() {
+const ROLL_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+/**
+ * Determines whether a pointer entered or exited closer to the top or bottom edge.
+ */
+function detectCursorVerticalEdge(element, clientY) {
+    const rect = element.getBoundingClientRect();
+    const midpoint = rect.top + rect.height / 2;
+    return clientY <= midpoint ? "top" : "bottom";
+}
+
+/**
+ * Attaches GPU-composited directional roll-on hover animations (60fps translate3d)
+ * to vertical navigation items on desktop pointers without forced reflows.
+ */
+function setupDirectionalRollItems(root) {
+    if (!root) return;
+    const fineHover = typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fineHover || reduceMotion) return;
+
+    root.querySelectorAll(".roll-nav-item").forEach((item) => {
+        const pillBg = item.querySelector(".roll-pill-bg");
+        const textTrack = item.querySelector(".roll-text-track");
+        if (!pillBg || !textTrack || typeof pillBg.animate !== "function") return;
+
+        let pillAnim = null;
+        let trackAnim = null;
+
+        item.addEventListener("mouseenter", (e) => {
+            const edge = detectCursorVerticalEdge(item, e.clientY);
+            if (pillAnim) pillAnim.cancel();
+            if (trackAnim) trackAnim.cancel();
+
+            // Enter from top -> roll downward; enter from bottom -> roll upward
+            const pillStartY = edge === "top" ? "-104%" : "104%";
+            const textEndY = edge === "top" ? "100%" : "-100%";
+
+            pillBg.style.opacity = "1";
+            pillAnim = pillBg.animate(
+                [
+                    { transform: `translate3d(0, ${pillStartY}, 0)`, opacity: 1 },
+                    { transform: "translate3d(0, 0, 0)", opacity: 1 }
+                ],
+                { duration: 420, easing: ROLL_EASING, fill: "forwards" }
+            );
+            pillAnim.finished.catch(() => {});
+
+            trackAnim = textTrack.animate(
+                [
+                    { transform: "translate3d(0, 0, 0)" },
+                    { transform: `translate3d(0, ${textEndY}, 0)` }
+                ],
+                { duration: 460, easing: ROLL_EASING, fill: "forwards" }
+            );
+            trackAnim.finished.catch(() => {});
+        });
+
+        item.addEventListener("mouseleave", (e) => {
+            const edge = detectCursorVerticalEdge(item, e.clientY);
+            if (pillAnim) pillAnim.cancel();
+            if (trackAnim) trackAnim.cancel();
+
+            // Exit through bottom -> sweep downward; exit through top -> sweep upward
+            const pillEndY = edge === "top" ? "-104%" : "104%";
+            const textEndY = edge === "top" ? "-100%" : "100%";
+
+            const currentExitPill = pillBg.animate(
+                [{ transform: `translate3d(0, ${pillEndY}, 0)`, opacity: 1 }],
+                { duration: 360, easing: ROLL_EASING, fill: "forwards" }
+            );
+            pillAnim = currentExitPill;
+            currentExitPill.finished
+                .then(() => {
+                    if (pillAnim === currentExitPill) {
+                        pillBg.style.opacity = "0";
+                    }
+                })
+                .catch(() => {});
+
+            const currentExitTrack = textTrack.animate(
+                [
+                    { transform: "translate3d(0, 0, 0)" },
+                    { transform: `translate3d(0, ${textEndY}, 0)` }
+                ],
+                { duration: 420, easing: ROLL_EASING, fill: "forwards" }
+            );
+            trackAnim = currentExitTrack;
+            currentExitTrack.finished
+                .then(() => {
+                    if (trackAnim === currentExitTrack) {
+                        currentExitTrack.cancel();
+                    }
+                })
+                .catch(() => {});
+        });
+    });
+}
+
+/**
+ * Syncs the active indicator dot in the navigation card with scroll position and clicks.
+ */
+function setupActiveSectionObserver(navItems, panel) {
+    if (!navItems.length) return;
+
+    const setActiveItem = (targetId) => {
+        navItems.forEach((link) => {
+            const match = link.dataset.navSection === targetId;
+            link.classList.toggle("is-active", match);
+            if (match) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+        });
+    };
+
+    navItems.forEach((link) => {
+        link.addEventListener("click", () => {
+            if (link.dataset.navSection) setActiveItem(link.dataset.navSection);
+            if (panel && typeof panel.hidePopover === "function") panel.hidePopover();
+        });
+    });
+
+    if (typeof IntersectionObserver !== "function") return;
+    const sections = navItems
+        .map((link) => document.getElementById(link.dataset.navSection || ""))
+        .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible?.target?.id) {
+                setActiveItem(visible.target.id);
+            }
+        },
+        { rootMargin: "-30% 0px -50% 0px", threshold: [0.15, 0.4] }
+    );
+    sections.forEach((section) => observer.observe(section));
+}
+
+/**
+ * Handles MongoDB-backed newsletter submissions from the middle popup card.
+ */
+function setupNewsletterSignupForm() {
+    const form = document.getElementById("navNewsletterForm");
+    const emailInput = document.getElementById("navNewsletterEmail");
+    const submitBtn = document.getElementById("navNewsletterSubmit");
+    const feedback = document.getElementById("navNewsletterFeedback");
+    if (!form || !emailInput || !submitBtn || !feedback) return;
+
+    const setFeedback = (msg, statusClass = "") => {
+        feedback.textContent = msg;
+        feedback.classList.remove("is-success", "is-error");
+        if (statusClass) feedback.classList.add(statusClass);
+    };
+
+    emailInput.addEventListener("input", () => {
+        if (feedback.classList.contains("is-error")) setFeedback("");
+    });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setFeedback("Please enter a valid email address.", "is-error");
+            emailInput.focus();
+            return;
+        }
+
+        submitBtn.disabled = true;
+        setFeedback("Subscribing...");
+
+        try {
+            const res = await fetch(`${API_BASE}/newsletter`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, source: "navbar-popup" })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.message || "Could not subscribe right now.");
+            }
+            setFeedback(data.message || "Subscribed!", "is-success");
+            emailInput.value = "";
+            showToast(data.message || "Subscribed for Barasat specials!", "success");
+        } catch (err) {
+            setFeedback(err.message || "Subscription failed. Please try again.", "is-error");
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+/**
+ * Configures the floating stacked modular card menu popover, labels, and fallback anchoring.
+ */
+function setupStackedNavigation() {
     if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
         import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
     }
 
-    const trigger = document.getElementById("moreSettingsTrigger");
-    const panel = document.getElementById("moreSettingsPopover");
-    const moreSoundBtn = document.getElementById("moreSoundToggleBtn");
+    const trigger = document.getElementById("navMenuTrigger");
+    const triggerLabel = document.getElementById("navMenuTriggerLabel");
+    const panel = document.getElementById("stackedNavPopover");
     if (!trigger || !panel) return;
 
     const positionFallback = () => {
         if (CSS.supports("position-area", "block-end")) return;
         const tRect = trigger.getBoundingClientRect();
         const pRect = panel.getBoundingClientRect();
-        const pad = 12;
-        let top = tRect.bottom + 8;
+        const pad = 10;
+        let top = tRect.bottom + 10;
         if (top + pRect.height > window.innerHeight - pad) {
-            top = Math.max(pad, tRect.top - pRect.height - 8);
+            top = Math.max(pad, Math.min(tRect.bottom + 10, window.innerHeight - pRect.height - pad));
         }
         const left = Math.max(pad, Math.min(tRect.right - pRect.width, window.innerWidth - pRect.width - pad));
         panel.style.top = `${Math.round(top)}px`;
         panel.style.left = `${Math.round(left)}px`;
     };
 
+    const syncTriggerState = (isOpen) => {
+        trigger.setAttribute("aria-expanded", String(isOpen));
+        if (triggerLabel) triggerLabel.textContent = isOpen ? "CLOSE" : "MENU";
+    };
+
     panel.addEventListener("toggle", (e) => {
-        if (e.newState === "open") {
+        const isOpen = e.newState === "open";
+        syncTriggerState(isOpen);
+        if (isOpen) {
             requestAnimationFrame(positionFallback);
         }
     });
 
-    panel.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            if (typeof panel.hidePopover === "function") panel.hidePopover();
-        });
+    const isPopoverOpen = () => {
+        if (panel.classList.contains(":popover-open")) return true;
+        try {
+            return panel.matches(":popover-open");
+        } catch (_) {
+            return false;
+        }
+    };
+
+    window.addEventListener("resize", () => {
+        if (isPopoverOpen()) {
+            requestAnimationFrame(positionFallback);
+        }
     });
 
-    if (moreSoundBtn) {
-        moreSoundBtn.addEventListener("click", () => {
-            toggleSoundscape();
+    const bannerLink = panel.querySelector(".nav-banner-link");
+    if (bannerLink) {
+        bannerLink.addEventListener("click", () => {
             if (typeof panel.hidePopover === "function") panel.hidePopover();
         });
     }
+
+    const navItems = Array.from(panel.querySelectorAll(".roll-nav-item"));
+    setupDirectionalRollItems(panel);
+    setupActiveSectionObserver(navItems, panel);
+    setupNewsletterSignupForm();
 }
 
 // App Boot
@@ -3064,7 +3249,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
     tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
     setupEventListeners();
-    setupMoreSettingsPopover();
+    setupStackedNavigation();
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();
