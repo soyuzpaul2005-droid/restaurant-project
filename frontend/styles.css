@@ -6173,6 +6173,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     align-items: center;
     gap: 2.25rem;
     position: relative;
+    isolation: isolate;
 }
 
 @media (min-width: 920px) {
@@ -6184,13 +6185,11 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
     .kjf-showcase-row.is-visual-left .kjf-showcase-visual-col {
         margin-right: -84px;
-        z-index: 6;
     }
 
     .kjf-showcase-row.is-visual-right .kjf-showcase-visual-col {
         order: 2;
         margin-left: -84px;
-        z-index: 6;
     }
 
     .kjf-showcase-row.is-visual-right .kjf-showcase-text-col {
@@ -6204,7 +6203,8 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 6;
+    z-index: auto;
+    pointer-events: none;
 }
 
 .kjf-showcase-anchor {
@@ -6225,6 +6225,8 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: auto;
+    pointer-events: none;
 }
 
 .kjf-stage-ambient-glow {
@@ -6400,7 +6402,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
 .kjf-showcase-text-col {
     position: relative;
-    z-index: 12;
+    z-index: 5;
     background: radial-gradient(
         ellipse at 45% 45%,
         rgba(18, 17, 15, 0.94) 0%,
