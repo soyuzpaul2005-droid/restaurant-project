@@ -951,11 +951,14 @@ export const SHOWCASE_SECTIONS = [
             "Chef Special Kebab"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -215, ty: -175, rot: -42, scale: 0.94 },
-            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 225, ty: -165, rot: 24, scale: 0.92 },
-            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: -235, ty: 138, rot: -32, scale: 1.02 },
-            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 210, ty: 162, rot: 28, scale: 0.96 },
-            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 255, ty: 14, rot: 18, scale: 0.9 }
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -225, ty: -185, rot: -42, scale: 0.96 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: 205, ty: -195, rot: 18, scale: 1.05 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 255, ty: -68, rot: 26, scale: 0.92 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: -250, ty: 120, rot: -32, scale: 1.04 },
+            { src: "./assets/showcase/sprite-garlic-clove.png", layer: "back", tx: -245, ty: -30, rot: -16, scale: 0.88 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 220, ty: 175, rot: 28, scale: 0.98 },
+            { src: "./assets/showcase/sprite-star-anise.png", layer: "back", tx: -95, ty: 220, rot: 24, scale: 0.86 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 268, ty: 60, rot: 18, scale: 0.92 }
         ]
     },
     {
@@ -973,10 +976,14 @@ export const SHOWCASE_SECTIONS = [
             "Mutton Seekh"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: -220, ty: -162, rot: -34, scale: 0.94 },
-            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 230, ty: -148, rot: 38, scale: 0.98 },
-            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: -205, ty: 168, rot: -26, scale: 0.94 },
-            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 215, ty: 158, rot: -18, scale: 0.92 }
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: -230, ty: -172, rot: -34, scale: 0.94 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: -252, ty: 20, rot: -22, scale: 1.02 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 240, ty: -158, rot: 38, scale: 1.02 },
+            { src: "./assets/showcase/sprite-garlic-clove.png", layer: "back", tx: 255, ty: 42, rot: 14, scale: 0.9 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: -215, ty: 178, rot: -26, scale: 0.96 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 225, ty: 168, rot: -18, scale: 0.94 },
+            { src: "./assets/showcase/sprite-star-anise.png", layer: "back", tx: -80, ty: -225, rot: 32, scale: 0.84 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: 105, ty: 215, rot: 46, scale: 0.88 }
         ]
     },
     {
@@ -1013,11 +1020,15 @@ export const SHOWCASE_SECTIONS = [
             "Chicken Afghani Gravy Roll"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: 230, ty: -170, rot: 42, scale: 0.94 },
-            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: -235, ty: -145, rot: -28, scale: 1.0 },
-            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 222, ty: 165, rot: 22, scale: 0.92 },
-            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: -210, ty: 175, rot: -42, scale: 0.9 },
-            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 262, ty: -10, rot: 14, scale: 0.94 }
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: 240, ty: -180, rot: 42, scale: 0.96 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: -115, ty: -225, rot: -18, scale: 1.04 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: -250, ty: -135, rot: -28, scale: 1.04 },
+            { src: "./assets/showcase/sprite-garlic-clove.png", layer: "back", tx: -255, ty: 45, rot: 22, scale: 0.9 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 232, ty: 175, rot: 22, scale: 0.94 },
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: -215, ty: 185, rot: -42, scale: 0.92 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 95, ty: 225, rot: 30, scale: 0.9 },
+            { src: "./assets/showcase/sprite-cinnamon.png", layer: "back", tx: 258, ty: -42, rot: -25, scale: 0.92 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 270, ty: 52, rot: 14, scale: 0.94 }
         ]
     },
     {
@@ -1035,10 +1046,14 @@ export const SHOWCASE_SECTIONS = [
             "Chicken Shawarma Salad"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -225, ty: -150, rot: -24, scale: 0.96 },
-            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 225, ty: -162, rot: 26, scale: 0.98 },
-            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 220, ty: 158, rot: -22, scale: 0.92 },
-            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -210, ty: 172, rot: 36, scale: 0.9 }
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -235, ty: -162, rot: -24, scale: 0.98 },
+            { src: "./assets/showcase/sprite-garlic-clove.png", layer: "back", tx: -105, ty: -222, rot: 18, scale: 0.94 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 235, ty: -172, rot: 26, scale: 1.02 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: 258, ty: 18, rot: -16, scale: 1.02 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 225, ty: 168, rot: -22, scale: 0.94 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -220, ty: 182, rot: 36, scale: 0.92 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 88, ty: 218, rot: 18, scale: 0.9 },
+            { src: "./assets/showcase/sprite-clove.png", layer: "back", tx: -252, ty: 15, rot: 38, scale: 0.78 }
         ]
     },
     {
@@ -1056,10 +1071,14 @@ export const SHOWCASE_SECTIONS = [
             "Chicken Momo"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: 230, ty: -162, rot: 32, scale: 0.94 },
-            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -225, ty: 152, rot: -38, scale: 0.92 },
-            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: -215, ty: -168, rot: 24, scale: 0.9 },
-            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 215, ty: 168, rot: -15, scale: 0.94 }
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "back", tx: 238, ty: -170, rot: 32, scale: 0.96 },
+            { src: "./assets/showcase/sprite-garlic-clove.png", layer: "back", tx: 258, ty: 24, rot: -20, scale: 0.92 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -235, ty: 162, rot: -38, scale: 0.94 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: -225, ty: -178, rot: 24, scale: 0.92 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: -252, ty: -10, rot: -18, scale: 1.02 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 100, ty: -224, rot: 28, scale: 0.96 },
+            { src: "./assets/showcase/sprite-star-anise.png", layer: "back", tx: -88, ty: 218, rot: -32, scale: 0.82 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 222, ty: 178, rot: -15, scale: 0.96 }
         ]
     },
     {
@@ -1084,8 +1103,14 @@ export const SHOWCASE_SECTIONS = [
             "Milk Tea (Powder Milk)"
         ],
         sprites: [
-            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 215, ty: 148, rot: 34, scale: 0.94 },
-            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -210, ty: -145, rot: -28, scale: 0.88 }
+            { src: "./assets/showcase/sprite-star-anise.png", layer: "back", tx: -225, ty: -165, rot: -28, scale: 0.92 },
+            { src: "./assets/showcase/sprite-cinnamon.png", layer: "back", tx: 220, ty: -172, rot: 26, scale: 1.04 },
+            { src: "./assets/showcase/sprite-clove.png", layer: "back", tx: -245, ty: 25, rot: 45, scale: 0.8 },
+            { src: "./assets/showcase/sprite-mint-leaf.png", layer: "back", tx: 248, ty: 12, rot: -22, scale: 1.0 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: 220, ty: 168, rot: 34, scale: 0.96 },
+            { src: "./assets/showcase/sprite-star-anise.png", layer: "back", tx: -92, ty: 212, rot: 54, scale: 0.84 },
+            { src: "./assets/showcase/sprite-clove.png", layer: "back", tx: 105, ty: -215, rot: -36, scale: 0.78 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -210, ty: 158, rot: -18, scale: 0.88 }
         ]
     }
 ];

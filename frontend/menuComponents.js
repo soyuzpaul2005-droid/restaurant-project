@@ -219,6 +219,10 @@ export function renderSignatureShowcaseMarkup(sections) {
                     <div class="kjf-showcase-anchor" data-string-anchor="${idx}" aria-hidden="true"></div>
                     <div class="kjf-stage-3d ${sec.isBeverageSection ? "is-chai-stage" : ""}">
                         <div class="kjf-stage-ambient-glow" aria-hidden="true"></div>
+                        <div class="kjf-stage-real-smoke" aria-hidden="true">
+                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="lazy" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-a">
+                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="lazy" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-b">
+                        </div>
                         ${sec.isBeverageSection ? `
                             <div class="kjf-chai-steam-overlay" aria-hidden="true">
                                 <span></span><span></span><span></span>

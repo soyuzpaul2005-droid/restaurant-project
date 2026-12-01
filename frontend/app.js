@@ -26,7 +26,7 @@ import {
     normalizeDishCategory,
     resolveMenuItemKey,
     resolveVerifiedProtein
-} from "./menuData.js?v=20261201_webgl_60fps";
+} from "./menuData.js?v=20261201_showcase_smoke_v3";
 
 import {
     resolveMenuImageUrl,
@@ -35,7 +35,7 @@ import {
     renderPopupDrawerMarkup,
     renderSignatureShowcaseMarkup,
     renderCustomModalContent
-} from "./menuComponents.js?v=20261201_webgl_60fps";
+} from "./menuComponents.js?v=20261201_showcase_smoke_v3";
 
 const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
     ? "/api"
@@ -459,16 +459,16 @@ class HeroVolumetricSmoke3D {
                 float f = fbm(domain + 2.1 * r);
 
                 // Smooth organic billows rising from grill zone while protecting left headline legibility
-                float shapeDensity = smoothstep(0.34, 0.88, f * 1.08);
-                float rightFocus = smoothstep(0.04, 0.54, uv.x) * smoothstep(1.0, 0.78, uv.x);
-                float verticalPlume = smoothstep(0.02, 0.34, uv.y) * smoothstep(0.98, 0.18, uv.y);
+                float shapeDensity = smoothstep(0.30, 0.86, f * 1.12);
+                float rightFocus = smoothstep(0.02, 0.50, uv.x) * smoothstep(1.0, 0.78, uv.x);
+                float verticalPlume = smoothstep(0.02, 0.30, uv.y) * smoothstep(0.98, 0.16, uv.y);
 
                 float alpha = shapeDensity * rightFocus * verticalPlume * uOpacity;
                 vec3 warmEmberSmoke = vec3(0.92, 0.64, 0.34);
-                vec3 coolAshSmoke = vec3(0.94, 0.92, 0.88);
-                vec3 col = mix(warmEmberSmoke, coolAshSmoke, smoothstep(0.08, 0.52, uv.y));
+                vec3 coolAshSmoke = vec3(0.95, 0.93, 0.89);
+                vec3 col = mix(warmEmberSmoke, coolAshSmoke, smoothstep(0.08, 0.50, uv.y));
 
-                gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.26));
+                gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.32));
             }
         `;
 
@@ -624,7 +624,7 @@ class HeroVolumetricSmoke3D {
                 const u = this.layers[i].material.uniforms;
                 u.uTime.value = this.elapsed;
                 u.uMouse.value.set(this.curMouse.x, this.curMouse.y);
-                u.uOpacity.value = (i === 0 ? 0.22 : 0.17) * modeScale + this.burstBoost * 0.08;
+                u.uOpacity.value = (i === 0 ? 0.30 : 0.24) * modeScale + this.burstBoost * 0.09;
             }
             this.renderer.render(this.scene, this.camera);
         }
@@ -3040,7 +3040,7 @@ function setupSignatureShowcase() {
         activePath.style.strokeDasharray = "none";
         activePath.style.strokeDashoffset = "0";
         elements.kjfShowcaseRows.querySelectorAll(".kjf-explode-sprite").forEach((sprite) => {
-            const spreadScale = window.innerWidth >= 1200 ? 1.28 : (window.innerWidth < 720 ? 0.5 : 1);
+            const spreadScale = window.innerWidth >= 1200 ? 1.36 : (window.innerWidth < 720 ? 0.5 : 1);
             const tx = (parseFloat(sprite.dataset.tx) || 0) * spreadScale;
             const ty = (parseFloat(sprite.dataset.ty) || 0) * spreadScale;
             const rot = parseFloat(sprite.dataset.rot) || 0;
@@ -3094,14 +3094,14 @@ function setupSignatureShowcase() {
                     y: 28,
                     rotateX: 7,
                     rotateY: idx % 2 === 0 ? -7 : 7,
-                    scale: 0.92,
+                    scale: 0.95,
                     force3D: true
                 },
                 {
                     y: -10,
                     rotateX: 0,
                     rotateY: 0,
-                    scale: 1.04,
+                    scale: 1.09,
                     force3D: true,
                     ease: "power2.out",
                     scrollTrigger: {
@@ -3118,7 +3118,7 @@ function setupSignatureShowcase() {
         sprites.forEach((sprite) => {
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
-            const spreadFactor = () => (window.innerWidth >= 1200 ? 1.28 : (window.innerWidth < 720 ? 0.5 : 1));
+            const spreadFactor = () => (window.innerWidth >= 1200 ? 1.36 : (window.innerWidth < 720 ? 0.5 : 1));
 
             gsap.fromTo(
                 sprite,

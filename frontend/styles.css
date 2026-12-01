@@ -778,14 +778,14 @@ body.is-scrolled .site-header::before {
 }
 
 .hero-display-title {
-    font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-weight: 900;
+    font-weight: 700;
     font-size: clamp(5rem, 11vw, 10.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.04em;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
     color: #F5EFE6;
     margin: 0;
     display: flex;
@@ -879,12 +879,12 @@ body.is-scrolled .site-header::before {
 }
 
 .hero-usp-title {
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     font-weight: 800;
-    font-size: clamp(1.8rem, 2.5vw, 2.55rem);
+    font-size: clamp(1.8rem, 2.5vw, 2.6rem);
     line-height: 1.05;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     color: #F5EFE6;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
     margin-bottom: 0.4rem;
@@ -902,11 +902,11 @@ body.is-scrolled .site-header::before {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
-/* Bottom Center: Combo / Happy Hour Callout */
+/* Bottom Center: Combo / Happy Hour Callout (Clean Pre-Edit Font & Hollow Stroke) */
 .hero-col-center {
     justify-self: center;
-    align-items: center;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     animation: heroTextSpawn 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.86s both;
     will-change: transform, opacity;
 }
@@ -926,13 +926,13 @@ body.is-scrolled .site-header::before {
 }
 
 .hero-promo-hollow {
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     font-weight: 800;
-    font-size: clamp(1.9rem, 2.6vw, 2.65rem);
-    line-height: 1.04;
+    font-size: clamp(1.8rem, 2.4vw, 2.4rem);
+    line-height: 1.05;
     color: transparent;
-    -webkit-text-stroke: 1.4px rgba(245, 239, 230, 0.94);
+    -webkit-text-stroke: 1.2px #F5EFE6;
     letter-spacing: -0.02em;
 }
 
@@ -6177,19 +6177,19 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
 @media (min-width: 920px) {
     .kjf-showcase-row {
-        grid-template-columns: 1.15fr 0.95fr;
+        grid-template-columns: 1.22fr 0.92fr;
         gap: 0;
-        min-height: clamp(600px, 74vh, 840px);
+        min-height: clamp(640px, 78vh, 880px);
     }
 
     .kjf-showcase-row.is-visual-left .kjf-showcase-visual-col {
-        margin-right: -68px;
+        margin-right: -84px;
         z-index: 6;
     }
 
     .kjf-showcase-row.is-visual-right .kjf-showcase-visual-col {
         order: 2;
-        margin-left: -68px;
+        margin-left: -84px;
         z-index: 6;
     }
 
@@ -6220,7 +6220,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
 .kjf-stage-3d {
     position: relative;
-    width: min(49vw, 820px);
+    width: min(53vw, 900px);
     aspect-ratio: 1 / 1;
     display: flex;
     align-items: center;
@@ -6255,11 +6255,58 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     pointer-events: none;
 }
 
+/* Subtle Organic FBM Smoke Wisps Rising Behind Hot Showcase Dishes (GPU Compositor Only) */
+.kjf-stage-real-smoke {
+    position: absolute;
+    inset: -14% -8% 18%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.kjf-smoke-wisp {
+    position: absolute;
+    left: 50%;
+    top: 4%;
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    mix-blend-mode: screen;
+    opacity: 0.16;
+    transform: translate3d(-50%, 0, 0);
+}
+
+.kjf-smoke-wisp-b {
+    width: 68%;
+    height: 68%;
+    top: 10%;
+    opacity: 0.14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-smoke-wisp-a {
+        animation: kjfSmokePlumeA 9s ease-in-out infinite alternate;
+    }
+    .kjf-smoke-wisp-b {
+        animation: kjfSmokePlumeB 11.5s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes kjfSmokePlumeA {
+    0% { transform: translate3d(-54%, 14px, 0) scale(0.95) rotate(-4deg); opacity: 0.14; }
+    100% { transform: translate3d(-46%, -22px, 0) scale(1.08) rotate(5deg); opacity: 0.25; }
+}
+
+@keyframes kjfSmokePlumeB {
+    0% { transform: translate3d(-46%, 18px, 0) scale(1.04) scaleX(-1) rotate(4deg); opacity: 0.12; }
+    100% { transform: translate3d(-54%, -26px, 0) scale(0.94) scaleX(-1) rotate(-5deg); opacity: 0.22; }
+}
+
 .kjf-stage-hero-img {
     position: relative;
     z-index: 10;
-    width: 96%;
-    height: 96%;
+    width: 98%;
+    height: 98%;
     object-fit: contain;
     pointer-events: none;
     will-change: transform;
