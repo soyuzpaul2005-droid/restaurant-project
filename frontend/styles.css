@@ -3844,7 +3844,7 @@ dialog.search-overlay::backdrop {
     .hero-luz-container {
         min-height: 100svh;
         min-height: 100dvh;
-        padding: 8.2rem 1.25rem 3.75rem;
+        padding: 8.2rem 1.25rem 4.75rem;
         gap: 1.85rem;
     }
     .hero-display-title {
@@ -4060,7 +4060,7 @@ dialog.search-overlay::backdrop {
         height: 32px;
     }
     .hero-display-title {
-        font-size: clamp(2.4rem, 12.5vw, 3.2rem);
+        font-size: clamp(2.85rem, 13.5vw, 3.8rem);
     }
     .order-type-selector,
     .payment-options {
@@ -6499,9 +6499,11 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-indicator a,
     .kjf-popup-drawer,
     .kjf-cat-card .kjf-cat-chevron,
     .kjf-drawer-pointer,
+    .kjf-smoke-wisp,
     .kjf-chai-steam-overlay span {
         transition: none !important;
         animation: none !important;
