@@ -22,19 +22,20 @@
 import {
     MENU_CATEGORIES,
     KJF_MENU_ITEMS,
+    SHOWCASE_SECTIONS,
     normalizeDishCategory,
     resolveMenuItemKey,
     resolveVerifiedProtein
-} from "./menuData.js?v=20261201_menu_3d_roundish";
+} from "./menuData.js?v=20261201_showcase_3d";
 
 import {
     resolveMenuImageUrl,
     renderDishActionControl,
     renderCategoryDeck,
-    renderStickyCategoryPills,
-    renderMenuSectionsMarkup,
+    renderPopupDrawerMarkup,
+    renderSignatureShowcaseMarkup,
     renderCustomModalContent
-} from "./menuComponents.js?v=20261201_menu_3d_roundish";
+} from "./menuComponents.js?v=20261201_showcase_3d";
 
 const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
     ? "/api"
@@ -87,7 +88,8 @@ const KJF_COMBOS = [
 // App State
 const state = {
     menuItems: [...KJF_MENU_ITEMS],
-    activeCategory: "all",
+    openCategory: null,
+    activeCategory: null,
     dietFilter: "all",
     searchQuery: "",
     vegOnly: false,
@@ -135,8 +137,15 @@ const state = {
 const elements = {
     menuGrid: document.getElementById("menuGrid"),
     categoryTabs: document.getElementById("categoryTabs"),
-    menuStickyRail: document.getElementById("menuStickyRail"),
-    menuStickyRailWrap: document.getElementById("menuStickyRailWrap"),
+    kjfCategoryDeckWrap: document.getElementById("kjfCategoryDeckWrap"),
+    kjfDrawerPointer: document.getElementById("kjfDrawerPointer"),
+    menuPopupDrawer: document.getElementById("menuPopupDrawer"),
+    kjfShowcaseRows: document.getElementById("kjfShowcaseRows"),
+    kjfShowcaseTimelineWrap: document.getElementById("kjfShowcaseTimelineWrap"),
+    kjfStringSvg: document.getElementById("kjfStringSvg"),
+    kjfStringTrackPath: document.getElementById("kjfStringTrackPath"),
+    kjfStringActivePath: document.getElementById("kjfStringActivePath"),
+    kjfStringNodes: document.getElementById("kjfStringNodes"),
     menuInlineSearch: document.getElementById("menuInlineSearch"),
     clearMenuSearchBtn: document.getElementById("clearMenuSearchBtn"),
     dietFilterGroup: document.getElementById("dietFilterGroup"),
@@ -751,10 +760,6 @@ function resolveSafeImageUrl(url, categoryName = "KJF Special Rolls") {
     return resolveMenuImageUrl(url, categoryName);
 }
 
-let menuScrollSpyObserver = null;
-let menuStickySentinelObserver = null;
-let menuSectionScrollLockUntil = 0;
-
 function computeCategoryCounts(items) {
     const counts = {};
     for (const cat of MENU_CATEGORIES) {
@@ -767,105 +772,109 @@ function computeCategoryCounts(items) {
     return counts;
 }
 
-function setActiveCategoryIndicators(categoryName = "all", syncRailScroll = false) {
-    state.activeCategory = categoryName;
+function syncDrawerPointer() {
+    const pointer = elements.kjfDrawerPointer;
+    const wrap = elements.kjfCategoryDeckWrap;
+    if (!pointer || !wrap) return;
 
-    document.querySelectorAll(".kjf-cat-card, .kjf-rail-pill").forEach((el) => {
-        const isMatch = (el.dataset.category || "") === categoryName;
-        el.classList.toggle("active", isMatch);
-        if (el.classList.contains("kjf-cat-card")) {
-            el.setAttribute("aria-pressed", String(isMatch));
-        } else {
-            el.setAttribute("aria-current", isMatch ? "true" : "false");
-            if (isMatch && syncRailScroll) {
-                el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const activeCard = elements.categoryTabs?.querySelector(".kjf-cat-card.active");
+    const drawerOpen = Boolean(
+        elements.menuPopupDrawer &&
+        !elements.menuPopupDrawer.hidden &&
+        !elements.menuPopupDrawer.classList.contains("is-collapsed")
+    );
+
+    if (!activeCard || !drawerOpen) {
+        pointer.hidden = true;
+        return;
+    }
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const cardRect = activeCard.getBoundingClientRect();
+    const centerX = Math.round(cardRect.left + cardRect.width * 0.5 - wrapRect.left);
+    const clampedX = Math.max(24, Math.min(wrapRect.width - 24, centerX));
+
+    pointer.style.setProperty("--pointer-x", `${clampedX}px`);
+    pointer.hidden = false;
+}
+
+function scheduleShowcaseScrollRefresh() {
+    if (typeof window.kjfRefreshShowcase === "function") {
+        setTimeout(() => window.kjfRefreshShowcase(), 360);
+    }
+}
+
+function setPopupDrawerOpen(shouldOpen, scrollIntoView = false) {
+    const drawer = elements.menuPopupDrawer;
+    if (!drawer) return;
+
+    if (shouldOpen) {
+        drawer.hidden = false;
+        void drawer.offsetHeight;
+        drawer.classList.remove("is-collapsed");
+        drawer.setAttribute("aria-hidden", "false");
+        syncDrawerPointer();
+        scheduleShowcaseScrollRefresh();
+
+        if (scrollIntoView && elements.kjfCategoryDeckWrap) {
+            const headerOffset = window.innerWidth > 960 ? 78 : 114;
+            const rawY = elements.kjfCategoryDeckWrap.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
+            const targetY = Math.max(0, Math.round(rawY));
+            const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (window.kjfLenis) {
+                window.kjfLenis.scrollTo(targetY, reduceMotion ? { immediate: true, force: true } : {
+                    duration: 0.55,
+                    easing: (t) => 1 - Math.pow(1 - t, 3)
+                });
+            } else {
+                window.scrollTo({ top: targetY, behavior: reduceMotion ? "instant" : "smooth" });
             }
         }
-    });
+    } else {
+        drawer.classList.add("is-collapsed");
+        drawer.setAttribute("aria-hidden", "true");
+        if (elements.kjfDrawerPointer) elements.kjfDrawerPointer.hidden = true;
+
+        const finishHide = () => {
+            if (drawer.classList.contains("is-collapsed")) {
+                drawer.hidden = true;
+                scheduleShowcaseScrollRefresh();
+            }
+        };
+
+        const animations = typeof drawer.getAnimations === "function"
+            ? drawer.getAnimations().filter((a) => a instanceof CSSTransition)
+            : [];
+        if (animations.length > 0) {
+            Promise.allSettled(animations.map((a) => a.finished)).then(finishHide);
+        } else {
+            finishHide();
+        }
+    }
 }
 
 function renderCategoryNavBars() {
     const counts = computeCategoryCounts(state.menuItems);
     if (elements.categoryTabs) {
-        elements.categoryTabs.innerHTML = renderCategoryDeck(MENU_CATEGORIES, counts, state.activeCategory);
+        elements.categoryTabs.innerHTML = renderCategoryDeck(MENU_CATEGORIES, counts, state.openCategory);
     }
-    if (elements.menuStickyRail) {
-        elements.menuStickyRail.innerHTML = renderStickyCategoryPills(MENU_CATEGORIES, counts, state.activeCategory);
-    }
+    requestAnimationFrame(syncDrawerPointer);
 }
+
+window.closeMenuPopupDrawer = function () {
+    state.openCategory = null;
+    state.activeCategory = null;
+    renderCategoryNavBars();
+    setPopupDrawerOpen(false);
+};
 
 function scrollToMenuCategory(targetId, categoryName = "all") {
-    setActiveCategoryIndicators(categoryName, true);
-    menuSectionScrollLockUntil = Date.now() + 850;
-
-    const targetEl = document.getElementById(targetId) || document.getElementById("menuShowcaseTop");
-    if (!targetEl) return;
-
-    const stickyHeight = elements.menuStickyRailWrap ? elements.menuStickyRailWrap.offsetHeight : 58;
-    const headerOffset = (window.innerWidth > 960 ? 74 : 112) + stickyHeight + 14;
-    const rawY = targetEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
-    const targetY = Math.max(0, Math.round(rawY));
-    const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (window.kjfLenis) {
-        window.kjfLenis.scrollTo(targetY, reduceMotion ? { immediate: true, force: true } : {
-            duration: 0.65,
-            easing: (t) => 1 - Math.pow(1 - t, 3)
-        });
-    } else {
-        window.scrollTo({ top: targetY, behavior: reduceMotion ? "instant" : "smooth" });
-    }
+    state.openCategory = categoryName;
+    state.activeCategory = categoryName;
+    renderMenu({ scrollToDrawer: true });
 }
 
-function setupMenuScrollSpy() {
-    if (typeof IntersectionObserver !== "function") return;
-
-    if (menuScrollSpyObserver) {
-        menuScrollSpyObserver.disconnect();
-    }
-
-    const sectionEls = document.querySelectorAll(".kjf-category-section[data-category-section]");
-    if (sectionEls.length > 0) {
-        menuScrollSpyObserver = new IntersectionObserver(
-            (entries) => {
-                if (Date.now() < menuSectionScrollLockUntil) return;
-                let topEntry = null;
-                for (const entry of entries) {
-                    if (!entry.isIntersecting) continue;
-                    if (!topEntry || entry.boundingClientRect.top < topEntry.boundingClientRect.top) {
-                        topEntry = entry;
-                    }
-                }
-                if (topEntry) {
-                    const catName = topEntry.target.dataset.categorySection;
-                    if (catName && catName !== state.activeCategory) {
-                        setActiveCategoryIndicators(catName, false);
-                    }
-                }
-            },
-            { rootMargin: "-26% 0px -62% 0px", threshold: 0.01 }
-        );
-        sectionEls.forEach((sec) => menuScrollSpyObserver.observe(sec));
-    }
-
-    if (!menuStickySentinelObserver && elements.menuStickyRailWrap) {
-        const heroEl = document.getElementById("menuShowcaseTop");
-        if (heroEl) {
-            menuStickySentinelObserver = new IntersectionObserver(
-                (entries) => {
-                    for (const entry of entries) {
-                        const isPassed = !entry.isIntersecting && entry.boundingClientRect.top < 120;
-                        elements.menuStickyRailWrap.classList.toggle("is-stuck", isPassed);
-                    }
-                },
-                { threshold: 0 }
-            );
-            menuStickySentinelObserver.observe(heroEl);
-        }
-    }
-}
-
-function renderMenu() {
+function renderMenu(options = {}) {
     let items = [...state.menuItems];
     const query = state.searchQuery.trim().toLowerCase();
 
@@ -891,9 +900,11 @@ function renderMenu() {
         items.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     }
 
-    const isFiltered = Boolean(query) || activeDiet !== "all" || state.sortBy !== "featured";
+    const isSearchOrDietFiltered = Boolean(query) || activeDiet !== "all";
+    const isSortedOnly = state.sortBy !== "featured";
+
     if (elements.filterStatus) {
-        if (Boolean(query) || activeDiet !== "all") {
+        if (isSearchOrDietFiltered) {
             elements.filterStatus.style.display = "flex";
             const parts = [];
             if (activeDiet !== "all") {
@@ -901,7 +912,10 @@ function renderMenu() {
                 parts.push(labelMap[activeDiet] || activeDiet);
             }
             if (query) parts.push(`Search: "${state.searchQuery.trim()}"`);
-            parts.push(`${items.length} ${items.length === 1 ? "dish" : "dishes"}`);
+            const scopedCount = state.openCategory && state.openCategory !== "all"
+                ? items.filter((i) => i.categoryName === state.openCategory).length
+                : items.length;
+            parts.push(`${scopedCount} ${scopedCount === 1 ? "dish" : "dishes"}`);
             if (elements.filterSummary) {
                 elements.filterSummary.textContent = parts.join(" • ");
             }
@@ -911,15 +925,29 @@ function renderMenu() {
     }
 
     renderCategoryNavBars();
+
+    const shouldShowDrawer = Boolean(state.openCategory) || isSearchOrDietFiltered;
+    if (!shouldShowDrawer) {
+        setPopupDrawerOpen(false);
+        return;
+    }
+
+    const effectiveCategory = state.openCategory || "all";
+    const drawerItems = effectiveCategory !== "all"
+        ? items.filter((item) => item.categoryName === effectiveCategory)
+        : items;
+
     if (elements.menuGrid) {
-        elements.menuGrid.innerHTML = renderMenuSectionsMarkup(
+        elements.menuGrid.innerHTML = renderPopupDrawerMarkup(
             MENU_CATEGORIES,
-            items,
+            effectiveCategory,
+            drawerItems,
             getDishCartQty,
-            isFiltered
+            isSearchOrDietFiltered || isSortedOnly
         );
     }
-    setupMenuScrollSpy();
+
+    setPopupDrawerOpen(true, Boolean(options.scrollToDrawer));
 }
 
 /* ==========================================================================
@@ -1582,17 +1610,34 @@ function setupEventListeners() {
     elements.categoryTabs?.addEventListener("click", (e) => {
         const tab = e.target.closest(".kjf-cat-card, .cat-tab");
         if (!tab) return;
-        const targetId = tab.dataset.catTarget || "menuShowcaseTop";
         const catName = tab.dataset.category || "all";
-        scrollToMenuCategory(targetId, catName);
+        if (state.openCategory === catName) {
+            window.closeMenuPopupDrawer();
+        } else {
+            state.openCategory = catName;
+            state.activeCategory = catName;
+            renderMenu({ scrollToDrawer: true });
+        }
     });
 
-    elements.menuStickyRail?.addEventListener("click", (e) => {
-        const pill = e.target.closest(".kjf-rail-pill");
-        if (!pill) return;
-        const targetId = pill.dataset.catTarget || "menuShowcaseTop";
-        const catName = pill.dataset.category || "all";
-        scrollToMenuCategory(targetId, catName);
+    elements.categoryTabs?.addEventListener("scroll", () => {
+        requestAnimationFrame(syncDrawerPointer);
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+        requestAnimationFrame(syncDrawerPointer);
+    }, { passive: true });
+
+    elements.menuPopupDrawer?.addEventListener("click", (e) => {
+        if (e.target.closest("#closeMenuDrawerBtn")) {
+            window.closeMenuPopupDrawer();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.openCategory && !document.querySelector("dialog[open]")) {
+            window.closeMenuPopupDrawer();
+        }
     });
 
     elements.dietFilterGroup?.addEventListener("click", (e) => {
@@ -1636,7 +1681,7 @@ function setupEventListeners() {
             window.openCart();
         } else {
             scrollToMenuCategory("cat-rolls", "KJF Special Rolls");
-            showToast("Tap + on any dish below to build your KJF basket!");
+            showToast("Pick any roll below to build your KJF basket!");
         }
     });
 
@@ -2080,7 +2125,8 @@ function setupEventListeners() {
 }
 
 window.resetMenuFilters = function () {
-    state.activeCategory = "all";
+    state.openCategory = null;
+    state.activeCategory = null;
     state.dietFilter = "all";
     state.searchQuery = "";
     state.vegOnly = false;
@@ -2852,6 +2898,279 @@ async function setupLenisSmoothScrolling() {
     }
 }
 
+function setupSignatureShowcase() {
+    if (!elements.kjfShowcaseRows || typeof SHOWCASE_SECTIONS === "undefined") return;
+
+    elements.kjfShowcaseRows.innerHTML = renderSignatureShowcaseMarkup(SHOWCASE_SECTIONS);
+
+    const wrap = elements.kjfShowcaseTimelineWrap;
+    const svg = elements.kjfStringSvg;
+    const trackPath = elements.kjfStringTrackPath;
+    const activePath = elements.kjfStringActivePath;
+    const nodesGroup = elements.kjfStringNodes;
+    if (!wrap || !svg || !trackPath || !activePath || !nodesGroup) return;
+
+    if (!activePath.getAttribute("stroke") && !activePath.style.stroke) {
+        activePath.style.stroke = "#E59A3C";
+    }
+
+    let currentStringLength = 1800;
+
+    function buildSerpentineStringPath() {
+        const wrapRect = wrap.getBoundingClientRect();
+        const anchors = Array.from(elements.kjfShowcaseRows.querySelectorAll("[data-string-anchor]"));
+        if (!wrapRect.width || !wrapRect.height || !anchors.length) return currentStringLength;
+
+        const w = Math.max(1, Math.round(wrapRect.width));
+        const h = Math.max(1, Math.round(wrapRect.height));
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+
+        const points = anchors.map((anchor) => {
+            const rect = anchor.getBoundingClientRect();
+            return {
+                x: rect.left - wrapRect.left + rect.width / 2,
+                y: rect.top - wrapRect.top + rect.height / 2
+            };
+        });
+
+        const startPoint = {
+            x: points[0].x,
+            y: Math.max(8, points[0].y - 52)
+        };
+        const endPoint = {
+            x: points[points.length - 1].x,
+            y: Math.min(h - 8, points[points.length - 1].y + 44)
+        };
+
+        let d = `M ${startPoint.x.toFixed(1)} ${startPoint.y.toFixed(1)} L ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+            const p1 = points[i];
+            const p2 = points[i + 1];
+            const midY = (p1.y + p2.y) / 2;
+            const mobileSway = Math.abs(p2.x - p1.x) < 40 ? (i % 2 === 0 ? -28 : 28) : 0;
+            d += ` C ${(p1.x + mobileSway).toFixed(1)} ${midY.toFixed(1)}, ${(p2.x - mobileSway).toFixed(1)} ${midY.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        d += ` L ${endPoint.x.toFixed(1)} ${endPoint.y.toFixed(1)}`;
+
+        trackPath.setAttribute("d", d);
+        activePath.setAttribute("d", d);
+
+        const ns = "http://www.w3.org/2000/svg";
+        nodesGroup.innerHTML = "";
+        points.forEach((pt, idx) => {
+            const g = document.createElementNS(ns, "g");
+            g.setAttribute("class", "kjf-string-node");
+            g.setAttribute("data-node-index", String(idx));
+
+            const halo = document.createElementNS(ns, "circle");
+            halo.setAttribute("class", "kjf-string-node-halo");
+            halo.setAttribute("cx", pt.x.toFixed(1));
+            halo.setAttribute("cy", pt.y.toFixed(1));
+            halo.setAttribute("r", "14");
+
+            const ring = document.createElementNS(ns, "circle");
+            ring.setAttribute("class", "kjf-string-node-ring");
+            ring.setAttribute("cx", pt.x.toFixed(1));
+            ring.setAttribute("cy", pt.y.toFixed(1));
+            ring.setAttribute("r", "7");
+
+            const core = document.createElementNS(ns, "circle");
+            core.setAttribute("class", "kjf-string-node-core");
+            core.setAttribute("cx", pt.x.toFixed(1));
+            core.setAttribute("cy", pt.y.toFixed(1));
+            core.setAttribute("r", "3.2");
+
+            g.appendChild(halo);
+            g.appendChild(ring);
+            g.appendChild(core);
+            nodesGroup.appendChild(g);
+        });
+
+        try {
+            const measured = activePath.getTotalLength();
+            if (Number.isFinite(measured) && measured > 0) {
+                currentStringLength = measured;
+            }
+        } catch {
+            currentStringLength = 1800;
+        }
+        return currentStringLength;
+    }
+
+    function applyStaticShowcaseState() {
+        const len = buildSerpentineStringPath();
+        activePath.style.strokeDasharray = "none";
+        activePath.style.strokeDashoffset = "0";
+        elements.kjfShowcaseRows.querySelectorAll(".kjf-explode-sprite").forEach((sprite) => {
+            const spreadScale = window.innerWidth < 720 ? 0.72 : 1;
+            const tx = (parseFloat(sprite.dataset.tx) || 0) * spreadScale;
+            const ty = (parseFloat(sprite.dataset.ty) || 0) * spreadScale;
+            const rot = parseFloat(sprite.dataset.rot) || 0;
+            const sc = parseFloat(sprite.dataset.scale) || 1;
+            const blur = parseFloat(sprite.dataset.blur) || 0;
+            sprite.style.opacity = "1";
+            sprite.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
+            sprite.style.filter = blur > 0 ? `blur(${blur}px)` : "none";
+        });
+        return len;
+    }
+
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReduced || !window.gsap || !window.ScrollTrigger) {
+        applyStaticShowcaseState();
+        window.kjfRefreshShowcase = function () {
+            buildSerpentineStringPath();
+        };
+        return;
+    }
+
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+
+    buildSerpentineStringPath();
+    activePath.style.strokeDasharray = String(currentStringLength);
+    activePath.style.strokeDashoffset = String(currentStringLength);
+
+    ScrollTrigger.create({
+        trigger: wrap,
+        start: "top 72%",
+        end: "bottom 78%",
+        scrub: 0.85,
+        invalidateOnRefresh: true,
+        onUpdate(self) {
+            const len = currentStringLength || 1;
+            activePath.style.strokeDasharray = String(len);
+            activePath.style.strokeDashoffset = (len * (1 - self.progress)).toFixed(2);
+        }
+    });
+
+    const rows = Array.from(elements.kjfShowcaseRows.querySelectorAll(".kjf-showcase-row"));
+    rows.forEach((row, idx) => {
+        const heroImg = row.querySelector(".kjf-stage-hero-img");
+        const sprites = Array.from(row.querySelectorAll(".kjf-explode-sprite"));
+        const headingTargets = row.querySelectorAll(".kjf-showcase-kicker, .kjf-showcase-title, .kjf-showcase-tagline");
+        const dishPills = Array.from(row.querySelectorAll(".kjf-showcase-dish-pill"));
+
+        if (heroImg) {
+            gsap.fromTo(
+                heroImg,
+                {
+                    y: 26,
+                    rotateX: 9,
+                    rotateY: idx % 2 === 0 ? -8 : 8,
+                    scale: 0.91
+                },
+                {
+                    y: -10,
+                    rotateX: 0,
+                    rotateY: 0,
+                    scale: 1.03,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: row,
+                        start: "top 88%",
+                        end: "center 48%",
+                        scrub: 1,
+                        invalidateOnRefresh: true
+                    }
+                }
+            );
+        }
+
+        sprites.forEach((sprite) => {
+            const rot = parseFloat(sprite.dataset.rot) || 0;
+            const sc = parseFloat(sprite.dataset.scale) || 1;
+            const blur = parseFloat(sprite.dataset.blur) || 0;
+            const spreadFactor = () => (window.innerWidth < 720 ? 0.72 : 1);
+
+            gsap.fromTo(
+                sprite,
+                {
+                    x: 0,
+                    y: 0,
+                    rotation: 0,
+                    scale: 0.24,
+                    opacity: 0,
+                    filter: "blur(6px)"
+                },
+                {
+                    x: () => (parseFloat(sprite.dataset.tx) || 0) * spreadFactor(),
+                    y: () => (parseFloat(sprite.dataset.ty) || 0) * spreadFactor(),
+                    rotation: rot,
+                    scale: sc,
+                    opacity: 1,
+                    filter: blur > 0 ? `blur(${blur}px)` : "blur(0px)",
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: row,
+                        start: "top 86%",
+                        end: "center 45%",
+                        scrub: 1,
+                        invalidateOnRefresh: true
+                    }
+                }
+            );
+        });
+
+        if (headingTargets.length) {
+            gsap.from(headingTargets, {
+                y: 18,
+                opacity: 0,
+                duration: 0.55,
+                stagger: 0.08,
+                ease: "power2.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                    trigger: row,
+                    start: "top 82%",
+                    toggleActions: "play none none none"
+                }
+            });
+        }
+
+        if (dishPills.length) {
+            gsap.from(dishPills, {
+                y: 14,
+                opacity: 0,
+                duration: 0.42,
+                stagger: 0.025,
+                ease: "power2.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                    trigger: row,
+                    start: "top 78%",
+                    toggleActions: "play none none none"
+                }
+            });
+        }
+    });
+
+    let resizeRaf = 0;
+    const scheduleRebuild = () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+            resizeRaf = 0;
+            buildSerpentineStringPath();
+            ScrollTrigger.refresh();
+        });
+    };
+
+    window.kjfRefreshShowcase = function () {
+        buildSerpentineStringPath();
+        ScrollTrigger.refresh();
+    };
+
+    if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(scheduleRebuild);
+        ro.observe(wrap);
+    } else {
+        window.addEventListener("resize", scheduleRebuild, { passive: true });
+    }
+    window.addEventListener("load", scheduleRebuild, { once: true });
+}
+
 // App Boot
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
@@ -2865,6 +3184,7 @@ window.addEventListener("DOMContentLoaded", () => {
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();
+    setupSignatureShowcase();
     setupSmoothScrollTransitions();
     updateCustomerUI();
     verifyCustomerTokenOnBoot();

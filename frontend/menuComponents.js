@@ -79,25 +79,26 @@ function renderDietaryBadge(item) {
 }
 
 /**
- * Renders the interactive 3D roundish Category Selector Cards (inspired by Reference 1 in dark palette).
+ * Renders the interactive Category Icon Cards (clicking any card opens only that category drawer).
  */
-export function renderCategoryDeck(categories, countMap, activeCategoryId = "all") {
+export function renderCategoryDeck(categories, countMap, openCategoryName = null) {
     const totalCount = Object.values(countMap).reduce((sum, n) => sum + n, 0);
-    const allCardActive = activeCategoryId === "all";
+    const fullMenuOpen = openCategoryName === "all";
 
     const cardsMarkup = [
         `
         <button type="button"
-            class="kjf-cat-card cat-tab ${allCardActive ? "active" : ""}"
+            class="kjf-cat-card cat-tab ${fullMenuOpen ? "active" : ""}"
             data-category="all"
-            data-cat-target="menuShowcaseTop"
-            aria-pressed="${allCardActive ? "true" : "false"}">
+            data-cat-id="all"
+            aria-controls="menuPopupDrawer"
+            aria-expanded="${fullMenuOpen ? "true" : "false"}">
             <div class="kjf-cat-orb-wrap">
                 <img src="${escapeHtml(categories[0]?.repImageUrl || CATEGORY_FALLBACK_IMAGES["KJF Special Rolls"])}" alt="" width="120" height="120" class="kjf-cat-orb-img" loading="eager" decoding="async">
             </div>
             <div class="kjf-cat-card-info">
-                <span class="kjf-cat-name">Full Menu</span>
-                <span class="kjf-cat-count">${totalCount} items</span>
+                <span class="kjf-cat-name">FULL MENU</span>
+                <span class="kjf-cat-count">${totalCount} dishes</span>
             </div>
             <span class="kjf-cat-chevron" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -106,19 +107,20 @@ export function renderCategoryDeck(categories, countMap, activeCategoryId = "all
         `,
         ...categories.map((cat) => {
             const count = countMap[cat.categoryName] || 0;
-            const isActive = activeCategoryId === cat.id || activeCategoryId === cat.categoryName;
+            const isOpen = openCategoryName === cat.categoryName;
+            const displayLabel = (cat.shortLabel || cat.categoryName).toUpperCase();
             return `
             <button type="button"
-                class="kjf-cat-card cat-tab ${isActive ? "active" : ""}"
+                class="kjf-cat-card cat-tab ${isOpen ? "active" : ""}"
                 data-category="${escapeHtml(cat.categoryName)}"
                 data-cat-id="${escapeHtml(cat.id)}"
-                data-cat-target="cat-${escapeHtml(cat.id)}"
-                aria-pressed="${isActive ? "true" : "false"}">
+                aria-controls="menuPopupDrawer"
+                aria-expanded="${isOpen ? "true" : "false"}">
                 <div class="kjf-cat-orb-wrap">
                     <img src="${escapeHtml(cat.repImageUrl)}" alt="${escapeHtml(cat.categoryName)}" width="120" height="120" class="kjf-cat-orb-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='${escapeHtml(CATEGORY_FALLBACK_IMAGES[cat.categoryName] || CATEGORY_FALLBACK_IMAGES["KJF Special Rolls"])}';">
                 </div>
                 <div class="kjf-cat-card-info">
-                    <span class="kjf-cat-name">${escapeHtml(cat.shortLabel || cat.categoryName)}</span>
+                    <span class="kjf-cat-name">${escapeHtml(displayLabel)}</span>
                     <span class="kjf-cat-count">${count} ${count === 1 ? "dish" : "dishes"}</span>
                 </div>
                 <span class="kjf-cat-chevron" aria-hidden="true">
@@ -133,19 +135,121 @@ export function renderCategoryDeck(categories, countMap, activeCategoryId = "all
 }
 
 /**
- * Renders the compact sticky category jump-bar pills for scroll-synced navigation.
+ * Renders the single-category popup drawer content (header with Close × + filtered dishes).
  */
-export function renderStickyCategoryPills(categories, countMap, activeCategoryId = "all") {
-    const totalCount = Object.values(countMap).reduce((sum, n) => sum + n, 0);
-    const pills = [
-        `<button type="button" class="kjf-rail-pill ${activeCategoryId === "all" ? "active" : ""}" data-cat-target="menuShowcaseTop" data-category="all" aria-current="${activeCategoryId === "all" ? "true" : "false"}">All <span>${totalCount}</span></button>`,
-        ...categories.map((cat) => {
-            const count = countMap[cat.categoryName] || 0;
-            const isActive = activeCategoryId === cat.id || activeCategoryId === cat.categoryName;
-            return `<button type="button" class="kjf-rail-pill ${isActive ? "active" : ""}" data-cat-id="${escapeHtml(cat.id)}" data-cat-target="cat-${escapeHtml(cat.id)}" data-category="${escapeHtml(cat.categoryName)}" aria-current="${isActive ? "true" : "false"}">${escapeHtml(cat.shortLabel || cat.categoryName)} <span>${count}</span></button>`;
-        })
-    ];
-    return pills.join("");
+export function renderPopupDrawerMarkup(categories, openCategoryName, filteredItems, getQtyFn, isSearchOrDietFiltered = false) {
+    const matchedCat = categories.find((c) => c.categoryName === openCategoryName);
+    const isFullOrFilter = !matchedCat;
+    const targetCategories = matchedCat ? [matchedCat] : categories;
+
+    const headerKicker = matchedCat
+        ? matchedCat.tagline
+        : (isSearchOrDietFiltered ? "LIVE FILTER RESULTS" : "COMPLETE KJF REPERTOIRE");
+    const headerTitle = matchedCat
+        ? matchedCat.categoryName
+        : (isSearchOrDietFiltered ? "Matching Dishes" : "Full Kathi Junction Menu");
+    const headerSub = matchedCat
+        ? matchedCat.description
+        : `${filteredItems.length} ${filteredItems.length === 1 ? "dish" : "dishes"} available to order`;
+
+    const sectionsHtml = renderMenuSectionsMarkup(
+        targetCategories,
+        filteredItems,
+        getQtyFn,
+        isFullOrFilter && isSearchOrDietFiltered
+    );
+
+    return `
+        <div class="kjf-drawer-head">
+            <div class="kjf-drawer-head-copy">
+                <span class="kjf-category-tagline">${escapeHtml(headerKicker)}</span>
+                <div class="kjf-drawer-title-row">
+                    <h3 class="kjf-drawer-title">${escapeHtml(headerTitle)}</h3>
+                    <span class="kjf-category-badge">${filteredItems.length} ${filteredItems.length === 1 ? "dish" : "dishes"}</span>
+                </div>
+                <p class="kjf-drawer-sub">${escapeHtml(headerSub)}</p>
+            </div>
+            <button type="button" class="kjf-drawer-close-btn" id="closeMenuDrawerBtn" aria-label="Close category menu drawer">&times;</button>
+        </div>
+        <div class="kjf-drawer-body">
+            ${sectionsHtml}
+        </div>
+    `;
+}
+
+/**
+ * Renders Part 3: Scroll-Animated Exploding 3D Food Showcase (zero prices, zero Add-to-Cart buttons).
+ */
+export function renderSignatureShowcaseMarkup(sections) {
+    return sections.map((sec, idx) => {
+        const isRightVisual = sec.layoutSide === "right";
+        const isCompactRolls = sec.dishes.length > 10;
+
+        const spritesMarkup = sec.sprites.map((sp, sIdx) => `
+            <img
+                src="${escapeHtml(sp.src)}"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                class="kjf-explode-sprite is-${escapeHtml(sp.layer)}"
+                data-tx="${sp.tx}"
+                data-ty="${sp.ty}"
+                data-rot="${sp.rot}"
+                data-scale="${sp.scale}"
+                data-blur="${sp.blur}"
+                style="--sp-delay: ${sIdx * 0.04}s;">
+        `).join("");
+
+        const dishesListMarkup = sec.dishes.map((dishName, dIdx) => `
+            <li class="kjf-showcase-dish-pill" style="--dish-i: ${dIdx};">
+                <span class="kjf-showcase-dot" aria-hidden="true"></span>
+                <span>${escapeHtml(dishName)}</span>
+            </li>
+        `).join("");
+
+        return `
+            <article class="kjf-showcase-row ${isRightVisual ? "is-visual-right" : "is-visual-left"}"
+                id="showcase-${escapeHtml(sec.id)}"
+                data-showcase-index="${idx}"
+                aria-labelledby="showcase-title-${escapeHtml(sec.id)}">
+
+                <div class="kjf-showcase-visual-col">
+                    <div class="kjf-showcase-anchor" data-string-anchor="${idx}" aria-hidden="true"></div>
+                    <div class="kjf-stage-3d ${sec.isBeverageSection ? "is-chai-stage" : ""}">
+                        <div class="kjf-stage-ambient-glow" aria-hidden="true"></div>
+                        ${sec.isBeverageSection ? `
+                            <div class="kjf-chai-steam-overlay" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </div>
+                        ` : ""}
+                        ${spritesMarkup}
+                        <img
+                            src="${escapeHtml(sec.heroImage)}"
+                            alt="${escapeHtml(sec.heroAlt)}"
+                            width="960"
+                            height="960"
+                            loading="${idx < 2 ? "eager" : "lazy"}"
+                            decoding="async"
+                            class="kjf-stage-hero-img">
+                    </div>
+                </div>
+
+                <div class="kjf-showcase-text-col">
+                    <div class="kjf-showcase-meta">
+                        <span class="kjf-showcase-index">${escapeHtml(sec.indexLabel)}</span>
+                        <span class="kjf-showcase-kicker">${escapeHtml(sec.kicker)}</span>
+                    </div>
+                    <h3 class="kjf-showcase-title" id="showcase-title-${escapeHtml(sec.id)}">${escapeHtml(sec.title)}</h3>
+                    ${sec.tagline ? `<p class="kjf-showcase-tagline">&ldquo;${escapeHtml(sec.tagline)}&rdquo;</p>` : ""}
+
+                    <ul class="kjf-showcase-dish-list ${isCompactRolls ? "is-multi-col" : ""}" aria-label="${escapeHtml(sec.title)} signature dishes">
+                        ${dishesListMarkup}
+                    </ul>
+                </div>
+            </article>
+        `;
+    }).join("");
 }
 
 /**

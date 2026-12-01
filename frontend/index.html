@@ -9,9 +9,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261201_menu_3d_roundish">
+    <link rel="stylesheet" href="styles.css?v=20261201_showcase_3d">
 </head>
 <body>
+    <!-- Full-Viewport Volumetric Cursor Smoke Trail -->
+    <canvas id="cursor-smoke-canvas" aria-hidden="true"></canvas>
+
     <!-- Localized Yellow Ember Click Burst Canvas -->
     <canvas id="sparkCanvas" class="spark-canvas" aria-hidden="true"></canvas>
 
@@ -207,16 +210,7 @@
                     </div>
                     <h2 class="kjf-menu-hero-title" id="menuHeroTitle">EXPLORE OUR MENU</h2>
                     <p class="kjf-menu-hero-sub">&ldquo;From sizzling charcoal kebabs to flavour-packed kathi rolls, discover your next favourite.&rdquo;</p>
-                    <p class="kjf-menu-hero-lead">Hand-marinated over hardwood coal embers, wrapped in crisp flaky tawa parathas, and paired with steaming kadak chai.</p>
-                </div>
-            </div>
-
-            <!-- Sticky Category Jump Rail (MWG Scrollspy + State-Aware Sticky) -->
-            <div class="kjf-sticky-rail-wrap" id="menuStickyRailWrap">
-                <div class="container">
-                    <nav class="kjf-sticky-rail" id="menuStickyRail" aria-label="Menu categories quick jump">
-                        <!-- Populated dynamically by app.js -->
-                    </nav>
+                    <p class="kjf-menu-hero-lead">Tap any category card below to open its interactive ordering drawer, or scroll down for our live spice showcase.</p>
                 </div>
             </div>
 
@@ -261,11 +255,13 @@
                 <!-- Hidden compatibility checkbox for vegOnly binding -->
                 <input type="checkbox" id="vegOnlyFilter" hidden tabindex="-1" aria-hidden="true">
 
-                <!-- 3. 3D Roundish Category Selector Deck -->
-                <div class="kjf-category-deck-wrap">
-                    <div class="kjf-category-deck" id="categoryTabs" role="region" aria-label="Browse menu categories">
+                <!-- 3. Category Icon Cards + Connected Exclusive Popup Drawer -->
+                <div class="kjf-category-deck-wrap" id="kjfCategoryDeckWrap">
+                    <div class="kjf-category-deck" id="categoryTabs" role="region" aria-label="Menu category selector cards">
                         <!-- Populated dynamically by app.js -->
                     </div>
+                    <!-- Downward Pointer Indicator aligned to active Category Icon Card -->
+                    <div class="kjf-drawer-pointer" id="kjfDrawerPointer" aria-hidden="true" hidden></div>
                 </div>
 
                 <!-- Accessible Filter Status Banner -->
@@ -274,18 +270,65 @@
                     <button type="button" id="clearFiltersBtn" class="kjf-reset-chip">Reset Filters &times;</button>
                 </div>
 
-                <!-- 4-10. Structured Category Sections Container -->
-                <div class="kjf-sections-stack" id="menuGrid">
-                    <!-- Populated dynamically by app.js -->
+                <!-- Exclusive Single-Section Popup Drawer (Collapsed by default) -->
+                <div class="kjf-popup-drawer is-collapsed" id="menuPopupDrawer" role="region" aria-label="Selected category items" hidden>
+                    <div class="kjf-popup-drawer-inner">
+                        <div class="kjf-sections-stack" id="menuGrid">
+                            <!-- Populated dynamically on category click or search -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PART 3: Scroll-Animated Exploding 3D Food Showcase (#kjf-signature-showcase) -->
+        <section class="kjf-signature-showcase" id="kjf-signature-showcase" aria-labelledby="showcaseHeading">
+            <div class="kjf-showcase-bg-vignette" aria-hidden="true"></div>
+            <div class="container kjf-showcase-container">
+                <header class="kjf-showcase-intro">
+                    <div class="kjf-menu-kicker">
+                        <span class="kjf-amber-rule" aria-hidden="true"></span>
+                        <span>SAME SPICE &bull; BIGGER SMILES &bull; KJF REPERTOIRE</span>
+                        <span class="kjf-amber-rule" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="kjf-showcase-main-title" id="showcaseHeading">FROM TAWA TO CHARCOAL</h2>
+                    <p class="kjf-showcase-main-sub">Follow the golden thread through every Kathi Junction signature — sculpted in spice, fire, and flaky golden layers.</p>
+                </header>
+
+                <!-- Serpentine Flowing String & Dynamic Showcase Stage -->
+                <div class="kjf-showcase-timeline-wrap" id="kjfShowcaseTimelineWrap">
+                    <svg class="kjf-string-svg" id="kjfStringSvg" aria-hidden="true" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="kjfAmberStringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#F6B868" />
+                                <stop offset="50%" stop-color="#E59A3C" />
+                                <stop offset="100%" stop-color="#F5D399" />
+                            </linearGradient>
+                            <filter id="kjfStringGlow" x="-30%" y="-10%" width="160%" height="120%">
+                                <feGaussianBlur stdDeviation="4" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        <path class="kjf-string-track" id="kjfStringTrackPath" d="" />
+                        <path class="kjf-string-active" id="kjfStringActivePath" d="" stroke="url(#kjfAmberStringGrad)" filter="url(#kjfStringGlow)" />
+                        <g id="kjfStringNodes"></g>
+                    </svg>
+
+                    <div class="kjf-showcase-rows" id="kjfShowcaseRows">
+                        <!-- Rendered cleanly via menuComponents.js -->
+                    </div>
                 </div>
 
-                <!-- 11. Final Ordering CTA Banner -->
+                <!-- Final Ordering CTA Showcase Banner -->
                 <aside class="kjf-menu-cta-banner" aria-labelledby="menuCtaHeading">
                     <div class="kjf-menu-cta-glow" aria-hidden="true"></div>
                     <div class="kjf-menu-cta-content">
                         <span class="kjf-menu-cta-eyebrow">HOT OFF THE CHARCOAL TAWA &bull; BARASAT</span>
                         <h3 class="kjf-menu-cta-heading" id="menuCtaHeading">CRAVING SOMETHING DELICIOUS?</h3>
-                        <p class="kjf-menu-cta-copy">Freshly griddled Kathi Rolls, charcoal Seekh Kebabs, steaming Momos &amp; Kadak Masala Chai ready to order.</p>
+                        <p class="kjf-menu-cta-copy">Pick any category above to customize add-ons and send your order live to our Barasat kitchen.</p>
                         <div class="kjf-menu-cta-actions">
                             <button type="button" class="kjf-cta-primary-btn" id="menuFinalOrderBtn">
                                 <span>ORDER NOW</span>
@@ -978,6 +1021,9 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261201_menu_3d_roundish"></script>
+    <script defer src="https://unpkg.com/gsap@3.12.7/dist/gsap.min.js"></script>
+    <script defer src="https://unpkg.com/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+    <script type="module" src="app.js?v=20261201_showcase_3d"></script>
+    <script defer src="./smokeEffect.js"></script>
 </body>
 </html>

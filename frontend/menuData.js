@@ -922,3 +922,175 @@ export const KJF_MENU_ITEMS = [
         pairing: "Momos & Fries"
     }
 ];
+
+
+/**
+ * Scroll-Animated 6-Section "Exploding 3D Food" Editorial Showcase Catalog
+ * Derived from the attached KJF Kathi Junction menu board (strictly zero prices).
+ */
+export const SHOWCASE_SECTIONS = [
+    {
+        id: "kebabs",
+        indexLabel: "01",
+        title: "Kebabs & Tikkas",
+        kicker: "CHARCOAL SKEWERS",
+        tagline: "Same Spice. Bigger Smiles!",
+        layoutSide: "left",
+        heroImage: "./assets/showcase/kebabs-3d.png",
+        heroAlt: "Charcoal-grilled spiced chicken tikka skewers with golden char marks",
+        categoryFilterTarget: "Kebabs & Tikkas",
+        dishes: [
+            "Afghani Kebab",
+            "Achari Kebab",
+            "Tikka Kebab",
+            "Hariyali Kebab",
+            "Malai Kebab",
+            "Chicken Tikka Taj Kebab",
+            "Angada Kebab",
+            "Boti Kebab",
+            "Chef Special Kebab"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-chili-flakes.png", layer: "back", tx: -18, ty: -12, rot: -22, scale: 1.18, blur: 2.2 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "front", tx: 158, ty: 108, rot: 28, scale: 0.92, blur: 0 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: -165, ty: 88, rot: -32, scale: 0.96, blur: 1.2 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "front", tx: -138, ty: -125, rot: -45, scale: 0.88, blur: 0 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "front", tx: 145, ty: -115, rot: 24, scale: 0.84, blur: 0 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: 120, ty: 20, rot: 18, scale: 0.9, blur: 1.5 }
+        ]
+    },
+    {
+        id: "seekh",
+        indexLabel: "02",
+        title: "Seekh Kebab",
+        kicker: "HAND-MINCED ON COALS",
+        tagline: "Flavours that Hit Different!",
+        layoutSide: "right",
+        heroImage: "./assets/showcase/seekh-3d.png",
+        heroAlt: "Juicy minced seekh kebabs sliced diagonally with crisp herb spice crust",
+        categoryFilterTarget: "Seekh Kebabs",
+        dishes: [
+            "Chicken Seekh",
+            "Mutton Seekh"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-chili-flakes.png", layer: "back", tx: 16, ty: -10, rot: 35, scale: 1.14, blur: 2.0 },
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "front", tx: -148, ty: -110, rot: -34, scale: 0.9, blur: 0 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "front", tx: 152, ty: -92, rot: 38, scale: 0.92, blur: 0.5 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "back", tx: -132, ty: 112, rot: -26, scale: 0.88, blur: 1.4 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "front", tx: 138, ty: 105, rot: -18, scale: 0.86, blur: 0 }
+        ]
+    },
+    {
+        id: "rolls",
+        indexLabel: "03",
+        title: "KJF Special Rolls",
+        kicker: "SIGNATURE PARATHA WRAPS",
+        tagline: "Good Food, Always a Good Idea — Everyday Rolls for Every Mood!",
+        layoutSide: "left",
+        heroImage: "./assets/showcase/rolls-3d.png",
+        heroAlt: "Golden flaky Kathi rolls cut diagonally bursting with marinated chicken",
+        categoryFilterTarget: "KJF Special Rolls",
+        dishes: [
+            "Afghani Roll",
+            "Achari Roll",
+            "Tikka Roll",
+            "Malai Roll",
+            "Hariyali Roll",
+            "BBQ Roll",
+            "Peri Peri Roll",
+            "Butter Chicken Roll",
+            "Dry Chilli Chicken Roll",
+            "Chicken Schezwan Roll",
+            "Chicken Cheese Roll",
+            "Chicken Seekh Roll",
+            "Mutton Seekh Roll",
+            "Crispy Chicken Roll (Tossed)",
+            "Chicken Tikka Taj Roll",
+            "Chicken Kali Mirch Roll",
+            "Angada Chicken Roll",
+            "Boti Kebab Roll",
+            "Chicken Tikka Gravy Roll",
+            "Chicken Malai Gravy Roll",
+            "Chicken Afghani Gravy Roll"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -12, ty: 8, rot: -18, scale: 1.16, blur: 1.6 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "front", tx: 162, ty: -115, rot: 42, scale: 0.92, blur: 0 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "front", tx: -162, ty: -96, rot: -28, scale: 0.95, blur: 0 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: 148, ty: 118, rot: 22, scale: 0.88, blur: 1.2 },
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "front", tx: -135, ty: 120, rot: -42, scale: 0.85, blur: 0 },
+            { src: "./assets/showcase/sprite-chili-flakes.png", layer: "back", tx: 22, ty: -24, rot: 48, scale: 1.12, blur: 2.5 }
+        ]
+    },
+    {
+        id: "shawarma",
+        indexLabel: "04",
+        title: "Shawarma",
+        kicker: "SLOW-CARVED ROTISSERIE",
+        tagline: "Roasted Slices & Whipped Garlic Toum!",
+        layoutSide: "right",
+        heroImage: "./assets/showcase/shawarma-3d.png",
+        heroAlt: "Loaded grilled chicken shawarma wrap overflowing with garlic toum and pickles",
+        categoryFilterTarget: "Shawarma",
+        dishes: [
+            "Chicken Shawarma Roll",
+            "Chicken Shawarma Salad"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "front", tx: -156, ty: -94, rot: -24, scale: 0.95, blur: 0 },
+            { src: "./assets/showcase/sprite-onion-ring.png", layer: "back", tx: 146, ty: -108, rot: 26, scale: 0.92, blur: 1.2 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "front", tx: 144, ty: 102, rot: -22, scale: 0.88, blur: 0 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "back", tx: -140, ty: 112, rot: 36, scale: 0.84, blur: 1.4 }
+        ]
+    },
+    {
+        id: "momos",
+        indexLabel: "05",
+        title: "Momos",
+        kicker: "STEAMED ARTISAN DUMPLINGS",
+        tagline: "Steaming Hot Pockets & Fiery Red Chutney!",
+        layoutSide: "left",
+        heroImage: "./assets/showcase/momos-3d.png",
+        heroAlt: "Steaming hot artisan momos served alongside fiery red chili chutney",
+        categoryFilterTarget: "Momos",
+        dishes: [
+            "Veg Momo",
+            "Chicken Momo"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-chili-flakes.png", layer: "back", tx: -15, ty: -16, rot: -28, scale: 1.15, blur: 2.0 },
+            { src: "./assets/showcase/sprite-red-chili.png", layer: "front", tx: 158, ty: -102, rot: 32, scale: 0.92, blur: 0 },
+            { src: "./assets/showcase/sprite-green-chili.png", layer: "front", tx: -155, ty: 94, rot: -38, scale: 0.88, blur: 0 },
+            { src: "./assets/showcase/sprite-coriander.png", layer: "back", tx: -142, ty: -110, rot: 24, scale: 0.84, blur: 1.2 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "front", tx: 132, ty: 115, rot: -15, scale: 0.9, blur: 0.4 }
+        ]
+    },
+    {
+        id: "chai",
+        indexLabel: "06",
+        title: "Tea & Coffee",
+        kicker: "KULHAD CHAI & HERBAL BREWS",
+        tagline: "Chai Garam, Chaye Bolo, Chaye Chaye!",
+        layoutSide: "right",
+        heroImage: "./assets/showcase/chai-3d.png",
+        heroAlt: "Steaming glass and kulhad masala chai with cardamom pods and ginger slices",
+        categoryFilterTarget: "Tea & Coffee",
+        isBeverageSection: true,
+        dishes: [
+            "Exotic Flavoured Tea (Herbal)",
+            "Coffee",
+            "Darjeeling Tea (Herbal)",
+            "Green Tea (Herbal)",
+            "Masala Tea (Milk)",
+            "Lemon Masala Tea",
+            "Liquor Tea",
+            "Milk Tea (Powder Milk)"
+        ],
+        sprites: [
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "back", tx: -144, ty: -104, rot: -32, scale: 0.88, blur: 1.4 },
+            { src: "./assets/showcase/sprite-lemon-wedge.png", layer: "front", tx: 152, ty: 98, rot: 34, scale: 0.88, blur: 0 },
+            { src: "./assets/showcase/sprite-sauce-droplet.png", layer: "front", tx: 146, ty: -110, rot: 28, scale: 0.82, blur: 0.5 }
+        ]
+    }
+];
