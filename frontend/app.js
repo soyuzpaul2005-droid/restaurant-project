@@ -26,7 +26,7 @@ import {
     normalizeDishCategory,
     resolveMenuItemKey,
     resolveVerifiedProtein
-} from "./menuData.js?v=20261201_showcase_3d";
+} from "./menuData.js?v=20261201_webgl_60fps";
 
 import {
     resolveMenuImageUrl,
@@ -35,7 +35,7 @@ import {
     renderPopupDrawerMarkup,
     renderSignatureShowcaseMarkup,
     renderCustomModalContent
-} from "./menuComponents.js?v=20261201_showcase_3d";
+} from "./menuComponents.js?v=20261201_webgl_60fps";
 
 const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
     ? "/api"
@@ -274,7 +274,6 @@ function supportsTopLayerExit() {
 function openModalDialog(dialogEl) {
     if (!dialogEl) return;
     dialogEl.removeAttribute("data-closing");
-    if (window.kjfLenis) window.kjfLenis.stop();
     if (typeof dialogEl.showModal === "function") {
         if (!dialogEl.open) dialogEl.showModal();
     } else {
@@ -303,9 +302,6 @@ async function closeModalDialog(dialogEl) {
     } else {
         dialogEl.removeAttribute("open");
     }
-    if (window.kjfLenis && !document.querySelector("dialog[open]")) {
-        window.kjfLenis.start();
-    }
 }
 
 function setupDialogLightDismiss(dialogEl) {
@@ -313,9 +309,6 @@ function setupDialogLightDismiss(dialogEl) {
 
     dialogEl.addEventListener("close", () => {
         dialogEl.removeAttribute("data-closing");
-        if (window.kjfLenis && !document.querySelector("dialog[open]")) {
-            window.kjfLenis.start();
-        }
     });
 
     dialogEl.addEventListener("cancel", (e) => {
@@ -821,14 +814,7 @@ function setPopupDrawerOpen(shouldOpen, scrollIntoView = false) {
             const rawY = elements.kjfCategoryDeckWrap.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
             const targetY = Math.max(0, Math.round(rawY));
             const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (window.kjfLenis) {
-                window.kjfLenis.scrollTo(targetY, reduceMotion ? { immediate: true, force: true } : {
-                    duration: 0.55,
-                    easing: (t) => 1 - Math.pow(1 - t, 3)
-                });
-            } else {
-                window.scrollTo({ top: targetY, behavior: reduceMotion ? "instant" : "smooth" });
-            }
+            window.scrollTo({ top: targetY, behavior: reduceMotion ? "instant" : "smooth" });
         }
     } else {
         drawer.classList.add("is-collapsed");
@@ -2173,6 +2159,9 @@ function setupSmoothScrollTransitions() {
     ) {
         return;
     }
+    if (window.CSS?.supports?.("(animation-timeline: view()) and (animation-range: entry)")) {
+        return;
+    }
     if (typeof IntersectionObserver !== "function") return;
 
     const revealSelector = [
@@ -2793,26 +2782,14 @@ function setupRouteTransitions() {
         const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (reduceMotion) {
-            if (window.kjfLenis) {
-                window.kjfLenis.scrollTo(targetY, { immediate: true, force: true });
-            } else {
-                window.scrollTo({ top: targetY, behavior: "instant" });
-            }
+            window.scrollTo({ top: targetY, behavior: "instant" });
             if (typeof window.syncKjfScrollState === "function") window.syncKjfScrollState(targetY);
             focusDestination(targetEl);
             return;
         }
 
-        if (window.kjfLenis) {
-            window.kjfLenis.scrollTo(targetY, {
-                duration: 0.72,
-                easing: (t) => 1 - Math.pow(1 - t, 3),
-                onComplete: () => focusDestination(targetEl)
-            });
-        } else {
-            window.scrollTo({ top: targetY, behavior: "smooth" });
-            setTimeout(() => focusDestination(targetEl), 420);
-        }
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+        setTimeout(() => focusDestination(targetEl), 420);
     };
 
     // Intercept all internal hash links outside the nav dock and menu footer jump links
@@ -2843,59 +2820,6 @@ function setupHeroAnimationPause() {
         { threshold: 0.02 }
     );
     heroObserver.observe(heroEl);
-}
-
-/**
- * Initializes GPU-friendly Lenis smooth inertial scrolling (honoring reduced-motion).
- */
-async function setupLenisSmoothScrolling() {
-    if (
-        typeof matchMedia === "function" &&
-        !matchMedia("(prefers-reduced-motion: no-preference)").matches
-    ) {
-        return;
-    }
-
-    try {
-        const mod = await import("https://unpkg.com/lenis@1.3.29/dist/lenis.mjs");
-        const Lenis = mod.default || mod.Lenis;
-        if (typeof Lenis !== "function") return;
-
-        const lenis = new Lenis({
-            lerp: 0.14,
-            smoothWheel: true,
-            wheelMultiplier: 1.0,
-            touchMultiplier: 1.2,
-            autoRaf: false
-        });
-        window.kjfLenis = lenis;
-
-        lenis.on("scroll", ({ scroll }) => {
-            if (tandoorSmoke) tandoorSmoke.syncScroll(scroll);
-            if (typeof window.syncKjfScrollState === "function") {
-                window.syncKjfScrollState(scroll);
-            }
-        });
-
-        let lenisRafId = null;
-        const tick = (time) => {
-            lenis.raf(time);
-            if (!document.hidden) {
-                lenisRafId = requestAnimationFrame(tick);
-            } else {
-                lenisRafId = null;
-            }
-        };
-        lenisRafId = requestAnimationFrame(tick);
-
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && lenisRafId === null) {
-                lenisRafId = requestAnimationFrame(tick);
-            }
-        });
-    } catch (_) {
-        // Fallback smoothly to native scrolling if offline/CSP blocks CDN
-    }
 }
 
 function setupSignatureShowcase() {
@@ -3004,15 +2928,13 @@ function setupSignatureShowcase() {
         activePath.style.strokeDasharray = "none";
         activePath.style.strokeDashoffset = "0";
         elements.kjfShowcaseRows.querySelectorAll(".kjf-explode-sprite").forEach((sprite) => {
-            const spreadScale = window.innerWidth < 720 ? 0.72 : 1;
+            const spreadScale = window.innerWidth < 720 ? 0.54 : 1;
             const tx = (parseFloat(sprite.dataset.tx) || 0) * spreadScale;
             const ty = (parseFloat(sprite.dataset.ty) || 0) * spreadScale;
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
-            const blur = parseFloat(sprite.dataset.blur) || 0;
             sprite.style.opacity = "1";
             sprite.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
-            sprite.style.filter = blur > 0 ? `blur(${blur}px)` : "none";
         });
         return len;
     }
@@ -3037,7 +2959,7 @@ function setupSignatureShowcase() {
         trigger: wrap,
         start: "top 72%",
         end: "bottom 78%",
-        scrub: 0.85,
+        scrub: 0.6,
         invalidateOnRefresh: true,
         onUpdate(self) {
             const len = currentStringLength || 1;
@@ -3057,22 +2979,24 @@ function setupSignatureShowcase() {
             gsap.fromTo(
                 heroImg,
                 {
-                    y: 26,
-                    rotateX: 9,
-                    rotateY: idx % 2 === 0 ? -8 : 8,
-                    scale: 0.91
+                    y: 28,
+                    rotateX: 7,
+                    rotateY: idx % 2 === 0 ? -7 : 7,
+                    scale: 0.92,
+                    force3D: true
                 },
                 {
                     y: -10,
                     rotateX: 0,
                     rotateY: 0,
-                    scale: 1.03,
+                    scale: 1.04,
+                    force3D: true,
                     ease: "power2.out",
                     scrollTrigger: {
                         trigger: row,
                         start: "top 88%",
                         end: "center 48%",
-                        scrub: 1,
+                        scrub: 0.6,
                         invalidateOnRefresh: true
                     }
                 }
@@ -3082,8 +3006,7 @@ function setupSignatureShowcase() {
         sprites.forEach((sprite) => {
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
-            const blur = parseFloat(sprite.dataset.blur) || 0;
-            const spreadFactor = () => (window.innerWidth < 720 ? 0.72 : 1);
+            const spreadFactor = () => (window.innerWidth < 720 ? 0.54 : 1);
 
             gsap.fromTo(
                 sprite,
@@ -3091,9 +3014,9 @@ function setupSignatureShowcase() {
                     x: 0,
                     y: 0,
                     rotation: 0,
-                    scale: 0.24,
+                    scale: 0.35,
                     opacity: 0,
-                    filter: "blur(6px)"
+                    force3D: true
                 },
                 {
                     x: () => (parseFloat(sprite.dataset.tx) || 0) * spreadFactor(),
@@ -3101,13 +3024,13 @@ function setupSignatureShowcase() {
                     rotation: rot,
                     scale: sc,
                     opacity: 1,
-                    filter: blur > 0 ? `blur(${blur}px)` : "blur(0px)",
+                    force3D: true,
                     ease: "power2.out",
                     scrollTrigger: {
                         trigger: row,
                         start: "top 86%",
                         end: "center 45%",
-                        scrub: 1,
+                        scrub: 0.6,
                         invalidateOnRefresh: true
                     }
                 }
@@ -3180,7 +3103,6 @@ window.addEventListener("DOMContentLoaded", () => {
     setupEditorialNavbar();
     setupRouteTransitions();
     setupHeroAnimationPause();
-    setupLenisSmoothScrolling();
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();

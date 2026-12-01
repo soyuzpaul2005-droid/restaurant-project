@@ -97,23 +97,6 @@ html {
     }
 }
 
-html.lenis,
-html.lenis body {
-    height: auto;
-}
-
-.lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-    overflow: clip;
-}
-
 section[id] {
     scroll-margin-top: 80px;
 }
@@ -172,6 +155,7 @@ h1, h2, h3, h4, h5, h6 {
     width: 100vw;
     height: 100vh;
     pointer-events: none;
+    mix-blend-mode: screen;
     z-index: 9999;
 }
 
@@ -6138,13 +6122,20 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
 @media (min-width: 920px) {
     .kjf-showcase-row {
-        grid-template-columns: 1.05fr 1fr;
-        gap: 3.5rem;
-        min-height: 460px;
+        grid-template-columns: 1.12fr 1fr;
+        gap: 0.75rem;
+        min-height: 560px;
+    }
+
+    .kjf-showcase-row.is-visual-left .kjf-showcase-visual-col {
+        margin-right: -54px;
+        z-index: 6;
     }
 
     .kjf-showcase-row.is-visual-right .kjf-showcase-visual-col {
         order: 2;
+        margin-left: -54px;
+        z-index: 6;
     }
 
     .kjf-showcase-row.is-visual-right .kjf-showcase-text-col {
@@ -6158,6 +6149,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 6;
 }
 
 .kjf-showcase-anchor {
@@ -6173,56 +6165,67 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 
 .kjf-stage-3d {
     position: relative;
-    width: min(440px, 86vw);
+    width: min(590px, 92vw);
     aspect-ratio: 1 / 1;
     display: flex;
     align-items: center;
     justify-content: center;
     perspective: 1100px;
-    transform-style: preserve-3d;
 }
 
 .kjf-stage-ambient-glow {
     position: absolute;
-    width: 72%;
-    height: 72%;
+    width: 78%;
+    height: 78%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(229, 154, 60, 0.24) 0%, rgba(229, 154, 60, 0.06) 48%, transparent 72%);
-    filter: blur(18px);
+    background: radial-gradient(
+        circle,
+        rgba(229, 154, 60, 0.2) 0%,
+        rgba(229, 154, 60, 0.08) 34%,
+        rgba(0, 0, 0, 0.45) 56%,
+        transparent 74%
+    );
     z-index: 0;
+    pointer-events: none;
+}
+
+.kjf-stage-ambient-glow::after {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: 6%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.28) 50%, transparent 74%);
     pointer-events: none;
 }
 
 .kjf-stage-hero-img {
     position: relative;
-    z-index: 2;
-    width: 78%;
-    height: 78%;
+    z-index: 10;
+    width: 90%;
+    height: 90%;
     object-fit: contain;
     pointer-events: none;
-    filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.72));
     will-change: transform;
 }
 
 .kjf-explode-sprite {
     position: absolute;
-    width: clamp(92px, 18vw, 156px);
-    height: clamp(92px, 18vw, 156px);
+    width: clamp(86px, 12vw, 138px);
+    height: clamp(86px, 12vw, 138px);
     object-fit: contain;
     pointer-events: none;
-    will-change: transform, opacity, filter;
+    z-index: 2;
 }
 
-.kjf-explode-sprite.is-back {
-    z-index: 1;
-}
-
+.kjf-explode-sprite.is-back,
 .kjf-explode-sprite.is-front {
-    z-index: 3;
-    filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
+    z-index: 2;
 }
 
-/* Soft Steam Tendrils behind Chai Stage */
+/* Soft Steam Tendrils behind Chai Stage (compositor-only, zero blur filters) */
 .kjf-chai-steam-overlay {
     position: absolute;
     inset: 4% 22% 48%;
@@ -6233,35 +6236,51 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 }
 
 .kjf-chai-steam-overlay span {
-    width: 34px;
+    width: 42px;
     height: 100%;
     border-radius: 999px;
-    background: radial-gradient(ellipse at center, rgba(245, 240, 231, 0.22), transparent 72%);
-    filter: blur(10px);
-    animation: kjfSteamRise 4.2s ease-in-out infinite;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(245, 240, 231, 0.16) 0%,
+        rgba(245, 240, 231, 0.05) 48%,
+        transparent 76%
+    );
+    opacity: 0.25;
 }
 
-.kjf-chai-steam-overlay span:nth-child(2) {
-    animation-delay: 1.2s;
-}
-
-.kjf-chai-steam-overlay span:nth-child(3) {
-    animation-delay: 2.4s;
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-chai-steam-overlay span {
+        animation: kjfSteamRise 4.2s ease-in-out infinite;
+    }
+    .kjf-chai-steam-overlay span:nth-child(2) {
+        animation-delay: 1.2s;
+    }
+    .kjf-chai-steam-overlay span:nth-child(3) {
+        animation-delay: 2.4s;
+    }
 }
 
 @keyframes kjfSteamRise {
-    0% { transform: translateY(18px) scaleX(0.85); opacity: 0.2; }
-    50% { transform: translateY(-10px) scaleX(1.18); opacity: 0.52; }
-    100% { transform: translateY(-32px) scaleX(0.9); opacity: 0; }
+    0% { transform: translate3d(0, 18px, 0) scaleX(0.85); opacity: 0.18; }
+    50% { transform: translate3d(0, -10px, 0) scaleX(1.16); opacity: 0.45; }
+    100% { transform: translate3d(0, -32px, 0) scaleX(0.9); opacity: 0; }
 }
 
 .kjf-showcase-text-col {
-    background: rgba(34, 32, 29, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    position: relative;
+    z-index: 12;
+    background: radial-gradient(
+        ellipse at 45% 45%,
+        rgba(18, 17, 15, 0.94) 0%,
+        rgba(28, 25, 22, 0.88) 58%,
+        rgba(28, 25, 22, 0.72) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 26px;
-    padding: 2rem 1.85rem;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.75);
+    padding: 2.1rem 1.95rem;
+    box-shadow:
+        0 26px 56px -14px rgba(0, 0, 0, 0.86),
+        0 0 42px rgba(18, 16, 14, 0.72);
 }
 
 .kjf-showcase-meta {
@@ -6288,15 +6307,17 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: #E59A3C;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
 }
 
 .kjf-showcase-title {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: clamp(2.05rem, 3.6vw, 2.95rem);
+    font-size: clamp(2.15rem, 3.8vw, 3.1rem);
     font-weight: 600;
     color: #F5F0E7;
     margin: 0 0 0.45rem;
     line-height: 1.06;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 .kjf-showcase-tagline {
@@ -6305,6 +6326,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     font-size: 1.25rem;
     color: #F0C483;
     margin: 0 0 1.4rem;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 .kjf-showcase-dish-list {
@@ -6326,13 +6348,14 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     gap: 0.55rem;
     padding: 0.54rem 0.9rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(16, 15, 13, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #F5F0E7;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.82rem;
     font-weight: 600;
     line-height: 1.25;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 .kjf-showcase-dot {
@@ -6360,11 +6383,11 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
         border-radius: 22px;
     }
     .kjf-stage-3d {
-        width: min(330px, 88vw);
+        width: min(390px, 90vw);
     }
     .kjf-explode-sprite {
-        width: 78px;
-        height: 78px;
+        width: 72px;
+        height: 72px;
     }
 }
 

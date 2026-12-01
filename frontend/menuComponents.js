@@ -190,6 +190,8 @@ export function renderSignatureShowcaseMarkup(sections) {
                 src="${escapeHtml(sp.src)}"
                 alt=""
                 aria-hidden="true"
+                width="148"
+                height="148"
                 loading="lazy"
                 decoding="async"
                 class="kjf-explode-sprite is-${escapeHtml(sp.layer)}"
@@ -197,7 +199,6 @@ export function renderSignatureShowcaseMarkup(sections) {
                 data-ty="${sp.ty}"
                 data-rot="${sp.rot}"
                 data-scale="${sp.scale}"
-                data-blur="${sp.blur}"
                 style="--sp-delay: ${sIdx * 0.04}s;">
         `).join("");
 
@@ -227,8 +228,8 @@ export function renderSignatureShowcaseMarkup(sections) {
                         <img
                             src="${escapeHtml(sec.heroImage)}"
                             alt="${escapeHtml(sec.heroAlt)}"
-                            width="960"
-                            height="960"
+                            width="900"
+                            height="900"
                             loading="${idx < 2 ? "eager" : "lazy"}"
                             decoding="async"
                             class="kjf-stage-hero-img">
