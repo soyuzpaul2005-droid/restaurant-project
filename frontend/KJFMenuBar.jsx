@@ -235,7 +235,7 @@ export default function KJFMenuBar({
                 onSearchClick?.();
               }}
               aria-label="Search menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
@@ -250,7 +250,7 @@ export default function KJFMenuBar({
                 onCartClick?.();
               }}
               aria-label={`Open basket (${cartCount} items)`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                 <circle cx="9" cy="21" r="1" />
@@ -268,7 +268,7 @@ export default function KJFMenuBar({
                 spawnClickSparks(e);
                 onSignInClick?.();
               }}
-              className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.22] bg-[#E89B3C] px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#161915] shadow-[0_6px_18px_rgba(232,155,60,0.24)] transition hover:bg-[#F4A94B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFE6]"
+              className="inline-flex h-10 items-center justify-center rounded-full border border-[#F5EFE6]/[0.22] bg-[#E89B3C] px-5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#161915] shadow-[0_6px_18px_rgba(232,155,60,0.24)] transition hover:bg-[#F4A94B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFE6]"
             >
               SIGN IN
             </button>

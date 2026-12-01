@@ -416,7 +416,7 @@ body.is-scrolled .site-header::before {
 .pill-circle-btn {
     background: rgba(24, 30, 23, 0.90);
     border: 1px solid rgba(245, 239, 230, 0.14);
-    border-radius: 10px;
+    border-radius: 9999px;
     width: 40px;
     height: 40px;
     color: var(--text-cream);
@@ -524,14 +524,14 @@ body.is-scrolled .site-header::before {
     transform: scale(1.3);
 }
 
-/* Vibrant Amber SIGN IN / Customer Account CTA (matches site decorem font & amber tone) */
+/* Vibrant Amber SIGN IN / Customer Account CTA (matches site decorem font, amber tone & pill shape) */
 .pill-signin-btn {
     background: var(--amber-accent);
     color: #161915;
     border: 1px solid rgba(245, 239, 230, 0.22);
-    border-radius: 10px;
+    border-radius: 9999px;
     height: 40px;
-    padding: 0 1.1rem;
+    padding: 0 1.25rem;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -945,9 +945,9 @@ body.is-scrolled .site-header::before {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    padding: 1.05rem 1.6rem;
+    padding: 1.05rem 1.8rem;
     border: none;
-    border-radius: 0px;
+    border-radius: 9999px;
     text-decoration: none;
     text-align: center;
     display: flex;
@@ -969,9 +969,9 @@ body.is-scrolled .site-header::before {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    padding: 1rem 1.6rem;
+    padding: 1rem 1.8rem;
     border: 1px solid rgba(245, 239, 230, 0.6);
-    border-radius: 0px;
+    border-radius: 9999px;
     text-decoration: none;
     text-align: center;
     display: flex;
@@ -1026,19 +1026,19 @@ body.is-scrolled .site-header::before {
     }
 }
 
-/* Global Buttons: Sharp Rectangles */
+/* Global Buttons: Pill Capsules Matching Nav Bar */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    padding: 0.85rem 1.75rem;
+    padding: 0.85rem 1.85rem;
     font-size: 11.5px;
     font-weight: 700;
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.16em;
-    border-radius: 0px;
+    border-radius: 9999px;
     cursor: pointer;
     transition: all var(--transition-smooth);
     border: 1px solid transparent;
@@ -1208,8 +1208,8 @@ body.is-scrolled .site-header::before {
     background: #1C261B;
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    padding: 0.65rem 1.2rem;
-    border-radius: 0px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1235,8 +1235,8 @@ body.is-scrolled .site-header::before {
 
 .cat-pill-count {
     background: rgba(0, 0, 0, 0.18);
-    padding: 0.1rem 0.45rem;
-    border-radius: 0px;
+    padding: 0.12rem 0.5rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 700;
@@ -1259,8 +1259,8 @@ body.is-scrolled .site-header::before {
     gap: 0.5rem;
     background: #1C261B;
     border: 1px solid var(--border-subtle);
-    padding: 0.6rem 1.1rem;
-    border-radius: 0px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1283,8 +1283,8 @@ body.is-scrolled .site-header::before {
     background: #1C261B;
     border: 1px solid var(--border-subtle);
     color: var(--text-cream);
-    padding: 0.6rem 1.1rem;
-    border-radius: 0px;
+    padding: 0.6rem 1.3rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1300,8 +1300,8 @@ body.is-scrolled .site-header::before {
 .filter-status-row {
     background: #1C261B;
     border: 1px solid var(--border-amber);
-    padding: 0.65rem 1.2rem;
-    border-radius: 0px;
+    padding: 0.65rem 1.35rem;
+    border-radius: 9999px;
     margin-bottom: 2rem;
     display: flex;
     align-items: center;
@@ -1316,11 +1316,13 @@ body.is-scrolled .site-header::before {
 .clear-filter-btn {
     background: transparent;
     border: none;
+    border-radius: 9999px;
     color: var(--text-muted);
     text-decoration: underline;
     cursor: pointer;
     font-family: var(--font-mono);
     font-size: 11px;
+    padding: 0.2rem 0.5rem;
 }
 .clear-filter-btn:hover {
     color: var(--danger);
@@ -1392,8 +1394,8 @@ body.is-scrolled .site-header::before {
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    padding: 0.25rem 0.6rem;
-    border-radius: 0px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
 }
 .badge-veg {
     background: #1E3A24;
@@ -1408,7 +1410,7 @@ body.is-scrolled .site-header::before {
 .badge-stock {
     background: #e11d48;
     color: #FFF;
-    border-radius: 0px;
+    border-radius: 9999px;
 }
 
 .dish-card.is-out-of-stock {
@@ -1432,8 +1434,8 @@ body.is-scrolled .site-header::before {
     background: #161915;
     border: 1px solid var(--border-subtle);
     color: var(--text-cream);
-    padding: 0.38rem 0.8rem;
-    border-radius: 0px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1521,8 +1523,8 @@ body.is-scrolled .site-header::before {
     background: transparent;
     border: 1px solid rgba(245, 239, 230, 0.3);
     color: var(--text-cream);
-    padding: 0.48rem 0.85rem;
-    border-radius: 0px;
+    padding: 0.48rem 0.95rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1540,8 +1542,8 @@ body.is-scrolled .site-header::before {
     background: var(--text-cream);
     border: 1px solid var(--text-cream);
     color: #161915;
-    padding: 0.5rem 1rem;
-    border-radius: 0px;
+    padding: 0.5rem 1.15rem;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1565,7 +1567,8 @@ body.is-scrolled .site-header::before {
     align-items: center;
     background: #161915;
     border: 1px solid var(--amber-accent);
-    border-radius: 0px;
+    border-radius: 9999px;
+    overflow: hidden;
     box-shadow: 0 4px 14px rgba(232, 155, 60, 0.16);
 }
 
@@ -1643,8 +1646,8 @@ body.is-scrolled .site-header::before {
 .deg-step-btn {
     background: #1C261B;
     border: 1px solid var(--border-subtle);
-    border-radius: 0px;
-    padding: 0.9rem 0.5rem;
+    border-radius: 9999px;
+    padding: 0.85rem 1.1rem;
     text-align: center;
     cursor: pointer;
     display: flex;
@@ -2258,8 +2261,8 @@ body.is-scrolled .site-header::before {
     min-width: 240px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-card);
-    padding: 0.8rem 1.2rem;
-    border-radius: var(--radius-full);
+    padding: 0.85rem 1.35rem;
+    border-radius: 9999px;
     color: var(--text-primary);
     outline: none;
 }
@@ -2270,8 +2273,8 @@ body.is-scrolled .site-header::before {
 .badge-mini {
     background: rgba(255, 255, 255, 0.12);
     font-size: 0.68rem;
-    padding: 0.15rem 0.45rem;
-    border-radius: var(--radius-full);
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
     margin-left: 0.3rem;
 }
 
@@ -2297,8 +2300,8 @@ body.is-scrolled .site-header::before {
 
 .status-pill {
     display: inline-block;
-    padding: 0.35rem 0.85rem;
-    border-radius: var(--radius-full);
+    padding: 0.35rem 0.95rem;
+    border-radius: 9999px;
     font-size: 0.82rem;
     font-weight: 700;
     font-family: var(--font-mono, monospace);
@@ -2963,6 +2966,7 @@ dialog.modal-dialog::backdrop {
 .close-modal-btn {
     background: transparent;
     border: 1px solid transparent;
+    border-radius: 9999px;
     color: var(--text-muted);
     font-size: 1.65rem;
     line-height: 1;
@@ -2988,23 +2992,25 @@ dialog.modal-dialog::backdrop {
 .customer-auth-tabs {
     display: flex;
     width: 100%;
+    padding: 0.45rem;
+    gap: 0.45rem;
     border-bottom: 1px solid var(--border-subtle);
     background: rgba(0, 0, 0, 0.14);
 }
 
 .cust-tab-btn {
     flex: 1 1 50%;
-    min-height: 48px;
+    min-height: 44px;
     background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
+    border: 1px solid transparent;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
     color: rgba(245, 239, 230, 0.65);
-    padding: 0.85rem 0.75rem;
+    padding: 0.65rem 0.75rem;
     cursor: pointer;
     transition: all var(--transition-fast);
 }
@@ -3014,9 +3020,9 @@ dialog.modal-dialog::backdrop {
 }
 
 .cust-tab-btn.active {
-    color: var(--amber-accent);
-    border-bottom-color: var(--amber-accent);
-    background: rgba(232, 155, 60, 0.08);
+    color: #161915;
+    border-color: var(--amber-accent);
+    background: var(--amber-accent);
 }
 
 .customer-auth-form {
@@ -3066,11 +3072,12 @@ dialog.modal-dialog::backdrop {
     right: 0.25rem;
     top: 50%;
     transform: translateY(-50%);
-    min-height: 38px;
-    min-width: 52px;
-    padding: 0 0.6rem;
+    min-height: 36px;
+    min-width: 56px;
+    padding: 0 0.75rem;
     background: transparent;
     border: 1px solid transparent;
+    border-radius: 9999px;
     color: var(--amber-accent);
     font-family: var(--font-mono);
     font-size: 10.5px;
@@ -3236,11 +3243,12 @@ dialog.modal-dialog::backdrop {
 .cust-track-order-btn {
     background: transparent;
     border: 1px solid var(--border-amber);
+    border-radius: 9999px;
     color: var(--amber-accent);
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
-    padding: 0.35rem 0.65rem;
+    padding: 0.35rem 0.85rem;
     min-height: 34px;
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -3257,8 +3265,8 @@ dialog.modal-dialog::backdrop {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    padding: 0.25rem 0.55rem;
-    border-radius: 0px;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
 }
 .order-status-pill.pending, .cust-order-status-pill.pending { background: #3B2A15; color: #F59E0B; }
 .order-status-pill.preparing, .cust-order-status-pill.preparing { background: #1E293B; color: #38BDF8; }
@@ -3328,8 +3336,8 @@ dialog.modal-dialog::backdrop {
 .payment-radio-label {
     background: var(--bg-secondary);
     border: 1px solid var(--border-card);
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1rem;
+    border-radius: 9999px;
+    padding: 0.75rem 1.15rem;
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -3467,6 +3475,7 @@ dialog.search-overlay::backdrop {
 .close-search-btn {
     background: transparent;
     border: 1px solid transparent;
+    border-radius: 9999px;
     color: var(--text-muted);
     font-size: 1.65rem;
     line-height: 1;
@@ -3493,9 +3502,9 @@ dialog.search-overlay::backdrop {
     background: #161915;
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    padding: 0.45rem 0.8rem;
+    padding: 0.45rem 0.95rem;
     min-height: 36px;
-    border-radius: 0px;
+    border-radius: 9999px;
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -4045,10 +4054,10 @@ dialog.search-overlay::backdrop {
     }
     .pill-signin-btn {
         height: 36px;
-        padding: 0 0.78rem;
+        padding: 0 0.85rem;
         font-size: 10px;
         letter-spacing: 0.1em;
-        border-radius: 9px;
+        border-radius: 9999px;
     }
     .header-container {
         padding: 0.65rem 0.75rem;
@@ -4113,8 +4122,9 @@ dialog.search-overlay::backdrop {
     width: 100%;
     min-height: 44px;
     margin-top: 1.15rem;
-    padding: 0.65rem 1rem;
+    padding: 0.65rem 1.25rem;
     border: 1px solid var(--border-amber);
+    border-radius: 9999px;
     background: rgba(232, 155, 60, 0.08);
     color: var(--amber-accent);
     font-family: var(--font-mono);
