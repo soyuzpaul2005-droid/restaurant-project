@@ -18,6 +18,7 @@ export async function listMenuItems(req, res) {
         category,
         search,
         vegOnly,
+        protein,
         chefSpecial,
         sort = "featured",
         includeUnavailable
@@ -28,8 +29,20 @@ export async function listMenuItems(req, res) {
         filter.isAvailable = true;
     }
 
-    if (vegOnly === "true") {
+    if (vegOnly === "true" || protein === "veg") {
         filter.isVegetarian = true;
+    } else if (protein === "mutton" || protein === "chicken") {
+        const proteinPattern = new RegExp(escapeRegex(protein), "i");
+        filter.$and = [
+            ...(filter.$and || []),
+            {
+                $or: [
+                    { proteinType: protein },
+                    { name: proteinPattern },
+                    { description: proteinPattern }
+                ]
+            }
+        ];
     }
     if (chefSpecial === "true") {
         filter.isChefSpecial = true;

@@ -19,7 +19,11 @@ import {
 
 const MENU_NAME_ALIASES = {
     "chef special kebab (6 pcs)": "Chef Special (6 PCS)",
-    "chef special (6 pcs)": "Chef Special Kebab (6 PCS)"
+    "chef special (6 pcs)": "Chef Special Kebab (6 PCS)",
+    "chicken seekh": "Chicken Seekh Kebab",
+    "chicken seekh kebab": "Chicken Seekh",
+    "mutton seekh": "Mutton Seekh Kebab",
+    "mutton seekh kebab": "Mutton Seekh"
 };
 
 /**

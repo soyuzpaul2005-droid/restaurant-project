@@ -19,635 +19,26 @@
  * - Currency: ₹ INR throughout
  */
 
+import {
+    MENU_CATEGORIES,
+    KJF_MENU_ITEMS,
+    normalizeDishCategory,
+    resolveMenuItemKey,
+    resolveVerifiedProtein
+} from "./menuData.js?v=20261201_menu_3d_roundish";
+
+import {
+    resolveMenuImageUrl,
+    renderDishActionControl,
+    renderCategoryDeck,
+    renderStickyCategoryPills,
+    renderMenuSectionsMarkup,
+    renderCustomModalContent
+} from "./menuComponents.js?v=20261201_menu_3d_roundish";
+
 const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
     ? "/api"
     : (window.location.port === "5173" || window.location.port === "3000" ? "http://localhost:5001/api" : "/api");
-
-// Full Authentic Kathi Junction (KJF) Repertoire from Official Menu
-const KJF_MENU_ITEMS = [
-    // --- KJF SPECIAL ROLLS ---
-    {
-        id: "roll-1",
-        name: "Butter Chicken Roll",
-        categoryName: "KJF Special Rolls",
-        price: 99,
-        description: "Juicy chicken chunks smothered in rich makhani gravy, rolled in a flaky golden paratha with onions and mint dip.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "380 kcal",
-        spiceLevel: "Mild Makhani",
-        pairing: "Kulhad Masala Chai"
-    },
-    {
-        id: "roll-2",
-        name: "Chicken Cheese Roll",
-        categoryName: "KJF Special Rolls",
-        price: 99,
-        description: "Tender spiced chicken loaded with melted creamy cheese and herbs in a crisp grilled roll.",
-        imageUrl: "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "440 kcal",
-        spiceLevel: "Cheesy Mild",
-        pairing: "Cold Drink / Coffee"
-    },
-    {
-        id: "roll-3",
-        name: "Chicken Kali Mirch Roll",
-        categoryName: "KJF Special Rolls",
-        price: 99,
-        description: "Succulent chicken tossed with freshly crushed black peppercorns and roasted coriander seeds.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "360 kcal",
-        spiceLevel: "Black Pepper Zest",
-        pairing: "Lemon Masala Tea"
-    },
-    {
-        id: "roll-4",
-        name: "Tikka Roll",
-        categoryName: "KJF Special Rolls",
-        price: 105,
-        description: "Classic charcoal-roasted chicken tikka wrapped with pickled onions and tangy mint chutney.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "390 kcal",
-        spiceLevel: "Classic Spiced",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "roll-5",
-        name: "Boti Kebab Roll",
-        categoryName: "KJF Special Rolls",
-        price: 105,
-        description: "Bite-sized boneless chicken pieces charred on skewers and wrapped hot in paratha.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "410 kcal",
-        spiceLevel: "Medium Spice",
-        pairing: "Kadak Chai"
-    },
-    {
-        id: "roll-6",
-        name: "Achari Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Tender chicken infused with zesty mustard and pickled panch-phoron street spices.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "370 kcal",
-        spiceLevel: "Tangy & Spicy",
-        pairing: "Lemon Tea"
-    },
-    {
-        id: "roll-7",
-        name: "Malai Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Melt-in-the-mouth chicken marinated in cashew paste, thick cream, and mild green cardamom.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "450 kcal",
-        spiceLevel: "Rich & Mild",
-        pairing: "Filter Coffee"
-    },
-    {
-        id: "roll-8",
-        name: "Hariyali Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Fresh garden mint, cilantro, and green chili marinated chicken roasted over coals.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "360 kcal",
-        spiceLevel: "Herbal Green",
-        pairing: "Green Tea"
-    },
-    {
-        id: "roll-9",
-        name: "Peri Peri Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Fiery African peri-peri tossed spiced chicken with crunchy peppers and garlic mayo.",
-        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "420 kcal",
-        spiceLevel: "Fiery Peri-Peri",
-        pairing: "Chilled Soda"
-    },
-    {
-        id: "roll-10",
-        name: "Dry Chilli Chicken Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Street-style Indo-Chinese chilli chicken tossed with soy, garlic, and sliced capsicums.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "430 kcal",
-        spiceLevel: "Zesty Indo-Chinese",
-        pairing: "Cold Beverage"
-    },
-    {
-        id: "roll-11",
-        name: "Chicken Tikka Taj Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "KJF signature Taj royal spice blend roasted chicken rolled hot on tawa.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "400 kcal",
-        spiceLevel: "Royal Spiced",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "roll-12",
-        name: "Angada Chicken Roll",
-        categoryName: "KJF Special Rolls",
-        price: 110,
-        description: "Deep red tandoori spices and smoked red chilies giving that authentic angada kick.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "390 kcal",
-        spiceLevel: "Extra Hot",
-        pairing: "Sweet Tea"
-    },
-    {
-        id: "roll-13",
-        name: "Afghani Roll",
-        categoryName: "KJF Special Rolls",
-        price: 115,
-        description: "Royal white gravy marinated chicken, butter roasted and wrapped with sliced onions.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "460 kcal",
-        spiceLevel: "Creamy Afghani",
-        pairing: "Darjeeling Tea"
-    },
-    {
-        id: "roll-14",
-        name: "BBQ Roll",
-        categoryName: "KJF Special Rolls",
-        price: 115,
-        description: "Smoky sweet barbecue sauce glazed chicken with crunchy slaw and herbs.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "430 kcal",
-        spiceLevel: "Smoky Sweet",
-        pairing: "Coffee"
-    },
-    {
-        id: "roll-15",
-        name: "Chicken Seekh Roll",
-        categoryName: "KJF Special Rolls",
-        price: 115,
-        description: "Spiced minced chicken seekh kebab fresh off skewers wrapped with green chutney.",
-        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "410 kcal",
-        spiceLevel: "Seekh Spiced",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "roll-16",
-        name: "Chicken Schezwan Roll",
-        categoryName: "KJF Special Rolls",
-        price: 120,
-        description: "Spicy garlic schezwan tossed crispy chicken with spring onions and peppers.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "440 kcal",
-        spiceLevel: "Schezwan Heat",
-        pairing: "Lemon Soda"
-    },
-    {
-        id: "roll-17",
-        name: "Crispy Chicken Roll (Tossed)",
-        categoryName: "KJF Special Rolls",
-        price: 120,
-        description: "Golden fried crunchy chicken fillets tossed in KJF secret seasoning and spicy mayo.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "470 kcal",
-        spiceLevel: "Crispy Crunch",
-        pairing: "Coffee"
-    },
-    {
-        id: "roll-18",
-        name: "Mutton Seekh Roll",
-        categoryName: "KJF Special Rolls",
-        price: 170,
-        description: "Prime minced mutton infused with royal aromatic spices, charcoal grilled and wrapped hot.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "510 kcal",
-        spiceLevel: "Royal Mutton",
-        pairing: "Kadak Masala Chai"
-    },
-    {
-        id: "roll-19",
-        name: "Chicken Tikka Gravy Roll",
-        categoryName: "KJF Special Rolls",
-        price: 180,
-        description: "Overloaded with tandoori chicken tikka simmered in thick spicy tawa gravy.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "540 kcal",
-        spiceLevel: "Rich Gravy",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "roll-20",
-        name: "Chicken Malai Gravy Roll",
-        categoryName: "KJF Special Rolls",
-        price: 190,
-        description: "Decadent cream and cashew nut gravy rolled with tender malai chicken in butter paratha.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "580 kcal",
-        spiceLevel: "Rich Cashew Cream",
-        pairing: "Filter Coffee"
-    },
-    {
-        id: "roll-21",
-        name: "Chicken Afghani Gravy Roll",
-        categoryName: "KJF Special Rolls",
-        price: 200,
-        description: "The grandest roll on the menu — butter-loaded Afghani gravy with succulent charcoal chicken.",
-        imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "620 kcal",
-        spiceLevel: "Royal Afghani",
-        pairing: "Darjeeling Tea"
-    },
-
-    // --- KEBABS & TIKKAS ---
-    {
-        id: "kebab-1",
-        name: "Boti Kebab (10 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 200,
-        description: "10 pieces of bite-sized tender boneless chicken roasted with tandoori spices and lemon juice.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "450 kcal",
-        spiceLevel: "Spiced",
-        pairing: "Mint Chutney & Chai"
-    },
-    {
-        id: "kebab-2",
-        name: "Tikka Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 210,
-        description: "6 pieces of iconic red tandoori chicken tikka charred over burning coals with chaat masala.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "480 kcal",
-        spiceLevel: "Charcoal Hot",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "kebab-3",
-        name: "Achari Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 220,
-        description: "6 pieces of tangy achari spiced chicken tikka with pickled chili flavor and onions.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "470 kcal",
-        spiceLevel: "Pickled Spice",
-        pairing: "Lemon Tea"
-    },
-    {
-        id: "kebab-4",
-        name: "Hariyali Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 220,
-        description: "6 pieces of aromatic green herb chicken kebab infused with fresh mint, coriander and green chilies.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "460 kcal",
-        spiceLevel: "Herbal Mint",
-        pairing: "Green Tea"
-    },
-    {
-        id: "kebab-5",
-        name: "Angada Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 220,
-        description: "6 pieces of intensely roasted angada chicken skewers with crushed dry chilies and mustard oil.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "490 kcal",
-        spiceLevel: "Fiery Tandoor",
-        pairing: "Chilled Soda"
-    },
-    {
-        id: "kebab-6",
-        name: "Malai Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 230,
-        description: "6 pieces of ultra-soft chicken breast marinated in fresh cream, cheese, and crushed white pepper.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "520 kcal",
-        spiceLevel: "Velvet Mild",
-        pairing: "Filter Coffee"
-    },
-    {
-        id: "kebab-7",
-        name: "Chicken Tikka Taj Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 230,
-        description: "6 pieces of Taj signature recipe tandoori chicken kebab seasoned with royal spices.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "500 kcal",
-        spiceLevel: "Taj Spiced",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "kebab-8",
-        name: "Afghani Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 240,
-        description: "6 pieces of succulent chicken roasted in velvety cashew-curd marinade and brushed with melted butter.",
-        imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "550 kcal",
-        spiceLevel: "Rich Afghani",
-        pairing: "Darjeeling Tea"
-    },
-    {
-        id: "kebab-9",
-        name: "Chef Special Kebab (6 PCS)",
-        categoryName: "Kebabs & Tikkas",
-        price: 250,
-        description: "KJF Head Chef's master recipe: 6 pieces of prime chicken with dual-layer spice glaze and roasted garlic.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "560 kcal",
-        spiceLevel: "Chef Signature",
-        pairing: "Kadak Chai"
-    },
-
-    // --- SEEKH KEBAB ---
-    {
-        id: "seekh-1",
-        name: "Chicken Seekh Kebab",
-        categoryName: "Seekh Kebab",
-        price: 200,
-        description: "Spiced minced chicken skewers roasted on tandoor coals, served with lemon wedges and mint dip.",
-        imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "440 kcal",
-        spiceLevel: "Aromatic Spice",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "seekh-2",
-        name: "Mutton Seekh Kebab",
-        categoryName: "Seekh Kebab",
-        price: 260,
-        description: "Juicy minced mutton blended with brown onions, ginger, and royal garam masala, grilled over charcoal.",
-        imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "520 kcal",
-        spiceLevel: "Rich & Meaty",
-        pairing: "Kadak Chai"
-    },
-
-    // --- SHAWARMA ---
-    {
-        id: "shaw-1",
-        name: "Chicken Shawarma Roll",
-        categoryName: "Shawarma",
-        price: 150,
-        description: "Thinly sliced rotisserie chicken marinated in Lebanese spices with garlic toum and pickles in rumali.",
-        imageUrl: "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "450 kcal",
-        spiceLevel: "Garlic Mediterranean",
-        pairing: "Cold Beverage"
-    },
-    {
-        id: "shaw-2",
-        name: "Chicken Shawarma Salad",
-        categoryName: "Shawarma",
-        price: 180,
-        description: "Heaped shredded chicken shawarma over crisp iceberg lettuce, tomatoes, jalapeños, and creamy garlic dressing.",
-        imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: false,
-        calories: "380 kcal",
-        spiceLevel: "Zesty Herb",
-        pairing: "Green Tea"
-    },
-
-    // --- MOMOS & FRIES ---
-    {
-        id: "momo-1",
-        name: "Veg Momo (6 PCS)",
-        categoryName: "Momos & Fries",
-        price: 70,
-        description: "6 pieces of steamed Himalayan dumplings filled with cabbage, carrots, onions, and served with spicy red chili chutney.",
-        imageUrl: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "220 kcal",
-        spiceLevel: "Fiery Dip",
-        pairing: "Masala Chai"
-    },
-    {
-        id: "momo-2",
-        name: "Chicken Momo (6 PCS)",
-        categoryName: "Momos & Fries",
-        price: 90,
-        description: "6 pieces of steamed chicken momos stuffed with spiced minced chicken, coriander, and served with garlic chili dip.",
-        imageUrl: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: false,
-        isChefSpecial: true,
-        calories: "280 kcal",
-        spiceLevel: "Juicy & Spiced",
-        pairing: "Kadak Chai"
-    },
-    {
-        id: "fries-1",
-        name: "French Fries (Classic Salted)",
-        categoryName: "Momos & Fries",
-        price: 90,
-        description: "Golden crispy fried potato fingers tossed in fine sea salt. Served hot with tomato ketchup.",
-        imageUrl: "https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "320 kcal",
-        spiceLevel: "Classic Salted",
-        pairing: "Cold Coffee"
-    },
-    {
-        id: "fries-2",
-        name: "Peri Peri French Fries",
-        categoryName: "Momos & Fries",
-        price: 110,
-        description: "Crispy fries dusted with fiery, zesty peri peri spice mix. 'Happier Vibes!'",
-        imageUrl: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: true,
-        calories: "340 kcal",
-        spiceLevel: "Spicy Peri Peri",
-        pairing: "Lemon Soda"
-    },
-    {
-        id: "fries-3",
-        name: "Cheesy French Fries",
-        categoryName: "Momos & Fries",
-        price: 130,
-        description: "Hot crisp fries smothered in warm, velvety melted cheese sauce and herbs.",
-        imageUrl: "https://images.unsplash.com/photo-1585109649139-366815a0d713?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: true,
-        calories: "420 kcal",
-        spiceLevel: "Cheesy Indulgence",
-        pairing: "Cold Coffee"
-    },
-
-    // --- TEA & COFFEE ---
-    {
-        id: "tea-1",
-        name: "Masala Tea (Milk)",
-        categoryName: "Tea & Coffee",
-        price: 10,
-        description: "Chai Garam! Strong Assam tea boiled with fresh milk, crushed ginger, green cardamom and cinnamon. 'Chaye Bolo, Chaye Chaye!'",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: true,
-        calories: "90 kcal",
-        spiceLevel: "Kadak Aromatic",
-        pairing: "Pairs with Any Roll"
-    },
-    {
-        id: "tea-2",
-        name: "Lemon Masala Tea",
-        categoryName: "Tea & Coffee",
-        price: 10,
-        description: "Hot black tea with freshly squeezed lemon juice, rock salt, and chaat spices.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "45 kcal",
-        spiceLevel: "Tangy Zest",
-        pairing: "Pairs with Kebabs"
-    },
-    {
-        id: "tea-3",
-        name: "Liquor Tea",
-        categoryName: "Tea & Coffee",
-        price: 10,
-        description: "Pure rich black tea liquor with warming tea aroma. No milk, clean taste.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "20 kcal",
-        spiceLevel: "Strong Black",
-        pairing: "Digestif"
-    },
-    {
-        id: "tea-4",
-        name: "Milk Tea (Powder Milk)",
-        categoryName: "Tea & Coffee",
-        price: 10,
-        description: "Classic sweet and comforting road-side style tea brewed with dairy milk powder.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "85 kcal",
-        spiceLevel: "Sweet & Creamy",
-        pairing: "Snack Time"
-    },
-    {
-        id: "tea-5",
-        name: "Darjeeling Tea (Herbal)",
-        categoryName: "Tea & Coffee",
-        price: 15,
-        description: "Delicate and floral single-estate whole leaf Darjeeling tea liquor.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "15 kcal",
-        spiceLevel: "Floral Muscatel",
-        pairing: "Light Moments"
-    },
-    {
-        id: "tea-6",
-        name: "Green Tea (Herbal)",
-        categoryName: "Tea & Coffee",
-        price: 15,
-        description: "Antioxidant-rich steamed whole green tea leaves for a detoxifying, refreshing pause.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: false,
-        calories: "10 kcal",
-        spiceLevel: "Pure Green",
-        pairing: "Health Choice"
-    },
-    {
-        id: "tea-7",
-        name: "Exotic Flavoured Tea (Herbal)",
-        categoryName: "Tea & Coffee",
-        price: 20,
-        description: "Herbal infusion with dried wild flower petals, mint sprigs, and citrus peel.",
-        imageUrl: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: true,
-        calories: "25 kcal",
-        spiceLevel: "Botanical Floral",
-        pairing: "After Dinner"
-    },
-    {
-        id: "coffee-1",
-        name: "Coffee",
-        categoryName: "Tea & Coffee",
-        price: 25,
-        description: "Hot freshly frothed roasted coffee with creamy milk and rich coffee crema.",
-        imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
-        isVegetarian: true,
-        isChefSpecial: true,
-        calories: "110 kcal",
-        spiceLevel: "Roasted Brew",
-        pairing: "Rolls & Fries"
-    }
-];
 
 // KJF Combos Showcase Data
 const KJF_COMBOS = [
@@ -697,9 +88,11 @@ const KJF_COMBOS = [
 const state = {
     menuItems: [...KJF_MENU_ITEMS],
     activeCategory: "all",
+    dietFilter: "all",
     searchQuery: "",
     vegOnly: false,
     sortBy: "featured",
+    customModalQty: 1,
     cart: (() => {
         try {
             const parsed = JSON.parse(localStorage.getItem("kjf_cart") || "[]");
@@ -742,6 +135,12 @@ const state = {
 const elements = {
     menuGrid: document.getElementById("menuGrid"),
     categoryTabs: document.getElementById("categoryTabs"),
+    menuStickyRail: document.getElementById("menuStickyRail"),
+    menuStickyRailWrap: document.getElementById("menuStickyRailWrap"),
+    menuInlineSearch: document.getElementById("menuInlineSearch"),
+    clearMenuSearchBtn: document.getElementById("clearMenuSearchBtn"),
+    dietFilterGroup: document.getElementById("dietFilterGroup"),
+    menuFinalOrderBtn: document.getElementById("menuFinalOrderBtn"),
     vegOnlyFilter: document.getElementById("vegOnlyFilter"),
     sortSelect: document.getElementById("sortSelect"),
     filterStatus: document.getElementById("filterStatus"),
@@ -1348,128 +747,198 @@ window.stepCombo = function (delta) {
 /* ==========================================================================
    4. MENU & DISH CARDS
    ========================================================================== */
-function resolveSafeImageUrl(url) {
-    if (!url || typeof url !== "string") {
-        return "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80";
+function resolveSafeImageUrl(url, categoryName = "KJF Special Rolls") {
+    return resolveMenuImageUrl(url, categoryName);
+}
+
+let menuScrollSpyObserver = null;
+let menuStickySentinelObserver = null;
+let menuSectionScrollLockUntil = 0;
+
+function computeCategoryCounts(items) {
+    const counts = {};
+    for (const cat of MENU_CATEGORIES) {
+        counts[cat.categoryName] = 0;
     }
-    const trimmed = url.trim();
-    if (trimmed.includes("unsplash.com/photos/")) {
-        if (trimmed.includes("HPDhFrGisGQ") || trimmed.includes("rolled-crepes")) {
-            return "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80";
+    for (const item of items) {
+        const catName = normalizeDishCategory(item.categoryName, item.name, item.id);
+        counts[catName] = (counts[catName] || 0) + 1;
+    }
+    return counts;
+}
+
+function setActiveCategoryIndicators(categoryName = "all", syncRailScroll = false) {
+    state.activeCategory = categoryName;
+
+    document.querySelectorAll(".kjf-cat-card, .kjf-rail-pill").forEach((el) => {
+        const isMatch = (el.dataset.category || "") === categoryName;
+        el.classList.toggle("active", isMatch);
+        if (el.classList.contains("kjf-cat-card")) {
+            el.setAttribute("aria-pressed", String(isMatch));
+        } else {
+            el.setAttribute("aria-current", isMatch ? "true" : "false");
+            if (isMatch && syncRailScroll) {
+                el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            }
         }
-        return "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80";
+    });
+}
+
+function renderCategoryNavBars() {
+    const counts = computeCategoryCounts(state.menuItems);
+    if (elements.categoryTabs) {
+        elements.categoryTabs.innerHTML = renderCategoryDeck(MENU_CATEGORIES, counts, state.activeCategory);
     }
-    if (trimmed.includes("drive.google.com")) {
-        return "https://images.unsplash.com/photo-1771268494481-cc301a1b7505?auto=format&fit=crop&w=800&q=80";
+    if (elements.menuStickyRail) {
+        elements.menuStickyRail.innerHTML = renderStickyCategoryPills(MENU_CATEGORIES, counts, state.activeCategory);
     }
-    return trimmed;
+}
+
+function scrollToMenuCategory(targetId, categoryName = "all") {
+    setActiveCategoryIndicators(categoryName, true);
+    menuSectionScrollLockUntil = Date.now() + 850;
+
+    const targetEl = document.getElementById(targetId) || document.getElementById("menuShowcaseTop");
+    if (!targetEl) return;
+
+    const stickyHeight = elements.menuStickyRailWrap ? elements.menuStickyRailWrap.offsetHeight : 58;
+    const headerOffset = (window.innerWidth > 960 ? 74 : 112) + stickyHeight + 14;
+    const rawY = targetEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
+    const targetY = Math.max(0, Math.round(rawY));
+    const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (window.kjfLenis) {
+        window.kjfLenis.scrollTo(targetY, reduceMotion ? { immediate: true, force: true } : {
+            duration: 0.65,
+            easing: (t) => 1 - Math.pow(1 - t, 3)
+        });
+    } else {
+        window.scrollTo({ top: targetY, behavior: reduceMotion ? "instant" : "smooth" });
+    }
+}
+
+function setupMenuScrollSpy() {
+    if (typeof IntersectionObserver !== "function") return;
+
+    if (menuScrollSpyObserver) {
+        menuScrollSpyObserver.disconnect();
+    }
+
+    const sectionEls = document.querySelectorAll(".kjf-category-section[data-category-section]");
+    if (sectionEls.length > 0) {
+        menuScrollSpyObserver = new IntersectionObserver(
+            (entries) => {
+                if (Date.now() < menuSectionScrollLockUntil) return;
+                let topEntry = null;
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    if (!topEntry || entry.boundingClientRect.top < topEntry.boundingClientRect.top) {
+                        topEntry = entry;
+                    }
+                }
+                if (topEntry) {
+                    const catName = topEntry.target.dataset.categorySection;
+                    if (catName && catName !== state.activeCategory) {
+                        setActiveCategoryIndicators(catName, false);
+                    }
+                }
+            },
+            { rootMargin: "-26% 0px -62% 0px", threshold: 0.01 }
+        );
+        sectionEls.forEach((sec) => menuScrollSpyObserver.observe(sec));
+    }
+
+    if (!menuStickySentinelObserver && elements.menuStickyRailWrap) {
+        const heroEl = document.getElementById("menuShowcaseTop");
+        if (heroEl) {
+            menuStickySentinelObserver = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        const isPassed = !entry.isIntersecting && entry.boundingClientRect.top < 120;
+                        elements.menuStickyRailWrap.classList.toggle("is-stuck", isPassed);
+                    }
+                },
+                { threshold: 0 }
+            );
+            menuStickySentinelObserver.observe(heroEl);
+        }
+    }
 }
 
 function renderMenu() {
     let items = [...state.menuItems];
+    const query = state.searchQuery.trim().toLowerCase();
 
-    if (state.activeCategory !== "all") {
-        items = items.filter(item =>
-            (item.categoryName || "").toLowerCase() === state.activeCategory.toLowerCase()
+    if (query) {
+        items = items.filter((item) =>
+            (item.name || "").toLowerCase().includes(query) ||
+            (item.description || "").toLowerCase().includes(query) ||
+            (item.categoryName || "").toLowerCase().includes(query) ||
+            (item.subsection || "").toLowerCase().includes(query)
         );
     }
 
-    if (state.searchQuery.trim()) {
-        const q = state.searchQuery.toLowerCase().trim();
-        items = items.filter(item =>
-            item.name.toLowerCase().includes(q) ||
-            item.description.toLowerCase().includes(q) ||
-            item.categoryName.toLowerCase().includes(q)
-        );
-    }
-
-    if (state.vegOnly) {
-        items = items.filter(item => item.isVegetarian === true);
+    const activeDiet = state.vegOnly ? "veg" : (state.dietFilter || "all");
+    if (activeDiet !== "all") {
+        items = items.filter((item) => resolveVerifiedProtein(item) === activeDiet);
     }
 
     if (state.sortBy === "price-low") {
-        items.sort((a, b) => a.price - b.price);
+        items.sort((a, b) => Number(a.price) - Number(b.price));
     } else if (state.sortBy === "price-high") {
-        items.sort((a, b) => b.price - a.price);
+        items.sort((a, b) => Number(b.price) - Number(a.price));
     } else if (state.sortBy === "name") {
-        items.sort((a, b) => a.name.localeCompare(b.name));
+        items.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
     }
 
-    const isFiltered = state.activeCategory !== "all" || state.searchQuery || state.vegOnly;
-    if (isFiltered) {
-        elements.filterStatus.style.display = "flex";
-        const parts = [];
-        if (state.activeCategory !== "all") parts.push(`"${state.activeCategory}"`);
-        if (state.searchQuery) parts.push(`Query: "${state.searchQuery}"`);
-        if (state.vegOnly) parts.push("Vegetarian only");
-        elements.filterSummary.textContent = parts.join(" &bull; ");
-    } else {
-        elements.filterStatus.style.display = "none";
+    const isFiltered = Boolean(query) || activeDiet !== "all" || state.sortBy !== "featured";
+    if (elements.filterStatus) {
+        if (Boolean(query) || activeDiet !== "all") {
+            elements.filterStatus.style.display = "flex";
+            const parts = [];
+            if (activeDiet !== "all") {
+                const labelMap = { chicken: "Chicken", mutton: "Mutton", veg: "Vegetarian" };
+                parts.push(labelMap[activeDiet] || activeDiet);
+            }
+            if (query) parts.push(`Search: "${state.searchQuery.trim()}"`);
+            parts.push(`${items.length} ${items.length === 1 ? "dish" : "dishes"}`);
+            if (elements.filterSummary) {
+                elements.filterSummary.textContent = parts.join(" • ");
+            }
+        } else {
+            elements.filterStatus.style.display = "none";
+        }
     }
 
-    if (items.length === 0) {
-        elements.menuGrid.innerHTML = `
-            <div style="grid-column: 1/-1; text-align: center; padding: 4.5rem 1rem;">
-                <span style="font-size: 3rem;">🔍</span>
-                <h3 style="font-family: var(--font-serif); margin-top: 1rem; color: var(--gold-bright);">No Matching Rolls Found</h3>
-                <p style="color: var(--text-secondary); max-width: 420px; margin: 0.5rem auto 1.5rem;">
-                    Try resetting filters or searching for Butter Chicken, Tikka, Shawarma or Chai!
-                </p>
-                <button class="btn btn-primary" onclick="window.resetMenuFilters()">Reset All Filters</button>
-            </div>
-        `;
-        return;
+    renderCategoryNavBars();
+    if (elements.menuGrid) {
+        elements.menuGrid.innerHTML = renderMenuSectionsMarkup(
+            MENU_CATEGORIES,
+            items,
+            getDishCartQty,
+            isFiltered
+        );
     }
-
-    elements.menuGrid.innerHTML = items.map((item, idx) => `
-        <article class="dish-card ${item.isAvailable === false ? 'is-out-of-stock' : ''}" data-id="${item.id}" style="--card-stagger: ${Math.min(idx, 15)};">
-            <div class="dish-media">
-                <img src="${resolveSafeImageUrl(item.imageUrl)}" alt="${item.name}" class="dish-img" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80';">
-                <div class="dish-badges">
-                    ${item.isVegetarian ? `<span class="badge-tag badge-veg">🌱 Veg</span>` : `<span class="badge-tag badge-veg" style="background: rgba(226, 109, 92, 0.9);">Non-Veg</span>`}
-                    ${item.isChefSpecial ? `<span class="badge-tag badge-chef">✦ KJF Special</span>` : ''}
-                    ${item.isAvailable === false ? `<span class="badge-tag badge-stock">Out of Stock</span>` : ''}
-                </div>
-                ${item.isAvailable === false ? '' : `
-                <button type="button" class="dish-quick-view-btn" onclick="window.openCustomizationStudio('${item.id}')">
-                    Customize &bull; Add-ons
-                </button>
-                `}
-            </div>
-            <div class="dish-body">
-                <div class="dish-meta-line">
-                    <span class="dish-category-label">${item.categoryName}</span>
-                    <span class="dish-calorie">${item.calories || 'Hot & Fresh'}</span>
-                </div>
-                <h3 class="dish-title">${item.name}</h3>
-                <p class="dish-desc">${item.description}</p>
-                <div class="dish-footer">
-                    <span class="dish-price">₹${item.price}</span>
-                    <div class="dish-btn-group">
-                        ${item.isAvailable === false ? `
-                            <button type="button" class="dish-add-btn" disabled style="opacity: 0.55; cursor: not-allowed; background: #374151; color: #9ca3af; border: none; padding: 0.45rem 0.9rem; border-radius: 6px; font-weight: 600;">
-                                Out of Stock
-                            </button>
-                        ` : `
-                            <button type="button" class="dish-customize-btn" onclick="window.openCustomizationStudio('${item.id}')">
-                                Options
-                            </button>
-                            <span class="dish-action-slot" data-dish-id="${item.id}" data-dish-name="${item.name.replace(/"/g, '&quot;')}">
-                                ${renderDishActionMarkup(item.id, item.name)}
-                            </span>
-                        `}
-                    </div>
-                </div>
-            </div>
-        </article>
-    `).join("");
+    setupMenuScrollSpy();
 }
 
 /* ==========================================================================
-   6. BESPOKE ROLL CUSTOMIZATION STUDIO
+   6. BESPOKE ROLL CUSTOMIZATION STUDIO (REFERENCE 3 ROUNDED SPLIT MODAL)
    ========================================================================== */
+function updateCustomModalPriceDisplay() {
+    const dish = state.customizingItem;
+    if (!dish) return;
+    const addTotal = state.selectedAddons.reduce((s, a) => s + a.price, 0);
+    const qty = Math.max(1, Number(state.customModalQty || 1));
+    const unitPrice = Number(dish.price) + addTotal;
+    const priceEl = document.getElementById("customDishPricePreview");
+    const qtyEl = document.getElementById("customModalQtyValue");
+    if (qtyEl) qtyEl.textContent = String(qty);
+    if (priceEl) priceEl.textContent = `₹${unitPrice * qty}`;
+}
+
 window.openCustomizationStudio = function (itemId) {
-    const dish = state.menuItems.find(i => i.id === itemId);
+    const dish = state.menuItems.find((i) => i.id === itemId);
     if (!dish) return;
     if (dish.isAvailable === false) {
         showToast(`"${dish.name}" is currently out of stock.`, "error");
@@ -1478,7 +947,10 @@ window.openCustomizationStudio = function (itemId) {
 
     state.customizingItem = dish;
     state.selectedAddons = [];
-    state.customSpiceLevel = "Medium Spicy";
+    state.customModalQty = 1;
+    state.customSpiceLevel = dish.categoryName === "Tea & Coffee"
+        ? "Classic House Brew"
+        : "Medium Spicy (KJF Recommended)";
 
     const addons = [
         { id: "egg", name: "Add Double Egg on Paratha", price: 20 },
@@ -1488,54 +960,9 @@ window.openCustomizationStudio = function (itemId) {
         { id: "chai", name: "Pair with Kulhad Masala Chai", price: 10 }
     ];
 
-    elements.customizationModal.innerHTML = `
-        <div class="modal-header">
-            <div>
-                <h1 class="modal-title" id="customDishTitle">${dish.name}</h1>
-                <p class="modal-sub">${dish.categoryName} &bull; Base Price: ₹${dish.price}</p>
-            </div>
-            <button type="button" class="close-modal-btn" onclick="window.closeCustomizationStudio()" aria-label="Close customization dialog">&times;</button>
-        </div>
-
-        <div style="height: 190px; overflow: hidden; border-radius: var(--radius-md); margin-bottom: 1.4rem;">
-            <img src="${dish.imageUrl}" alt="${dish.name}" style="width: 100%; height: 100%; object-fit: cover;">
-        </div>
-
-        <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.2rem;">
-            ${dish.description}
-        </p>
-
-        <div class="form-section-title">1. Choose Spice Level</div>
-        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap;">
-            ${['Mild', 'Medium Spicy (KJF Recommended)', 'Extra Fiery Mirch'].map(lvl => `
-                <button type="button" class="btn btn-outline btn-sm spice-choice-btn ${lvl.includes('Medium') ? 'active' : ''}" style="${lvl.includes('Medium') ? 'background: var(--gold-subtle); border-color: var(--gold-primary);' : ''}" onclick="window.selectSpiceLevel(this, '${lvl}')">
-                    ${lvl}
-                </button>
-            `).join('')}
-        </div>
-
-        <div class="form-section-title">2. Extra Add-ons & Chai Combos</div>
-        <div class="addon-list">
-            ${addons.map(addon => `
-                <div class="addon-card" data-addon-id="${addon.id}" data-price="${addon.price}" onclick="window.toggleAddon(this, '${addon.id}', ${addon.price}, '${addon.name}')">
-                    <div class="addon-info" style="pointer-events: none;">
-                        <input type="checkbox" id="addon_${addon.id}" tabindex="-1">
-                        <span class="addon-name">${addon.name}</span>
-                    </div>
-                    <span class="addon-price">+₹${addon.price}</span>
-                </div>
-            `).join('')}
-        </div>
-
-        <div class="order-final-preview">
-            <span>Item Total with Add-ons:</span>
-            <strong id="customDishPricePreview">₹${dish.price}</strong>
-        </div>
-
-        <button type="button" class="btn btn-primary btn-block" onclick="window.addCustomizedItemToCart()">
-            <span>Add to Basket &bull; Rolls That Rock</span>
-        </button>
-    `;
+    elements.customizationModal.innerHTML = renderCustomModalContent(dish, addons, {
+        qty: state.customModalQty
+    });
 
     openModalDialog(elements.customizationModalBackdrop);
 };
@@ -1543,43 +970,50 @@ window.openCustomizationStudio = function (itemId) {
 window.closeCustomizationStudio = function () {
     closeModalDialog(elements.customizationModalBackdrop);
     state.customizingItem = null;
+    state.customModalQty = 1;
 };
 
 window.selectSpiceLevel = function (btn, level) {
-    document.querySelectorAll(".spice-choice-btn").forEach(b => {
-        b.style.background = "";
-        b.style.borderColor = "";
+    document.querySelectorAll(".spice-choice-btn").forEach((b) => {
+        b.classList.remove("active");
     });
-    btn.style.background = "var(--gold-subtle)";
-    btn.style.borderColor = "var(--gold-primary)";
+    btn.classList.add("active");
     state.customSpiceLevel = level;
+};
+
+window.adjustCustomModalQty = function (delta) {
+    const nextQty = Math.min(20, Math.max(1, (state.customModalQty || 1) + delta));
+    state.customModalQty = nextQty;
+    updateCustomModalPriceDisplay();
 };
 
 window.toggleAddon = function (card, addonId, price, name) {
     const cb = card.querySelector("input[type=checkbox]");
-    cb.checked = !cb.checked;
-    card.classList.toggle("selected", cb.checked);
+    const isChecked = cb ? !cb.checked : !card.classList.contains("selected");
+    if (cb) cb.checked = isChecked;
+    card.classList.toggle("selected", isChecked);
+    card.setAttribute("aria-pressed", String(isChecked));
 
-    if (cb.checked) {
-        state.selectedAddons.push({ id: addonId, name, price });
+    if (isChecked) {
+        if (!state.selectedAddons.some((a) => a.id === addonId)) {
+            state.selectedAddons.push({ id: addonId, name, price });
+        }
     } else {
-        state.selectedAddons = state.selectedAddons.filter(a => a.id !== addonId);
+        state.selectedAddons = state.selectedAddons.filter((a) => a.id !== addonId);
     }
 
-    const dish = state.customizingItem;
-    const addTotal = state.selectedAddons.reduce((s, a) => s + a.price, 0);
-    const finalPrice = dish.price + addTotal;
-    document.getElementById("customDishPricePreview").textContent = `₹${finalPrice}`;
+    updateCustomModalPriceDisplay();
 };
 
 window.addCustomizedItemToCart = function () {
     const dish = state.customizingItem;
     if (!dish) return;
 
+    const qtyToAdd = Math.max(1, Number(state.customModalQty || 1));
     const addTotal = state.selectedAddons.reduce((s, a) => s + a.price, 0);
-    const unitPrice = dish.price + addTotal;
+    const unitPrice = Number(dish.price) + addTotal;
     const customNotes = state.selectedAddons.length > 0
-        ? `[${state.customSpiceLevel}] + ${state.selectedAddons.map(a => a.name.split(' ')[1] || a.name).join(', ')}`
+        ? `[${state.customSpiceLevel}] + ${state.selectedAddons.map((a) => a.name.split(" ")[1] || a.name).join(", ")}`
         : `[${state.customSpiceLevel}]`;
 
     state.cart.push({
@@ -1590,18 +1024,19 @@ window.addCustomizedItemToCart = function () {
         price: unitPrice,
         imageUrl: dish.imageUrl,
         categoryName: dish.categoryName,
-        addons: state.selectedAddons.map(a => a.id),
-        customNotes: customNotes,
-        quantity: 1
+        addons: state.selectedAddons.map((a) => a.id),
+        customNotes,
+        quantity: qtyToAdd
     });
 
     saveCart();
     updateCartUI();
+    syncDishCardActionSlots(dish.id);
     window.closeCustomizationStudio();
-    showToast(`Added custom "${dish.name}" to your basket!`);
+    showToast(`Added ${qtyToAdd}× "${dish.name}" to your basket!`);
 
-    elements.cartCount.classList.add("bump");
-    setTimeout(() => elements.cartCount.classList.remove("bump"), 300);
+    elements.cartCount?.classList.add("bump");
+    setTimeout(() => elements.cartCount?.classList.remove("bump"), 300);
 };
 
 /* ==========================================================================
@@ -1618,22 +1053,8 @@ function getDishCartQty(dishId) {
 
 function renderDishActionMarkup(dishId, dishName = "dish") {
     const qty = getDishCartQty(dishId);
-    const safeName = String(dishName).replace(/"/g, "&quot;");
-    if (qty <= 0) {
-        return `
-            <button type="button" class="dish-add-btn" onclick="window.quickAddToCart('${dishId}')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Add</span>
-            </button>
-        `;
-    }
-    return `
-        <div class="dish-qty-stepper" role="group" aria-label="Quantity for ${safeName}">
-            <button type="button" class="dish-qty-btn dish-qty-dec" onclick="window.adjustDishQtyFromCard('${dishId}', -1)" aria-label="Decrease quantity of ${safeName}">&minus;</button>
-            <span class="dish-qty-count" aria-live="polite">${qty}</span>
-            <button type="button" class="dish-qty-btn dish-qty-inc" onclick="window.adjustDishQtyFromCard('${dishId}', 1)" aria-label="Increase quantity of ${safeName}">+</button>
-        </div>
-    `;
+    const dish = state.menuItems.find((i) => i.id === dishId);
+    return renderDishActionControl(dishId, dishName, qty, dish ? dish.isAvailable !== false : true);
 }
 
 function syncDishCardActionSlots(changedDishId = null) {
@@ -2014,6 +1435,21 @@ async function checkBackendHealth() {
     }
 }
 
+const LEGACY_PLACEHOLDER_PHOTO_IDS = [
+    "photo-1567188040759",
+    "photo-1626700051175",
+    "photo-1544025162",
+    "photo-1626777552726",
+    "photo-1601050690597",
+    "photo-1576107232684",
+    "photo-1576092768241"
+];
+
+function isLegacyPlaceholderPhoto(url = "") {
+    if (!url || typeof url !== "string") return true;
+    return LEGACY_PLACEHOLDER_PHOTO_IDS.some((id) => url.includes(id));
+}
+
 async function syncMenuWithBackend() {
     try {
         const res = await fetch(`${API_BASE}/menu`);
@@ -2023,56 +1459,75 @@ async function syncMenuWithBackend() {
 
         const dbByName = new Map();
         for (const dbItem of data.items) {
-            dbByName.set(dbItem.name.trim().toLowerCase(), dbItem);
+            const rawKey = (dbItem.name || "").trim().toLowerCase();
+            if (rawKey) dbByName.set(rawKey, dbItem);
+            const aliasKey = resolveMenuItemKey(dbItem.name);
+            if (aliasKey && !dbByName.has(aliasKey)) dbByName.set(aliasKey, dbItem);
         }
 
         const matchedNames = new Set();
         const synced = [];
 
         for (const localItem of KJF_MENU_ITEMS) {
-            const key = localItem.name.trim().toLowerCase();
-            const aliasKey = key === "chef special kebab (6 pcs)" ? "chef special (6 pcs)" : key;
-            const dbMatch = dbByName.get(key) || dbByName.get(aliasKey);
+            const exactKey = localItem.name.trim().toLowerCase();
+            const aliasKey = resolveMenuItemKey(localItem.name);
+            const dbMatch = dbByName.get(exactKey) || dbByName.get(aliasKey);
 
             if (dbMatch) {
-                matchedNames.add(dbMatch.name.trim().toLowerCase());
+                matchedNames.add((dbMatch.name || "").trim().toLowerCase());
+                matchedNames.add(resolveMenuItemKey(dbMatch.name));
+                const resolvedImg = dbMatch.imageUrl && !isLegacyPlaceholderPhoto(dbMatch.imageUrl)
+                    ? dbMatch.imageUrl
+                    : localItem.imageUrl;
+
                 synced.push({
                     ...localItem,
                     id: dbMatch.id || dbMatch._id || localItem.id,
                     dbId: dbMatch._id,
                     price: dbMatch.price,
+                    priceConfirmed: typeof dbMatch.priceConfirmed === "boolean"
+                        ? dbMatch.priceConfirmed
+                        : localItem.priceConfirmed,
                     isAvailable: dbMatch.isAvailable !== false,
                     description: dbMatch.description || localItem.description,
-                    imageUrl: dbMatch.imageUrl || localItem.imageUrl
+                    imageUrl: resolvedImg
                 });
+            } else {
+                synced.push({ ...localItem });
             }
         }
 
+        const allowedCategories = new Set(MENU_CATEGORIES.map((c) => c.categoryName));
         for (const dbItem of data.items) {
-            const key = dbItem.name.trim().toLowerCase();
-            if (!matchedNames.has(key)) {
+            const rawKey = (dbItem.name || "").trim().toLowerCase();
+            const aliasKey = resolveMenuItemKey(dbItem.name);
+            if (!matchedNames.has(rawKey) && !matchedNames.has(aliasKey)) {
+                const rawCat = dbItem.categoryName || (dbItem.category && dbItem.category.name) || "KJF Special Rolls";
+                const normalizedCat = normalizeDishCategory(rawCat, dbItem.name, dbItem.id);
+                if (!allowedCategories.has(normalizedCat)) continue;
                 synced.push({
                     id: dbItem.id || dbItem._id,
                     dbId: dbItem._id,
                     name: dbItem.name,
-                    categoryName: dbItem.categoryName || (dbItem.category && dbItem.category.name) || "KJF Special Rolls",
+                    categoryName: normalizedCat,
+                    subsection: dbItem.subsection || (normalizedCat === "KJF Special Rolls" ? "Regular Rolls" : ""),
+                    proteinType: dbItem.proteinType || (dbItem.isVegetarian ? "veg" : undefined),
                     price: dbItem.price,
+                    priceConfirmed: dbItem.priceConfirmed !== false,
                     description: dbItem.description,
-                    imageUrl: dbItem.imageUrl || "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=800&q=80",
+                    imageUrl: dbItem.imageUrl,
                     isVegetarian: Boolean(dbItem.isVegetarian),
                     isChefSpecial: Boolean(dbItem.isChefSpecial),
                     isAvailable: dbItem.isAvailable !== false,
                     calories: dbItem.calories || "Hot & Fresh",
                     spiceLevel: dbItem.spiceLevel || "Classic Spiced",
-                    pairing: dbItem.pairing || "Kulhad Masala Chai"
+                    pairing: dbItem.pairing || "Masala Tea (Milk)"
                 });
             }
         }
 
         if (synced.length > 0) {
             state.menuItems = synced;
-            const countAllEl = document.getElementById("countAll");
-            if (countAllEl) countAllEl.textContent = String(synced.length);
             renderMenu();
         }
     } catch (_) { }
@@ -2124,43 +1579,109 @@ function setupEventListeners() {
     elements.openCartBtn.addEventListener("click", window.openCart);
     elements.closeCartBtn.addEventListener("click", window.closeCart);
 
-    elements.categoryTabs.addEventListener("click", (e) => {
-        const tab = e.target.closest(".cat-tab");
+    elements.categoryTabs?.addEventListener("click", (e) => {
+        const tab = e.target.closest(".kjf-cat-card, .cat-tab");
         if (!tab) return;
-        document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        state.activeCategory = tab.dataset.category;
+        const targetId = tab.dataset.catTarget || "menuShowcaseTop";
+        const catName = tab.dataset.category || "all";
+        scrollToMenuCategory(targetId, catName);
+    });
+
+    elements.menuStickyRail?.addEventListener("click", (e) => {
+        const pill = e.target.closest(".kjf-rail-pill");
+        if (!pill) return;
+        const targetId = pill.dataset.catTarget || "menuShowcaseTop";
+        const catName = pill.dataset.category || "all";
+        scrollToMenuCategory(targetId, catName);
+    });
+
+    elements.dietFilterGroup?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".kjf-filter-pill");
+        if (!btn) return;
+        const diet = btn.dataset.diet || "all";
+        state.dietFilter = diet;
+        state.vegOnly = diet === "veg";
+        if (elements.vegOnlyFilter) elements.vegOnlyFilter.checked = state.vegOnly;
+
+        document.querySelectorAll(".kjf-filter-pill").forEach((pill) => {
+            const active = pill.dataset.diet === diet;
+            pill.classList.toggle("active", active);
+            pill.setAttribute("aria-pressed", String(active));
+        });
         renderMenu();
     });
 
-    elements.vegOnlyFilter.addEventListener("change", (e) => {
+    elements.menuInlineSearch?.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        if (elements.modalSearchInput && elements.modalSearchInput.value !== e.target.value) {
+            elements.modalSearchInput.value = e.target.value;
+        }
+        if (elements.clearMenuSearchBtn) {
+            elements.clearMenuSearchBtn.hidden = !e.target.value.trim();
+        }
+        renderMenu();
+    });
+
+    elements.clearMenuSearchBtn?.addEventListener("click", () => {
+        state.searchQuery = "";
+        if (elements.menuInlineSearch) elements.menuInlineSearch.value = "";
+        if (elements.modalSearchInput) elements.modalSearchInput.value = "";
+        elements.clearMenuSearchBtn.hidden = true;
+        renderMenu();
+        elements.menuInlineSearch?.focus();
+    });
+
+    elements.menuFinalOrderBtn?.addEventListener("click", () => {
+        if (state.cart.length > 0 && typeof window.openCart === "function") {
+            window.openCart();
+        } else {
+            scrollToMenuCategory("cat-rolls", "KJF Special Rolls");
+            showToast("Tap + on any dish below to build your KJF basket!");
+        }
+    });
+
+    elements.vegOnlyFilter?.addEventListener("change", (e) => {
         state.vegOnly = e.target.checked;
+        state.dietFilter = e.target.checked ? "veg" : "all";
+        document.querySelectorAll(".kjf-filter-pill").forEach((pill) => {
+            const active = pill.dataset.diet === state.dietFilter;
+            pill.classList.toggle("active", active);
+            pill.setAttribute("aria-pressed", String(active));
+        });
         renderMenu();
     });
 
-    elements.sortSelect.addEventListener("change", (e) => {
+    elements.sortSelect?.addEventListener("change", (e) => {
         state.sortBy = e.target.value;
         renderMenu();
     });
 
-    elements.clearFiltersBtn.addEventListener("click", window.resetMenuFilters);
+    elements.clearFiltersBtn?.addEventListener("click", window.resetMenuFilters);
 
-    elements.searchTrigger.addEventListener("click", () => {
+    elements.searchTrigger?.addEventListener("click", () => {
         openModalDialog(elements.searchOverlay);
         elements.modalSearchInput?.focus();
     });
-    elements.closeSearchBtn.addEventListener("click", () => {
+    elements.closeSearchBtn?.addEventListener("click", () => {
         closeModalDialog(elements.searchOverlay);
     });
-    elements.modalSearchInput.addEventListener("input", (e) => {
+    elements.modalSearchInput?.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
+        if (elements.menuInlineSearch && elements.menuInlineSearch.value !== e.target.value) {
+            elements.menuInlineSearch.value = e.target.value;
+        }
+        if (elements.clearMenuSearchBtn) {
+            elements.clearMenuSearchBtn.hidden = !e.target.value.trim();
+        }
         renderMenu();
     });
 
     document.querySelectorAll(".quick-tag").forEach(tag => {
         tag.addEventListener("click", () => {
             const term = tag.dataset.search;
-            elements.modalSearchInput.value = term;
+            if (elements.modalSearchInput) elements.modalSearchInput.value = term;
+            if (elements.menuInlineSearch) elements.menuInlineSearch.value = term;
+            if (elements.clearMenuSearchBtn) elements.clearMenuSearchBtn.hidden = !term.trim();
             state.searchQuery = term;
             renderMenu();
             closeModalDialog(elements.searchOverlay);
@@ -2199,14 +1720,15 @@ function setupEventListeners() {
     ].forEach(setupDialogLightDismiss);
 
     document.querySelectorAll("[data-cat-link]").forEach(link => {
-        link.addEventListener("click", () => {
-            const cat = link.dataset.catLink;
-            if (!cat) return;
-            state.activeCategory = cat;
-            document.querySelectorAll(".cat-tab").forEach(t => {
-                t.classList.toggle("active", t.dataset.category === cat);
-            });
-            renderMenu();
+        link.addEventListener("click", (e) => {
+            const rawCat = link.dataset.catLink;
+            if (!rawCat) return;
+            e.preventDefault();
+            const normalizedCat = normalizeDishCategory(rawCat, "", "");
+            const catObj = MENU_CATEGORIES.find((c) => c.categoryName === normalizedCat);
+            if (catObj) {
+                scrollToMenuCategory(`cat-${catObj.id}`, catObj.categoryName);
+            }
         });
     });
 
@@ -2559,12 +2081,20 @@ function setupEventListeners() {
 
 window.resetMenuFilters = function () {
     state.activeCategory = "all";
+    state.dietFilter = "all";
     state.searchQuery = "";
     state.vegOnly = false;
-    elements.vegOnlyFilter.checked = false;
-    elements.modalSearchInput.value = "";
-    document.querySelectorAll(".cat-tab").forEach(tab => {
-        tab.classList.toggle("active", tab.dataset.category === "all");
+    state.sortBy = "featured";
+    if (elements.vegOnlyFilter) elements.vegOnlyFilter.checked = false;
+    if (elements.modalSearchInput) elements.modalSearchInput.value = "";
+    if (elements.menuInlineSearch) elements.menuInlineSearch.value = "";
+    if (elements.clearMenuSearchBtn) elements.clearMenuSearchBtn.hidden = true;
+    if (elements.sortSelect) elements.sortSelect.value = "featured";
+
+    document.querySelectorAll(".kjf-filter-pill").forEach((pill) => {
+        const isAll = pill.dataset.diet === "all";
+        pill.classList.toggle("active", isAll);
+        pill.setAttribute("aria-pressed", String(isAll));
     });
     renderMenu();
 };
@@ -3239,10 +2769,10 @@ function setupRouteTransitions() {
         }
     };
 
-    // Intercept all internal hash links outside the nav dock (hero Explore the Menu CTA, footer links)
+    // Intercept all internal hash links outside the nav dock and menu footer jump links
     document.addEventListener("click", (e) => {
         const link = e.target.closest('a[href^="#"]');
-        if (!link || link.closest("#kjfNavDock")) return;
+        if (!link || link.closest("#kjfNavDock") || link.hasAttribute("data-cat-link")) return;
         const href = link.getAttribute("href");
         if (!href) return;
         e.preventDefault();

@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>KATHI JUNCTION Barasat | Rolls That Rock &bull; KJF</title>
     <meta name="description" content="Kathi Junction Barasat (KJF) at Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125. Authentic Kathi Rolls, Kebabs, Shawarma, Momos & Masala Chai. Call +91 76030 57090.">
-    <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
+    <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261201_pill_buttons">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261201_menu_3d_roundish">
 </head>
 <body>
     <!-- Localized Yellow Ember Click Burst Canvas -->
@@ -193,72 +193,111 @@
     </dialog>
 
     <main>
-        <!-- Authentic Kathi Junction Menu Section -->
-        <section class="menu-section" id="menu">
-            <div class="container">
-                <div class="section-header">
-                    <div class="editorial-label">KJF SIGNATURE REPERTOIRE &bull; SAME SPICE! BIGGER SMILES!</div>
-                    <h2 class="section-title">The Kathi Junction Menu</h2>
-                    <p class="section-desc">Authentic rolls on crisp parathas, tandoori skewers, steaming momos, and spicy street fries. Click any item for egg, cheese, and wrap add-ons!</p>
+        <!-- Redesigned KJF Editorial Charcoal & 3D Roundish Menu Section -->
+        <section class="menu-section kjf-menu-showcase" id="menu" aria-labelledby="menuHeroTitle">
+            <!-- 1. Menu Section Hero Header -->
+            <div class="kjf-menu-hero" id="menuShowcaseTop">
+                <div class="kjf-menu-hero-bg" aria-hidden="true"></div>
+                <div class="kjf-menu-smoke-veil" aria-hidden="true"></div>
+                <div class="container kjf-menu-hero-inner">
+                    <div class="kjf-menu-kicker">
+                        <span class="kjf-amber-rule" aria-hidden="true"></span>
+                        <span>BARASAT &bull; CHARCOAL TAWA &amp; TANDOOR</span>
+                        <span class="kjf-amber-rule" aria-hidden="true"></span>
+                    </div>
+                    <h2 class="kjf-menu-hero-title" id="menuHeroTitle">EXPLORE OUR MENU</h2>
+                    <p class="kjf-menu-hero-sub">&ldquo;From sizzling charcoal kebabs to flavour-packed kathi rolls, discover your next favourite.&rdquo;</p>
+                    <p class="kjf-menu-hero-lead">Hand-marinated over hardwood coal embers, wrapped in crisp flaky tawa parathas, and paired with steaming kadak chai.</p>
                 </div>
+            </div>
 
-                <!-- Category Pills Filter Bar -->
-                <div class="menu-filter-bar">
-                    <div class="category-tabs" id="categoryTabs">
-                        <button class="cat-tab active" data-category="all">
-                            <span>All Offerings</span>
-                            <span class="cat-pill-count" id="countAll">47</span>
-                        </button>
-                        <button class="cat-tab" data-category="KJF Special Rolls">
-                            <span>KJF Special Rolls</span>
-                            <span class="cat-pill-count">21</span>
-                        </button>
-                        <button class="cat-tab" data-category="Kebabs & Tikkas">
-                            <span>Kebabs & Tikkas</span>
-                            <span class="cat-pill-count">9</span>
-                        </button>
-                        <button class="cat-tab" data-category="Seekh Kebab">
-                            <span>Seekh Kebab</span>
-                            <span class="cat-pill-count">2</span>
-                        </button>
-                        <button class="cat-tab" data-category="Shawarma">
-                            <span>Shawarma</span>
-                            <span class="cat-pill-count">2</span>
-                        </button>
-                        <button class="cat-tab" data-category="Momos & Fries">
-                            <span>Momos & Fries</span>
-                            <span class="cat-pill-count">5</span>
-                        </button>
-                        <button class="cat-tab" data-category="Tea & Coffee">
-                            <span>Chai & Coffee</span>
-                            <span class="cat-pill-count">8</span>
-                        </button>
+            <!-- Sticky Category Jump Rail (MWG Scrollspy + State-Aware Sticky) -->
+            <div class="kjf-sticky-rail-wrap" id="menuStickyRailWrap">
+                <div class="container">
+                    <nav class="kjf-sticky-rail" id="menuStickyRail" aria-label="Menu categories quick jump">
+                        <!-- Populated dynamically by app.js -->
+                    </nav>
+                </div>
+            </div>
+
+            <div class="container kjf-menu-container">
+                <!-- 2. Search Bar, Dietary Filters & Sort Controls -->
+                <div class="kjf-menu-controls" role="search" aria-label="Search and filter menu">
+                    <div class="kjf-search-pill-wrap">
+                        <svg class="kjf-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input
+                            type="search"
+                            id="menuInlineSearch"
+                            class="kjf-search-input"
+                            placeholder="Search your favourite food..."
+                            aria-label="Search menu dishes"
+                            autocomplete="off">
+                        <button type="button" id="clearMenuSearchBtn" class="kjf-search-clear-btn" aria-label="Clear search query" hidden>&times;</button>
                     </div>
 
-                    <div class="filter-controls-right">
-                        <label class="filter-chip">
-                            <input type="checkbox" id="vegOnlyFilter">
-                            <span class="chip-label">🌱 Veg Only</span>
-                        </label>
-                        <select class="sort-select" id="sortSelect" aria-label="Sort offerings">
-                            <option value="featured">KJF Best Sellers</option>
-                            <option value="price-low">Price: Low &rarr; High</option>
-                            <option value="price-high">Price: High &rarr; Low</option>
-                            <option value="name">Alphabetical (A &rarr; Z)</option>
-                        </select>
+                    <div class="kjf-controls-right">
+                        <div class="kjf-diet-filters" id="dietFilterGroup" role="group" aria-label="Filter by protein or vegetarian">
+                            <button type="button" class="kjf-filter-pill active" data-diet="all" aria-pressed="true">All Items</button>
+                            <button type="button" class="kjf-filter-pill" data-diet="chicken" aria-pressed="false">Chicken</button>
+                            <button type="button" class="kjf-filter-pill" data-diet="mutton" aria-pressed="false">Mutton</button>
+                            <button type="button" class="kjf-filter-pill" data-diet="veg" aria-pressed="false">Vegetarian</button>
+                        </div>
+
+                        <div class="kjf-sort-wrap">
+                            <label for="sortSelect" class="sr-only">Sort offerings</label>
+                            <select class="kjf-sort-select" id="sortSelect" aria-label="Sort offerings">
+                                <option value="featured">KJF Recommended</option>
+                                <option value="price-low">Price: Low &rarr; High</option>
+                                <option value="price-high">Price: High &rarr; Low</option>
+                                <option value="name">Alphabetical (A &rarr; Z)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Filter Status Banner -->
-                <div class="filter-status-row" id="filterStatus" style="display: none;">
+                <!-- Hidden compatibility checkbox for vegOnly binding -->
+                <input type="checkbox" id="vegOnlyFilter" hidden tabindex="-1" aria-hidden="true">
+
+                <!-- 3. 3D Roundish Category Selector Deck -->
+                <div class="kjf-category-deck-wrap">
+                    <div class="kjf-category-deck" id="categoryTabs" role="region" aria-label="Browse menu categories">
+                        <!-- Populated dynamically by app.js -->
+                    </div>
+                </div>
+
+                <!-- Accessible Filter Status Banner -->
+                <div class="kjf-filter-status" id="filterStatus" role="status" aria-live="polite" style="display: none;">
                     <span>Filtering: <strong id="filterSummary"></strong></span>
-                    <button id="clearFiltersBtn" class="clear-filter-btn">Reset All</button>
+                    <button type="button" id="clearFiltersBtn" class="kjf-reset-chip">Reset Filters &times;</button>
                 </div>
 
-                <!-- Dishes Grid -->
-                <div class="menu-grid" id="menuGrid">
+                <!-- 4-10. Structured Category Sections Container -->
+                <div class="kjf-sections-stack" id="menuGrid">
                     <!-- Populated dynamically by app.js -->
                 </div>
+
+                <!-- 11. Final Ordering CTA Banner -->
+                <aside class="kjf-menu-cta-banner" aria-labelledby="menuCtaHeading">
+                    <div class="kjf-menu-cta-glow" aria-hidden="true"></div>
+                    <div class="kjf-menu-cta-content">
+                        <span class="kjf-menu-cta-eyebrow">HOT OFF THE CHARCOAL TAWA &bull; BARASAT</span>
+                        <h3 class="kjf-menu-cta-heading" id="menuCtaHeading">CRAVING SOMETHING DELICIOUS?</h3>
+                        <p class="kjf-menu-cta-copy">Freshly griddled Kathi Rolls, charcoal Seekh Kebabs, steaming Momos &amp; Kadak Masala Chai ready to order.</p>
+                        <div class="kjf-menu-cta-actions">
+                            <button type="button" class="kjf-cta-primary-btn" id="menuFinalOrderBtn">
+                                <span>ORDER NOW</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </button>
+                            <a href="tel:+917603057090" class="kjf-cta-secondary-btn">Call Kitchen &bull; +91 76030 57090</a>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </section>
 
@@ -624,7 +663,7 @@
     </dialog>
 
     <!-- Bespoke Roll Customization Studio Dialog -->
-    <dialog class="modal-dialog customization-modal" id="customizationModalBackdrop" closedby="any" aria-labelledby="customDishTitle">
+    <dialog class="modal-dialog customization-modal kjf-custom-modal-dialog" id="customizationModalBackdrop" closedby="any" aria-labelledby="customDishTitle">
         <div id="customizationModal">
             <!-- Populated dynamically via app.js -->
         </div>
@@ -939,6 +978,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261201_ember_decorem"></script>
+    <script type="module" src="app.js?v=20261201_menu_3d_roundish"></script>
 </body>
 </html>

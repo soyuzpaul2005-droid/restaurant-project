@@ -64,6 +64,20 @@ const menuItemSchema = new mongoose.Schema(
             type: String,
             trim: true,
             default: "Kulhad Masala Chai"
+        },
+        subsection: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+        proteinType: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+        priceConfirmed: {
+            type: Boolean,
+            default: true
         }
     },
     { timestamps: true }

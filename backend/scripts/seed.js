@@ -502,7 +502,7 @@ const KJF_MENU_ITEMS = [
         categoryName: "Momos & Fries",
         price: 90,
         description: "Golden crispy fried potato fingers tossed in fine sea salt. Served hot with tomato ketchup.",
-        imageUrl: "https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=800&q=80",
+        imageUrl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Plate_of_chips_at_the_Chalet_Cafe%2C_Cowfold%2C_West_Sussex%2C_England.jpg/960px-Plate_of_chips_at_the_Chalet_Cafe%2C_Cowfold%2C_West_Sussex%2C_England.jpg",
         isVegetarian: true,
         isChefSpecial: false,
         calories: "320 kcal",

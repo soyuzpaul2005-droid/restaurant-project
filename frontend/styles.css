@@ -4289,3 +4289,1520 @@ dialog.search-overlay::backdrop {
         display: none;
     }
 }
+
+
+/* ==========================================================================
+   MENU SECTION REDESIGN — EDITORIAL CHARCOAL & 3D ROUNDISH SYSTEM (#menu)
+   Scoped exclusively to #menu and .kjf-custom-modal-dialog so other site
+   sections remain unchanged.
+   ========================================================================== */
+#menu.kjf-menu-showcase {
+    --menu-bg-main: #10100E;
+    --menu-bg-sec: #191713;
+    --menu-bg-card: #201D18;
+    --menu-bg-card-top: #27231D;
+    --menu-text-primary: #F5F0E7;
+    --menu-text-sec: #AAA49A;
+    --menu-accent: #F28A2A;
+    --menu-accent-deep: #D97218;
+    --menu-border: rgba(255, 255, 255, 0.12);
+    --menu-font-display: 'Cormorant Garamond', Georgia, serif;
+    --menu-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    background-color: var(--menu-bg-main);
+    color: var(--menu-text-primary);
+    padding: 0 0 5.5rem;
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Screen-reader only label helper inside menu */
+#menu .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* 1. Menu Hero Header */
+.kjf-menu-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 5.5rem 0 4.25rem;
+    background:
+        radial-gradient(ellipse 75% 65% at 50% 0%, rgba(242, 138, 42, 0.14), transparent 72%),
+        linear-gradient(180deg, #161411 0%, #10100E 100%);
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.kjf-menu-hero-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url("https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1600&q=80");
+    background-size: cover;
+    background-position: center;
+    opacity: 0.14;
+    filter: saturate(0.85) contrast(1.08);
+    pointer-events: none;
+}
+
+.kjf-menu-smoke-veil {
+    position: absolute;
+    inset: -20% -10% 0;
+    background:
+        radial-gradient(circle at 22% 45%, rgba(255, 255, 255, 0.06), transparent 44%),
+        radial-gradient(circle at 78% 30%, rgba(242, 138, 42, 0.08), transparent 46%),
+        radial-gradient(circle at 50% 95%, #10100E 10%, transparent 65%);
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-menu-smoke-veil {
+        animation: kjfMenuSmokeDrift 16s ease-in-out infinite alternate;
+    }
+    @keyframes kjfMenuSmokeDrift {
+        0% { transform: translate3d(-1.5%, 0, 0) scale(1); opacity: 0.72; }
+        100% { transform: translate3d(1.5%, -1.5%, 0) scale(1.04); opacity: 0.95; }
+    }
+}
+
+.kjf-menu-hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.kjf-menu-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--menu-accent);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.kjf-amber-rule {
+    width: 34px;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, var(--menu-accent), transparent);
+}
+
+.kjf-menu-hero-title {
+    font-family: var(--menu-font-display);
+    font-size: clamp(2.55rem, 5.2vw, 4.35rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.06;
+    color: var(--menu-text-primary);
+    margin: 0 0 1rem;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.kjf-menu-hero-sub {
+    font-family: var(--menu-font-display);
+    font-style: italic;
+    font-size: clamp(1.22rem, 2.2vw, 1.58rem);
+    line-height: 1.45;
+    color: #F5F0E7;
+    margin: 0 auto 0.75rem;
+    max-width: 640px;
+}
+
+.kjf-menu-hero-lead {
+    font-family: var(--menu-font-sans);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--menu-text-sec);
+    margin: 0 auto;
+    max-width: 560px;
+}
+
+/* Sticky Category Quick-Jump Rail (MWG Scrollspy + State-Aware Sticky) */
+.kjf-sticky-rail-wrap {
+    position: sticky;
+    top: 74px;
+    z-index: 38;
+    padding: 0.65rem 0;
+    background: linear-gradient(180deg, rgba(16, 16, 14, 0.94) 0%, rgba(16, 16, 14, 0.72) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+@media (max-width: 960px) {
+    .kjf-sticky-rail-wrap {
+        top: 112px;
+    }
+}
+
+.kjf-sticky-rail-wrap.is-stuck {
+    border-bottom-color: rgba(242, 138, 42, 0.24);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.kjf-sticky-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0.35rem 0.45rem;
+    background: var(--menu-bg-sec);
+    border: 1px solid var(--menu-border);
+    border-radius: 9999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.kjf-sticky-rail::-webkit-scrollbar {
+    display: none;
+}
+
+.kjf-rail-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0.4rem 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--menu-text-sec);
+    font-family: var(--menu-font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.kjf-rail-pill span {
+    font-size: 0.72rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--menu-text-primary);
+}
+
+.kjf-rail-pill:hover {
+    color: var(--menu-text-primary);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.kjf-rail-pill:focus-visible {
+    outline: 2px solid var(--menu-accent);
+    outline-offset: 2px;
+}
+
+.kjf-rail-pill.active {
+    background: linear-gradient(135deg, #F89A3F, var(--menu-accent));
+    color: #14120F;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(242, 138, 42, 0.34);
+}
+
+.kjf-rail-pill.active span {
+    background: rgba(16, 16, 14, 0.18);
+    color: #14120F;
+}
+
+/* Main Content Wrapper */
+.kjf-menu-container {
+    padding-top: 2.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.35rem;
+}
+
+/* 2. Search Bar, Protein Filter Pills & Sort Controls */
+.kjf-menu-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: var(--menu-bg-sec);
+    border: 1px solid var(--menu-border);
+    border-radius: 28px;
+    padding: 1.1rem 1.25rem;
+    box-shadow:
+        0 18px 38px -14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 1020px) {
+    .kjf-menu-controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 9999px;
+        padding: 0.7rem 0.9rem 0.7rem 1.15rem;
+    }
+}
+
+.kjf-search-pill-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 280px;
+    background: #13120F;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    padding: 0 1rem;
+    min-height: 46px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kjf-search-pill-wrap:focus-within {
+    border-color: var(--menu-accent);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(242, 138, 42, 0.22);
+}
+
+.kjf-search-icon {
+    color: var(--menu-text-sec);
+    flex-shrink: 0;
+    margin-right: 0.65rem;
+}
+
+.kjf-search-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--menu-text-primary);
+    font-family: var(--menu-font-sans);
+    font-size: 0.92rem;
+    outline: none;
+    padding: 0.55rem 0;
+}
+
+.kjf-search-input::placeholder {
+    color: var(--menu-text-sec);
+}
+
+.kjf-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.kjf-search-clear-btn {
+    border: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--menu-text-primary);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kjf-search-clear-btn:hover {
+    background: var(--menu-accent);
+    color: #14120F;
+}
+
+.kjf-controls-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.kjf-diet-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.kjf-filter-pill {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--menu-border);
+    background: var(--menu-bg-card);
+    color: var(--menu-text-sec);
+    font-family: var(--menu-font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.kjf-filter-pill:hover {
+    color: var(--menu-text-primary);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.kjf-filter-pill.active {
+    background: var(--menu-accent);
+    border-color: var(--menu-accent);
+    color: #14120F;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(242, 138, 42, 0.28);
+}
+
+.kjf-sort-select {
+    min-height: 40px;
+    padding: 0.45rem 1.9rem 0.45rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--menu-border);
+    background-color: var(--menu-bg-card);
+    color: var(--menu-text-primary);
+    font-family: var(--menu-font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kjf-sort-select:focus-visible,
+.kjf-filter-pill:focus-visible {
+    outline: 2px solid var(--menu-accent);
+    outline-offset: 2px;
+}
+
+/* 3. 3D Roundish Category Selector Deck (Ref 1 shape in Ref 2 dark theme) */
+.kjf-category-deck-wrap {
+    width: 100%;
+}
+
+.kjf-category-deck {
+    display: flex;
+    gap: 0.9rem;
+    overflow-x: auto;
+    padding: 0.5rem 0.25rem 1rem;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+}
+
+.kjf-category-deck::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 1120px) {
+    .kjf-category-deck {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        overflow: visible;
+        padding: 0.4rem 0;
+    }
+}
+
+.kjf-cat-card {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 1.05rem 0.7rem 0.95rem;
+    border-radius: 28px;
+    border: 1px solid var(--menu-border);
+    background: linear-gradient(165deg, var(--menu-bg-card-top) 0%, var(--menu-bg-card) 60%, #171410 100%);
+    color: var(--menu-text-primary);
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+    box-shadow:
+        0 16px 32px -12px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease, background 0.26s ease;
+}
+
+@media (min-width: 1120px) {
+    .kjf-cat-card {
+        flex: initial;
+        width: 100%;
+    }
+}
+
+.kjf-cat-card:hover {
+    transform: translate3d(0, -5px, 0);
+    border-color: rgba(242, 138, 42, 0.45);
+    box-shadow:
+        0 22px 38px -12px rgba(0, 0, 0, 0.85),
+        0 0 22px rgba(242, 138, 42, 0.14);
+}
+
+.kjf-cat-orb-wrap {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    padding: 3px;
+    background: radial-gradient(circle at 30% 25%, #3C352B, #14120F);
+    box-shadow:
+        0 10px 18px rgba(0, 0, 0, 0.6),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+}
+
+.kjf-cat-orb-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+.kjf-cat-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.kjf-cat-name {
+    font-family: var(--menu-font-sans);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.kjf-cat-count {
+    font-family: var(--menu-font-sans);
+    font-size: 0.7rem;
+    color: var(--menu-text-sec);
+}
+
+.kjf-cat-chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--menu-accent);
+    color: #14120F;
+    box-shadow: 0 4px 12px rgba(242, 138, 42, 0.32);
+    transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.kjf-cat-card:hover .kjf-cat-chevron {
+    transform: scale(1.08);
+}
+
+.kjf-cat-card.active {
+    background: linear-gradient(165deg, #F89B43 0%, #F28A2A 62%, #D46C14 100%);
+    border-color: rgba(255, 224, 189, 0.45);
+    color: #14120F;
+    box-shadow:
+        0 18px 36px -10px rgba(242, 138, 42, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.kjf-cat-card.active .kjf-cat-count {
+    color: rgba(20, 18, 15, 0.78);
+    font-weight: 600;
+}
+
+.kjf-cat-card.active .kjf-cat-chevron {
+    background: #FFFFFF;
+    color: var(--menu-accent-deep);
+}
+
+/* Filter Status Row */
+.kjf-filter-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    background: rgba(242, 138, 42, 0.12);
+    border: 1px solid rgba(242, 138, 42, 0.32);
+    border-radius: 9999px;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.86rem;
+    color: var(--menu-text-primary);
+}
+
+.kjf-reset-chip {
+    border: 0;
+    border-radius: 9999px;
+    background: var(--menu-accent);
+    color: #14120F;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.95rem;
+    cursor: pointer;
+}
+
+/* 4-10. Structured Category Section Bands */
+#menuGrid.kjf-sections-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.kjf-category-section {
+    background: var(--menu-bg-sec);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    padding: 2.35rem 1.65rem;
+    box-shadow:
+        0 20px 44px -18px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    scroll-margin-top: 148px;
+}
+
+@media (max-width: 960px) {
+    .kjf-category-section {
+        border-radius: 26px;
+        padding: 1.65rem 1.05rem;
+        scroll-margin-top: 176px;
+    }
+}
+
+.kjf-category-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-bottom: 1.65rem;
+    margin-bottom: 1.85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kjf-category-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--menu-accent);
+    text-transform: uppercase;
+}
+
+.kjf-category-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+}
+
+.kjf-category-title {
+    font-family: var(--menu-font-display);
+    font-size: clamp(1.95rem, 3.2vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--menu-text-primary);
+    line-height: 1.1;
+    margin: 0;
+}
+
+.kjf-category-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.28rem 0.85rem;
+    background: rgba(242, 138, 42, 0.14);
+    border: 1px solid rgba(242, 138, 42, 0.35);
+    color: var(--menu-accent);
+    font-family: var(--menu-font-sans);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.kjf-category-desc {
+    color: var(--menu-text-sec);
+    font-size: 0.94rem;
+    line-height: 1.55;
+    max-width: 680px;
+    margin: 0.15rem 0 0;
+}
+
+.kjf-category-notice {
+    display: inline-block;
+    margin: 0.55rem 0 0;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--menu-border);
+    color: #E8C7A0;
+    font-size: 0.78rem;
+}
+
+/* Subsections inside KJF Special Rolls */
+.kjf-subsection + .kjf-subsection {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.kjf-subsection-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.45rem;
+}
+
+.kjf-subsection-title {
+    font-family: var(--menu-font-display);
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    font-weight: 600;
+    color: var(--menu-text-primary);
+    margin: 0;
+}
+
+.kjf-subsection-sub {
+    font-size: 0.85rem;
+    color: var(--menu-text-sec);
+    margin: 0.2rem 0 0;
+}
+
+.kjf-subsection-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.85rem;
+    border-radius: 9999px;
+    background: var(--menu-bg-card);
+    border: 1px solid var(--menu-border);
+    color: var(--menu-text-sec);
+}
+
+/* Dish Grid */
+.kjf-dish-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+}
+
+@media (min-width: 600px) {
+    .kjf-dish-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 920px) {
+    .kjf-dish-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1220px) {
+    .kjf-dish-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* 3D Elevated Roundish Dish Card (Ref 1 + Ref 2 dark ceramic platter style) */
+.kjf-dish-card {
+    background: linear-gradient(165deg, var(--menu-bg-card-top) 0%, var(--menu-bg-card) 58%, #181612 100%);
+    border: 1px solid var(--menu-border);
+    border-radius: 26px;
+    padding: 1.15rem 1.15rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    contain: layout style;
+    box-shadow:
+        0 18px 36px -14px rgba(0, 0, 0, 0.75),
+        0 6px 14px -6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-dish-card:hover {
+        transform: translate3d(0, -6px, 0);
+        border-color: rgba(242, 138, 42, 0.42);
+        box-shadow:
+            0 24px 44px -12px rgba(0, 0, 0, 0.85),
+            0 0 26px rgba(242, 138, 42, 0.14),
+            inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+}
+
+.kjf-card-top-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-height: 24px;
+    margin-bottom: 0.35rem;
+    z-index: 2;
+}
+
+.kjf-diet-pill,
+.kjf-special-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.62rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.kjf-diet-pill {
+    background: rgba(16, 16, 14, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--menu-text-primary);
+}
+
+.kjf-diet-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.kjf-diet-pill.is-veg .kjf-diet-dot {
+    background: #34D399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+}
+
+.kjf-diet-pill.is-chicken .kjf-diet-dot {
+    background: #F28A2A;
+    box-shadow: 0 0 8px rgba(242, 138, 42, 0.65);
+}
+
+.kjf-diet-pill.is-mutton .kjf-diet-dot {
+    background: #FB7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.65);
+}
+
+.kjf-special-pill {
+    background: rgba(242, 138, 42, 0.18);
+    border: 1px solid rgba(242, 138, 42, 0.45);
+    color: #FFB670;
+    margin-left: auto;
+}
+
+/* Circular 3D Ceramic Platter Showcase */
+.kjf-plate-trigger {
+    border: 0;
+    background: transparent;
+    padding: 0.35rem 0 0.85rem;
+    margin: 0 auto;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.kjf-plate-rim {
+    width: 158px;
+    height: 158px;
+    border-radius: 50%;
+    padding: 7px;
+    background: radial-gradient(circle at 28% 24%, #3D372E 0%, #1C1915 62%, #110F0D 100%);
+    box-shadow:
+        0 18px 32px rgba(0, 0, 0, 0.82),
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 2px 4px rgba(255, 255, 255, 0.16),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.85);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-dish-card:hover .kjf-plate-rim {
+        transform: scale(1.04) translateY(-2px);
+    }
+}
+
+.kjf-plate-well {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #14120F;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.kjf-plate-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-dish-card:hover .kjf-plate-img {
+        transform: scale(1.07);
+    }
+}
+
+.kjf-dish-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.kjf-dish-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--menu-text-sec);
+    margin-bottom: 0.35rem;
+}
+
+.kjf-customize-link {
+    border: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--menu-accent);
+    font-family: var(--menu-font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.16rem 0.55rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.kjf-customize-link:hover {
+    background: var(--menu-accent);
+    color: #14120F;
+}
+
+.kjf-dish-title {
+    margin: 0 0 0.4rem;
+    font-family: var(--menu-font-sans);
+    font-size: 1.04rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--menu-text-primary);
+}
+
+.kjf-title-btn {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kjf-title-btn:hover {
+    color: var(--menu-accent);
+}
+
+.kjf-dish-desc {
+    font-family: var(--menu-font-sans);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--menu-text-sec);
+    margin: 0 0 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1 1 auto;
+}
+
+.kjf-dish-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-top: 0.78rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kjf-price-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.kjf-dish-price {
+    font-family: var(--menu-font-sans);
+    font-size: 1.22rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--menu-text-primary);
+    line-height: 1.1;
+}
+
+.kjf-price-star {
+    color: var(--menu-accent);
+    margin-left: 2px;
+}
+
+.kjf-dish-kcal {
+    font-size: 0.7rem;
+    color: var(--menu-text-sec);
+}
+
+.kjf-price-pending-pill {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--menu-accent);
+    background: rgba(242, 138, 42, 0.14);
+    border: 1px solid rgba(242, 138, 42, 0.3);
+    border-radius: 9999px;
+    padding: 0.1rem 0.45rem;
+    width: fit-content;
+}
+
+/* Circular Add (+) FAB & Rounded Stepper Pill */
+.kjf-plus-fab {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(145deg, #FA9C42, var(--menu-accent));
+    color: #14120F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+        0 8px 18px rgba(242, 138, 42, 0.36),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.kjf-plus-fab:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 24px rgba(242, 138, 42, 0.5);
+}
+
+.kjf-plus-fab:active {
+    transform: scale(0.95);
+}
+
+.kjf-qty-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 42px;
+    padding: 0.2rem 0.35rem;
+    border-radius: 9999px;
+    background: #14120F;
+    border: 1px solid rgba(242, 138, 42, 0.55);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.kjf-qty-pill .dish-qty-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--menu-bg-card);
+    color: var(--menu-text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.kjf-qty-pill .dish-qty-inc {
+    background: var(--menu-accent);
+    color: #14120F;
+}
+
+.kjf-qty-pill .dish-qty-count {
+    min-width: 20px;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--menu-text-primary);
+}
+
+.kjf-sold-out-pill {
+    border-radius: 9999px;
+    padding: 0.38rem 0.85rem;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--menu-text-sec);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+/* Empty State */
+.kjf-empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+    border-radius: 28px;
+    background: var(--menu-bg-sec);
+    border: 1px solid var(--menu-border);
+}
+
+.kjf-empty-orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    background: var(--menu-bg-card);
+    border: 1px solid var(--menu-border);
+}
+
+.kjf-empty-title {
+    font-family: var(--menu-font-display);
+    font-size: 1.85rem;
+    color: var(--menu-text-primary);
+    margin: 0 0 0.5rem;
+}
+
+.kjf-empty-desc {
+    color: var(--menu-text-sec);
+    max-width: 460px;
+    margin: 0 auto 1.5rem;
+    font-size: 0.92rem;
+}
+
+.kjf-pill-cta-btn {
+    border: 0;
+    border-radius: 9999px;
+    padding: 0.75rem 1.65rem;
+    background: var(--menu-accent);
+    color: #14120F;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* 11. Final Ordering CTA Banner */
+.kjf-menu-cta-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+    background: linear-gradient(145deg, #24201A 0%, #191713 55%, #12110E 100%);
+    border: 1px solid rgba(242, 138, 42, 0.28);
+    padding: 3.25rem 2rem;
+    text-align: center;
+    box-shadow:
+        0 26px 56px -18px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.kjf-menu-cta-glow {
+    position: absolute;
+    inset: -30% auto auto 50%;
+    transform: translateX(-50%);
+    width: min(620px, 90%);
+    height: 260px;
+    background: radial-gradient(ellipse at center, rgba(242, 138, 42, 0.2), transparent 72%);
+    pointer-events: none;
+}
+
+.kjf-menu-cta-content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.kjf-menu-cta-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--menu-accent);
+    display: block;
+    margin-bottom: 0.65rem;
+}
+
+.kjf-menu-cta-heading {
+    font-family: var(--menu-font-display);
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--menu-text-primary);
+    margin: 0 0 0.7rem;
+    line-height: 1.08;
+}
+
+.kjf-menu-cta-copy {
+    color: var(--menu-text-sec);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0 0 1.8rem;
+}
+
+.kjf-menu-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+}
+
+.kjf-cta-primary-btn {
+    border: 0;
+    border-radius: 9999px;
+    min-height: 50px;
+    padding: 0.8rem 2rem;
+    background: linear-gradient(135deg, #F99D44, var(--menu-accent));
+    color: #14120F;
+    font-family: var(--menu-font-sans);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    cursor: pointer;
+    box-shadow: 0 12px 26px rgba(242, 138, 42, 0.38);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.kjf-cta-primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(242, 138, 42, 0.48);
+}
+
+.kjf-cta-secondary-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+    min-height: 50px;
+    padding: 0.8rem 1.6rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--menu-text-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.kjf-cta-secondary-btn:hover {
+    border-color: var(--menu-accent);
+    background: rgba(242, 138, 42, 0.1);
+}
+
+/* Reference 3 Split-Pane 3D Quick-View & Customization Modal */
+dialog.modal-dialog.kjf-custom-modal-dialog {
+    background: #201D18;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 28px;
+    width: min(820px, calc(100dvw - 1.5rem));
+    max-width: min(820px, calc(100dvw - 1.5rem));
+    padding: 0;
+    overflow-y: auto;
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.85);
+}
+
+.kjf-custom-modal-shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+    .kjf-custom-modal-shell {
+        grid-template-columns: 320px 1fr;
+    }
+}
+
+.kjf-custom-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 5;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    margin: 0;
+    border-radius: 50%;
+    background: rgba(16, 16, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #F5F0E7;
+}
+
+.kjf-custom-visual-pane {
+    position: relative;
+    background: radial-gradient(circle at 50% 42%, #29241D 0%, #191713 78%);
+    padding: 2.2rem 1.4rem 1.65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 720px) {
+    .kjf-custom-visual-pane {
+        border-bottom: 0;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+}
+
+.kjf-custom-plate-glow {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 138, 42, 0.2), transparent 70%);
+    pointer-events: none;
+}
+
+.kjf-custom-plate-frame {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    padding: 10px;
+    background: radial-gradient(circle at 30% 25%, #3B352C, #14120F);
+    box-shadow:
+        0 24px 44px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.16);
+}
+
+.kjf-custom-plate-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+.kjf-custom-meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.kjf-custom-meta-chip {
+    padding: 0.24rem 0.65rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.72rem;
+    color: #AAA49A;
+}
+
+.kjf-custom-details-pane {
+    padding: 2rem 1.75rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.kjf-custom-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #F28A2A;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+}
+
+.kjf-custom-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(1.65rem, 2.5vw, 2.05rem);
+    font-weight: 600;
+    color: #F5F0E7;
+    margin: 0 0 0.5rem;
+    padding-right: 2.2rem;
+    line-height: 1.15;
+}
+
+.kjf-custom-desc {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #AAA49A;
+    margin: 0 0 1.1rem;
+}
+
+.kjf-custom-price-warn {
+    font-size: 0.76rem;
+    color: #F8B064;
+    background: rgba(242, 138, 42, 0.12);
+    border: 1px solid rgba(242, 138, 42, 0.3);
+    border-radius: 9999px;
+    padding: 0.32rem 0.8rem;
+    margin: 0 0 1rem;
+    width: fit-content;
+}
+
+.kjf-custom-section-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #F5F0E7;
+    text-transform: uppercase;
+    margin: 0.5rem 0 0.55rem;
+}
+
+.kjf-custom-spice-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.kjf-custom-spice-pill {
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #191713;
+    color: #AAA49A;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.kjf-custom-spice-pill.active {
+    background: rgba(242, 138, 42, 0.18);
+    border-color: #F28A2A;
+    color: #F5F0E7;
+}
+
+.kjf-custom-addon-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.4rem;
+}
+
+.kjf-custom-addon-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.65rem 0.95rem;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #191713;
+    color: #F5F0E7;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.kjf-custom-addon-pill.selected {
+    border-color: #F28A2A;
+    background: rgba(242, 138, 42, 0.14);
+}
+
+.kjf-custom-radio-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    display: inline-block;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.kjf-custom-addon-pill.selected .kjf-custom-radio-dot {
+    border-color: #F28A2A;
+    background: #F28A2A;
+}
+
+.kjf-custom-bottom-bar {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.kjf-modal-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.45rem;
+    border-radius: 9999px;
+    background: #14120F;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.kjf-modal-step-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: #201D18;
+    color: #F5F0E7;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kjf-modal-step-val {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 800;
+    color: #F5F0E7;
+}
+
+.kjf-modal-add-cta {
+    flex: 1 1 200px;
+    min-height: 48px;
+    padding: 0.7rem 1.35rem;
+    border-radius: 9999px;
+    border: 0;
+    background: linear-gradient(135deg, #F99D44, #F28A2A);
+    color: #14120F;
+    font-size: 0.92rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(242, 138, 42, 0.38);
+}
+
+.kjf-modal-add-cta:hover {
+    filter: brightness(1.06);
+}
+
+@media (max-width: 600px) {
+    .kjf-menu-hero {
+        padding: 3.6rem 0 2.8rem;
+    }
+    .kjf-menu-controls {
+        padding: 0.9rem;
+        border-radius: 22px;
+    }
+    .kjf-controls-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .kjf-plate-rim {
+        width: 142px;
+        height: 142px;
+    }
+    .kjf-menu-cta-banner {
+        padding: 2.3rem 1.25rem;
+        border-radius: 24px;
+    }
+    .kjf-custom-details-pane {
+        padding: 1.45rem 1.2rem 1.4rem;
+    }
+    .kjf-custom-plate-frame {
+        width: 168px;
+        height: 168px;
+    }
+}
