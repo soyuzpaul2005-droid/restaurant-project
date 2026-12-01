@@ -2700,6 +2700,7 @@ function setupSmoothScrollTransitions() {
 
 function updateCustomerUI() {
     const isLogged = Boolean(state.customerToken && state.customerUser);
+    const labelEl = document.getElementById("customerTriggerLabel");
 
     if (elements.customerIconTrigger) {
         elements.customerIconTrigger.classList.toggle("logged-in", isLogged);
@@ -2708,6 +2709,15 @@ function updateCustomerUI() {
             "aria-label",
             isLogged ? `Customer Account (${state.customerUser.name})` : "Sign In or View Account"
         );
+    }
+
+    if (labelEl) {
+        if (isLogged) {
+            const firstName = String(state.customerUser.name || "Account").trim().split(/\s+/)[0];
+            labelEl.textContent = (firstName.slice(0, 10) || "ACCOUNT").toUpperCase();
+        } else {
+            labelEl.textContent = "SIGN IN";
+        }
     }
 
     // Prefill checkout inputs if customer is logged in
@@ -3058,202 +3068,250 @@ async function verifyCustomerTokenOnBoot() {
     }
 }
 
-const ROLL_EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
-
 /**
- * Determines whether a pointer entered or exited closer to the top or bottom edge.
+ * Configures the Apple iOS 26 / macOS "Liquid Glass" floating dock navbar with
+ * spring physics (stiffness: 380, damping: 32, mass: 0.85), velocity-linked
+ * viscous pill deformation (scaleX -> 1.18, scaleY -> 0.94), pointer compression
+ * (0.96), SVG refraction pulse, and scroll-synchronized active tab indicator.
  */
-function detectCursorVerticalEdge(element, clientY) {
-    const rect = element.getBoundingClientRect();
-    const midpoint = rect.top + rect.height / 2;
-    return clientY <= midpoint ? "top" : "bottom";
-}
+function setupLiquidGlassNavbar() {
+    const dock = document.getElementById("liquidGlassDock");
+    const pill = document.getElementById("liquidPillIndicator");
+    const sweep = document.getElementById("liquidGlassSweep");
+    const displace = document.getElementById("kjfLiquidDisplace");
+    const brandHomeLink = document.getElementById("brandHomeLink");
+    if (!dock || !pill) return;
 
-/**
- * Attaches GPU-composited directional roll-on hover animations (60fps translate3d)
- * to vertical navigation items on desktop pointers without forced reflows.
- */
-function setupDirectionalRollItems(root) {
-    if (!root) return;
-    const fineHover = typeof matchMedia === "function" && matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fineHover || reduceMotion) return;
+    const tabs = Array.from(dock.querySelectorAll(".liquid-tab-link"));
+    if (!tabs.length) return;
 
-    root.querySelectorAll(".roll-nav-item").forEach((item) => {
-        const pillBg = item.querySelector(".roll-pill-bg");
-        const textTrack = item.querySelector(".roll-text-track");
-        if (!pillBg || !textTrack || typeof pillBg.animate !== "function") return;
+    const STIFFNESS = 380;
+    const DAMPING = 32;
+    const MASS = 0.85;
 
-        let pillAnim = null;
-        let trackAnim = null;
+    let activeSection = tabs.find((t) => t.classList.contains("is-active"))?.dataset.navSection || tabs[0].dataset.navSection;
+    let manualLockUntil = 0;
 
-        item.addEventListener("mouseenter", (e) => {
-            const edge = detectCursorVerticalEdge(item, e.clientY);
-            if (pillAnim) pillAnim.cancel();
-            if (trackAnim) trackAnim.cancel();
+    let curX = 0;
+    let curW = 78;
+    let targetX = 0;
+    let targetW = 78;
+    let velX = 0;
+    let velW = 0;
+    let curPress = 1;
+    let targetPress = 1;
+    let rafId = null;
+    let lastTime = 0;
+    let initialized = false;
 
-            // Enter from top -> roll downward; enter from bottom -> roll upward
-            const pillStartY = edge === "top" ? "-104%" : "104%";
-            const textEndY = edge === "top" ? "100%" : "-100%";
+    const prefersReducedMotion = () =>
+        typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-            pillBg.style.opacity = "1";
-            pillAnim = pillBg.animate(
-                [
-                    { transform: `translate3d(0, ${pillStartY}, 0)`, opacity: 1 },
-                    { transform: "translate3d(0, 0, 0)", opacity: 1 }
-                ],
-                { duration: 420, easing: ROLL_EASING, fill: "forwards" }
-            );
-            pillAnim.finished.catch(() => {});
+    const renderPillTransform = (x, w, sx, sy) => {
+        pill.style.width = `${w.toFixed(2)}px`;
+        pill.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
+    };
 
-            trackAnim = textTrack.animate(
-                [
-                    { transform: "translate3d(0, 0, 0)" },
-                    { transform: `translate3d(0, ${textEndY}, 0)` }
-                ],
-                { duration: 460, easing: ROLL_EASING, fill: "forwards" }
-            );
-            trackAnim.finished.catch(() => {});
-        });
+    const setDisplacement = (scaleValue) => {
+        if (displace) {
+            displace.setAttribute("scale", scaleValue.toFixed(2));
+        }
+    };
 
-        item.addEventListener("mouseleave", (e) => {
-            const edge = detectCursorVerticalEdge(item, e.clientY);
-            if (pillAnim) pillAnim.cancel();
-            if (trackAnim) trackAnim.cancel();
+    const triggerRimSweep = () => {
+        if (!sweep || prefersReducedMotion()) return;
+        sweep.classList.remove("is-sweeping");
+        void sweep.offsetWidth;
+        sweep.classList.add("is-sweeping");
+    };
 
-            // Exit through bottom -> sweep downward; exit through top -> sweep upward
-            const pillEndY = edge === "top" ? "-104%" : "104%";
-            const textEndY = edge === "top" ? "-100%" : "100%";
+    const tickSpring = (now) => {
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
 
-            const currentExitPill = pillBg.animate(
-                [{ transform: `translate3d(0, ${pillEndY}, 0)`, opacity: 1 }],
-                { duration: 360, easing: ROLL_EASING, fill: "forwards" }
-            );
-            pillAnim = currentExitPill;
-            currentExitPill.finished
-                .then(() => {
-                    if (pillAnim === currentExitPill) {
-                        pillBg.style.opacity = "0";
-                    }
-                })
-                .catch(() => {});
+        const subSteps = dt > 0.012 ? 2 : 1;
+        const stepDt = dt / subSteps;
 
-            const currentExitTrack = textTrack.animate(
-                [
-                    { transform: "translate3d(0, 0, 0)" },
-                    { transform: `translate3d(0, ${textEndY}, 0)` }
-                ],
-                { duration: 420, easing: ROLL_EASING, fill: "forwards" }
-            );
-            trackAnim = currentExitTrack;
-            currentExitTrack.finished
-                .then(() => {
-                    if (trackAnim === currentExitTrack) {
-                        currentExitTrack.cancel();
-                    }
-                })
-                .catch(() => {});
-        });
-    });
-}
+        for (let i = 0; i < subSteps; i++) {
+            const forceX = -STIFFNESS * (curX - targetX) - DAMPING * velX;
+            velX += (forceX / MASS) * stepDt;
+            curX += velX * stepDt;
 
-/**
- * Syncs the active indicator dot in the navigation card with scroll position and clicks.
- */
-function setupActiveSectionObserver(navItems, panel) {
-    if (!navItems.length) return;
+            const forceW = -STIFFNESS * (curW - targetW) - DAMPING * velW;
+            velW += (forceW / MASS) * stepDt;
+            curW += velW * stepDt;
+        }
 
-    const setActiveItem = (targetId) => {
-        navItems.forEach((link) => {
-            const match = link.dataset.navSection === targetId;
+        curPress += (targetPress - curPress) * Math.min(1, dt * 26);
+
+        // Dynamic mid-flight viscous liquid stretch (scaleX up to 1.18, scaleY down to 0.94)
+        const velocityRatio = Math.min(1, Math.abs(velX) / 1150);
+        const scaleX = (1 + velocityRatio * 0.18) * curPress;
+        const scaleY = (1 - velocityRatio * 0.06) * curPress;
+
+        renderPillTransform(curX, curW, scaleX, scaleY);
+        setDisplacement(velocityRatio * 6.5);
+
+        const settled =
+            Math.abs(curX - targetX) < 0.08 &&
+            Math.abs(curW - targetW) < 0.08 &&
+            Math.abs(velX) < 0.4 &&
+            Math.abs(velW) < 0.4 &&
+            Math.abs(curPress - targetPress) < 0.003;
+
+        if (settled) {
+            curX = targetX;
+            curW = targetW;
+            velX = 0;
+            velW = 0;
+            curPress = targetPress;
+            renderPillTransform(curX, curW, curPress, curPress);
+            setDisplacement(0);
+            rafId = null;
+            return;
+        }
+
+        rafId = requestAnimationFrame(tickSpring);
+    };
+
+    const ensureSpringRunning = () => {
+        if (rafId !== null) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tickSpring);
+    };
+
+    const measureTargetForTab = (tabEl, immediate = false) => {
+        if (!tabEl) return;
+        const nextX = tabEl.offsetLeft;
+        const nextW = tabEl.offsetWidth;
+        if (nextW <= 0) return;
+
+        targetX = nextX;
+        targetW = nextW;
+
+        if (!initialized || immediate || prefersReducedMotion()) {
+            initialized = true;
+            curX = targetX;
+            curW = targetW;
+            velX = 0;
+            velW = 0;
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            renderPillTransform(curX, curW, targetPress, targetPress);
+            setDisplacement(0);
+            return;
+        }
+
+        ensureSpringRunning();
+    };
+
+    const activateTab = (sectionId, options = {}) => {
+        const { fromUserClick = false, immediate = false } = options;
+        const nextTab = tabs.find((t) => t.dataset.navSection === sectionId) || tabs[0];
+        if (!nextTab) return;
+
+        const changed = nextTab.dataset.navSection !== activeSection;
+        activeSection = nextTab.dataset.navSection;
+
+        tabs.forEach((link) => {
+            const match = link === nextTab;
             link.classList.toggle("is-active", match);
             if (match) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
+
+        measureTargetForTab(nextTab, immediate);
+        if (changed && !immediate) {
+            triggerRimSweep();
+        }
+        if (fromUserClick) {
+            manualLockUntil = performance.now() + 950;
+        }
     };
 
-    navItems.forEach((link) => {
+    tabs.forEach((link) => {
+        link.addEventListener("pointerdown", () => {
+            if (prefersReducedMotion()) return;
+            targetPress = 0.96;
+            ensureSpringRunning();
+        });
+
+        const releasePress = () => {
+            if (targetPress !== 1) {
+                targetPress = 1;
+                if (!prefersReducedMotion()) ensureSpringRunning();
+            }
+        };
+
+        link.addEventListener("pointerup", releasePress);
+        link.addEventListener("pointerleave", releasePress);
+        link.addEventListener("pointercancel", releasePress);
+
         link.addEventListener("click", (e) => {
-            if (link.dataset.navSection) setActiveItem(link.dataset.navSection);
-            if (panel && typeof panel.hidePopover === "function") panel.hidePopover();
+            e.preventDefault();
+            targetPress = 1;
+            const sectionId = link.dataset.navSection || "heroSection";
+            activateTab(sectionId, { fromUserClick: true });
             const href = link.getAttribute("href");
-            if (href && href.startsWith("#")) {
-                e.preventDefault();
+            if (href && typeof window.navigateToSection === "function") {
                 window.navigateToSection(href);
             }
         });
     });
 
-    if (typeof IntersectionObserver !== "function") return;
-    const sections = navItems
-        .map((link) => document.getElementById(link.dataset.navSection || ""))
-        .filter(Boolean);
+    if (brandHomeLink) {
+        brandHomeLink.addEventListener("click", () => {
+            activateTab("heroSection", { fromUserClick: true });
+        });
+    }
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            const visible = entries
-                .filter((entry) => entry.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-            if (visible?.target?.id) {
-                setActiveItem(visible.target.id);
-            }
+    document.addEventListener("kjf:section-navigate", (e) => {
+        const sectionId = e.detail?.sectionId;
+        if (sectionId && tabs.some((t) => t.dataset.navSection === sectionId)) {
+            activateTab(sectionId, { fromUserClick: true });
+        }
+    });
+
+    requestAnimationFrame(() => activateTab(activeSection, { immediate: true }));
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready
+            .then(() => {
+                const currentTab = tabs.find((t) => t.dataset.navSection === activeSection);
+                measureTargetForTab(currentTab, true);
+            })
+            .catch(() => {});
+    }
+
+    window.addEventListener(
+        "resize",
+        () => {
+            const currentTab = tabs.find((t) => t.dataset.navSection === activeSection);
+            measureTargetForTab(currentTab, true);
         },
-        { rootMargin: "-30% 0px -50% 0px", threshold: [0.15, 0.4] }
+        { passive: true }
     );
-    sections.forEach((section) => observer.observe(section));
-}
 
-/**
- * Handles MongoDB-backed newsletter submissions from the middle popup card.
- */
-function setupNewsletterSignupForm() {
-    const form = document.getElementById("navNewsletterForm");
-    const emailInput = document.getElementById("navNewsletterEmail");
-    const submitBtn = document.getElementById("navNewsletterSubmit");
-    const feedback = document.getElementById("navNewsletterFeedback");
-    if (!form || !emailInput || !submitBtn || !feedback) return;
+    if (typeof IntersectionObserver === "function") {
+        const sections = tabs
+            .map((link) => document.getElementById(link.dataset.navSection || ""))
+            .filter(Boolean);
 
-    const setFeedback = (msg, statusClass = "") => {
-        feedback.textContent = msg;
-        feedback.classList.remove("is-success", "is-error");
-        if (statusClass) feedback.classList.add(statusClass);
-    };
-
-    emailInput.addEventListener("input", () => {
-        if (feedback.classList.contains("is-error")) setFeedback("");
-    });
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = emailInput.value.trim().toLowerCase();
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            setFeedback("Please enter a valid email address.", "is-error");
-            emailInput.focus();
-            return;
-        }
-
-        submitBtn.disabled = true;
-        setFeedback("Subscribing...");
-
-        try {
-            const res = await fetch(`${API_BASE}/newsletter`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, source: "navbar-popup" })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) {
-                throw new Error(data.message || "Could not subscribe right now.");
-            }
-            setFeedback(data.message || "Subscribed!", "is-success");
-            emailInput.value = "";
-            showToast(data.message || "Subscribed for Barasat specials!", "success");
-        } catch (err) {
-            setFeedback(err.message || "Subscription failed. Please try again.", "is-error");
-        } finally {
-            submitBtn.disabled = false;
-        }
-    });
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (performance.now() < manualLockUntil) return;
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (visible?.target?.id && visible.target.id !== activeSection) {
+                    activateTab(visible.target.id);
+                }
+            },
+            { rootMargin: "-28% 0px -52% 0px", threshold: [0.15, 0.4] }
+        );
+        sections.forEach((section) => observer.observe(section));
+    }
 }
 
 /**
@@ -3262,7 +3320,6 @@ function setupNewsletterSignupForm() {
  */
 function setupRouteTransitions() {
     const pageStage = document.getElementById("pageStage");
-    const stackedPopover = document.getElementById("stackedNavPopover");
 
     const computeTargetY = (targetEl) => {
         if (!targetEl || targetEl.id === "heroSection") return 0;
@@ -3295,13 +3352,7 @@ function setupRouteTransitions() {
         const targetEl = document.getElementById(cleanId);
         if (!targetEl) return;
 
-        if (stackedPopover) {
-            try {
-                if (stackedPopover.matches(":popover-open") || stackedPopover.classList.contains(":popover-open")) {
-                    stackedPopover.hidePopover?.();
-                }
-            } catch (_) {}
-        }
+        document.dispatchEvent(new CustomEvent("kjf:section-navigate", { detail: { sectionId: cleanId } }));
 
         const currentY = window.scrollY || window.pageYOffset || 0;
         const targetY = computeTargetY(targetEl);
@@ -3337,10 +3388,10 @@ function setupRouteTransitions() {
         }
     };
 
-    // Intercept all internal hash links outside the stacked nav (hero CTAs, header CTA, footer links)
+    // Intercept all internal hash links outside the Liquid Glass dock (hero CTAs, footer links)
     document.addEventListener("click", (e) => {
         const link = e.target.closest('a[href^="#"]');
-        if (!link || link.closest("#stackedNavPopover")) return;
+        if (!link || link.closest("#liquidGlassDock")) return;
         const href = link.getAttribute("href");
         if (!href) return;
         e.preventDefault();
@@ -3417,80 +3468,12 @@ async function setupLenisSmoothScrolling() {
     }
 }
 
-/**
- * Configures the floating stacked modular card menu popover, labels, and fallback anchoring.
- */
-function setupStackedNavigation() {
-    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-        import("https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js").catch(() => {});
-    }
-
-    const trigger = document.getElementById("navMenuTrigger");
-    const triggerLabel = document.getElementById("navMenuTriggerLabel");
-    const panel = document.getElementById("stackedNavPopover");
-    if (!trigger || !panel) return;
-
-    const positionFallback = () => {
-        if (CSS.supports("position-area", "block-end")) return;
-        const tRect = trigger.getBoundingClientRect();
-        const pRect = panel.getBoundingClientRect();
-        const pad = 10;
-        let top = tRect.bottom + 10;
-        if (top + pRect.height > window.innerHeight - pad) {
-            top = Math.max(pad, Math.min(tRect.bottom + 10, window.innerHeight - pRect.height - pad));
-        }
-        const left = Math.max(pad, Math.min(tRect.right - pRect.width, window.innerWidth - pRect.width - pad));
-        panel.style.top = `${Math.round(top)}px`;
-        panel.style.left = `${Math.round(left)}px`;
-    };
-
-    const syncTriggerState = (isOpen) => {
-        trigger.setAttribute("aria-expanded", String(isOpen));
-        if (triggerLabel) triggerLabel.textContent = isOpen ? "CLOSE" : "MENU";
-    };
-
-    panel.addEventListener("toggle", (e) => {
-        const isOpen = e.newState === "open";
-        syncTriggerState(isOpen);
-        if (isOpen) {
-            requestAnimationFrame(positionFallback);
-        }
-    });
-
-    const isPopoverOpen = () => {
-        if (panel.classList.contains(":popover-open")) return true;
-        try {
-            return panel.matches(":popover-open");
-        } catch (_) {
-            return false;
-        }
-    };
-
-    window.addEventListener("resize", () => {
-        if (isPopoverOpen()) {
-            requestAnimationFrame(positionFallback);
-        }
-    });
-
-    const bannerLink = panel.querySelector(".nav-banner-link");
-    if (bannerLink) {
-        bannerLink.addEventListener("click", () => {
-            if (typeof panel.hidePopover === "function") panel.hidePopover();
-        });
-    }
-
-    const navItems = Array.from(panel.querySelectorAll(".roll-nav-item"));
-    setupDirectionalRollItems(panel);
-    setupActiveSectionObserver(navItems, panel);
-    setupNewsletterSignupForm();
-}
-
 // App Boot
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
     tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
     setupEventListeners();
-    setupStackedNavigation();
+    setupLiquidGlassNavbar();
     setupRouteTransitions();
     setupHeroAnimationPause();
     setupLenisSmoothScrolling();
