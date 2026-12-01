@@ -6225,7 +6225,6 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     display: flex;
     align-items: center;
     justify-content: center;
-    perspective: 1100px;
 }
 
 .kjf-stage-ambient-glow {
@@ -6303,27 +6302,59 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
 }
 
 .kjf-stage-hero-img {
+    display: block;
     position: relative;
     z-index: 10;
     width: 98%;
     height: 98%;
+    opacity: 1;
+    visibility: visible;
     object-fit: contain;
     pointer-events: none;
     will-change: transform;
 }
 
-.kjf-explode-sprite {
+.kjf-sprite-orbit {
     position: absolute;
     width: clamp(92px, 10.5vw, 152px);
     height: clamp(92px, 10.5vw, 152px);
-    object-fit: contain;
     pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     z-index: 2;
 }
 
-.kjf-explode-sprite.is-back,
-.kjf-explode-sprite.is-front {
+.kjf-sprite-orbit.is-far {
+    z-index: 1;
+    opacity: 0.85;
+}
+
+.kjf-sprite-orbit.is-back,
+.kjf-sprite-orbit.is-front {
     z-index: 2;
+}
+
+.kjf-explode-sprite {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-explode-sprite {
+        animation: kjfIngredientWave var(--sp-dur, 2.8s) ease-in-out var(--sp-delay, 0s) infinite;
+    }
+}
+
+@keyframes kjfIngredientWave {
+    0%   { transform: translate3d(0px, 0px, 0) rotate(0deg); }
+    25%  { transform: translate3d(3px, -5.5px, 0) rotate(2.4deg); }
+    50%  { transform: translate3d(-2px, -9px, 0) rotate(-1.8deg); }
+    75%  { transform: translate3d(-3.5px, -3.5px, 0) rotate(1.6deg); }
+    100% { transform: translate3d(0px, 0px, 0) rotate(0deg); }
 }
 
 /* Soft Steam Tendrils behind Chai Stage (compositor-only, zero blur filters) */
@@ -6492,7 +6523,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     .kjf-stage-3d {
         width: min(390px, 90vw);
     }
-    .kjf-explode-sprite {
+    .kjf-sprite-orbit {
         width: 72px;
         height: 72px;
     }
@@ -6504,6 +6535,7 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     .kjf-cat-card .kjf-cat-chevron,
     .kjf-drawer-pointer,
     .kjf-smoke-wisp,
+    .kjf-explode-sprite,
     .kjf-chai-steam-overlay span {
         transition: none !important;
         animation: none !important;

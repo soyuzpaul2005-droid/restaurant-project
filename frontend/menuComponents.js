@@ -186,20 +186,24 @@ export function renderSignatureShowcaseMarkup(sections) {
         const isCompactRolls = sec.dishes.length > 10;
 
         const spritesMarkup = sec.sprites.map((sp, sIdx) => `
-            <img
-                src="${escapeHtml(sp.src)}"
-                alt=""
-                aria-hidden="true"
-                width="148"
-                height="148"
-                loading="lazy"
-                decoding="async"
-                class="kjf-explode-sprite is-${escapeHtml(sp.layer)}"
+            <div
+                class="kjf-sprite-orbit is-${escapeHtml(sp.layer)}"
                 data-tx="${sp.tx}"
                 data-ty="${sp.ty}"
                 data-rot="${sp.rot}"
                 data-scale="${sp.scale}"
-                style="--sp-delay: ${sIdx * 0.04}s;">
+                aria-hidden="true">
+                <img
+                    src="${escapeHtml(sp.src)}"
+                    alt=""
+                    aria-hidden="true"
+                    width="148"
+                    height="148"
+                    loading="eager"
+                    decoding="async"
+                    class="kjf-explode-sprite"
+                    style="--sp-delay: ${(sIdx * 0.37).toFixed(2)}s; --sp-dur: ${(2.5 + (sIdx % 4) * 0.42).toFixed(2)}s;">
+            </div>
         `).join("");
 
         const dishesListMarkup = sec.dishes.map((dishName, dIdx) => `
@@ -220,8 +224,8 @@ export function renderSignatureShowcaseMarkup(sections) {
                     <div class="kjf-stage-3d ${sec.isBeverageSection ? "is-chai-stage" : ""}">
                         <div class="kjf-stage-ambient-glow" aria-hidden="true"></div>
                         <div class="kjf-stage-real-smoke" aria-hidden="true">
-                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="lazy" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-a">
-                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="lazy" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-b">
+                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="eager" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-a">
+                            <img src="./assets/showcase/sprite-real-smoke.png" alt="" width="400" height="400" loading="eager" decoding="async" class="kjf-smoke-wisp kjf-smoke-wisp-b">
                         </div>
                         ${sec.isBeverageSection ? `
                             <div class="kjf-chai-steam-overlay" aria-hidden="true">
@@ -234,8 +238,8 @@ export function renderSignatureShowcaseMarkup(sections) {
                             alt="${escapeHtml(sec.heroAlt)}"
                             width="900"
                             height="900"
-                            loading="${idx < 2 ? "eager" : "lazy"}"
-                            decoding="async"
+                            loading="eager"
+                            decoding="sync"
                             class="kjf-stage-hero-img">
                     </div>
                 </div>

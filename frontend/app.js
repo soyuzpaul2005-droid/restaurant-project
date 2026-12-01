@@ -26,7 +26,7 @@ import {
     normalizeDishCategory,
     resolveMenuItemKey,
     resolveVerifiedProtein
-} from "./menuData.js?v=20261201_showcase_smoke_v3";
+} from "./menuData.js?v=20261201_showcase_dof_v4";
 
 import {
     resolveMenuImageUrl,
@@ -35,7 +35,7 @@ import {
     renderPopupDrawerMarkup,
     renderSignatureShowcaseMarkup,
     renderCustomModalContent
-} from "./menuComponents.js?v=20261201_showcase_smoke_v3";
+} from "./menuComponents.js?v=20261201_showcase_dof_v4";
 
 const API_BASE = (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1")
     ? "/api"
@@ -3039,13 +3039,13 @@ function setupSignatureShowcase() {
         const len = buildSerpentineStringPath();
         activePath.style.strokeDasharray = "none";
         activePath.style.strokeDashoffset = "0";
-        elements.kjfShowcaseRows.querySelectorAll(".kjf-explode-sprite").forEach((sprite) => {
+        elements.kjfShowcaseRows.querySelectorAll(".kjf-sprite-orbit").forEach((sprite) => {
             const spreadScale = window.innerWidth >= 1200 ? 1.36 : (window.innerWidth < 720 ? 0.5 : 1);
             const tx = (parseFloat(sprite.dataset.tx) || 0) * spreadScale;
             const ty = (parseFloat(sprite.dataset.ty) || 0) * spreadScale;
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
-            sprite.style.opacity = "1";
+            sprite.style.opacity = sprite.classList.contains("is-far") ? "0.85" : "1";
             sprite.style.transform = `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${sc})`;
         });
         return len;
@@ -3083,7 +3083,7 @@ function setupSignatureShowcase() {
     const rows = Array.from(elements.kjfShowcaseRows.querySelectorAll(".kjf-showcase-row"));
     rows.forEach((row, idx) => {
         const heroImg = row.querySelector(".kjf-stage-hero-img");
-        const sprites = Array.from(row.querySelectorAll(".kjf-explode-sprite"));
+        const sprites = Array.from(row.querySelectorAll(".kjf-sprite-orbit"));
         const headingTargets = row.querySelectorAll(".kjf-showcase-kicker, .kjf-showcase-title, .kjf-showcase-tagline");
         const dishPills = Array.from(row.querySelectorAll(".kjf-showcase-dish-pill"));
 
@@ -3091,16 +3091,14 @@ function setupSignatureShowcase() {
             gsap.fromTo(
                 heroImg,
                 {
-                    y: 28,
-                    rotateX: 7,
-                    rotateY: idx % 2 === 0 ? -7 : 7,
+                    y: 26,
+                    rotation: idx % 2 === 0 ? -1.5 : 1.5,
                     scale: 0.95,
                     force3D: true
                 },
                 {
                     y: -10,
-                    rotateX: 0,
-                    rotateY: 0,
+                    rotation: 0,
                     scale: 1.09,
                     force3D: true,
                     ease: "power2.out",
@@ -3118,6 +3116,7 @@ function setupSignatureShowcase() {
         sprites.forEach((sprite) => {
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
+            const targetOpacity = sprite.classList.contains("is-far") ? 0.85 : 1;
             const spreadFactor = () => (window.innerWidth >= 1200 ? 1.36 : (window.innerWidth < 720 ? 0.5 : 1));
 
             gsap.fromTo(
@@ -3135,7 +3134,7 @@ function setupSignatureShowcase() {
                     y: () => (parseFloat(sprite.dataset.ty) || 0) * spreadFactor(),
                     rotation: rot,
                     scale: sc,
-                    opacity: 1,
+                    opacity: targetOpacity,
                     force3D: true,
                     ease: "power2.out",
                     scrollTrigger: {
