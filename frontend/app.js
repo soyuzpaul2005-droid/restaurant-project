@@ -157,7 +157,7 @@ const elements = {
     clearFiltersBtn: document.getElementById("clearFiltersBtn"),
 
     // Smoke & Sizzle
-    smokeCanvas: document.getElementById("smokeCanvas"),
+    heroSmokeCanvas: document.getElementById("hero-3d-smoke-canvas"),
     smokeTogglePill: document.getElementById("smokeTogglePill"),
     smokeModeText: document.getElementById("smokeModeText"),
     triggerSmokeBurstBtn: document.getElementById("triggerSmokeBurstBtn"),
@@ -336,186 +336,298 @@ function setupDialogLightDismiss(dialogEl) {
 }
 
 /* ==========================================================================
-   1. TANDOOR SMOKE & CHARCOAL EMBER PHYSICS
-   Volumetric billowy white smoke rolling from bottom (matching 4K stage smoke),
-/* ==========================================================================
-   1. SILKY TANDOOR CURL SMOKE (Scoped to Hero Bounds — Zero Mobile Cut-Off)
-   &  LOCALIZED GOLDEN EMBER SPARKS ON CLICK (Performance-Locked)
+   1. THREE.JS / WEBGL VOLUMETRIC HERO SMOKE & DAMPED 3D DEPTH PARALLAX
+   Uses GPU FBM + curl domain-warped shader rising from the charcoal grill zone
+   paired with 0.05-damped 3D mouse perspective parallax on hero backdrop + smoke.
    ========================================================================== */
-class TandoorSmokeSimulation {
+class HeroVolumetricSmoke3D {
     constructor(canvas) {
         this.canvas = canvas;
-        if (!canvas) return;
-        this.ctx = canvas.getContext("2d", { alpha: true });
-        this.width = 0;
-        this.height = 0;
-        this.time = 0;
-        this.lastFrameTime = 0;
-        this.rafId = null;
-        this.isHeroVisible = true;
-        this.mouseInfluenceX = 0;
-        this.mouseTargetX = 0;
-        this.scrollY = 0;
-        this.ribbonSpecs = [
-            { yFrac: 0.14, amp: 14, freq: 0.0042, speed: 0.55, thick: 22, alpha: 0.045, phase: 0.4 },
-            { yFrac: 0.22, amp: 18, freq: 0.0036, speed: 0.42, thick: 30, alpha: 0.038, phase: 1.9 },
-            { yFrac: 0.42, amp: 24, freq: 0.0032, speed: 0.48, thick: 34, alpha: 0.042, phase: 3.1 },
-            { yFrac: 0.58, amp: 28, freq: 0.0029, speed: 0.62, thick: 38, alpha: 0.055, phase: 4.5 },
-            { yFrac: 0.68, amp: 22, freq: 0.0038, speed: 0.52, thick: 28, alpha: 0.068, phase: 5.7 },
-            { yFrac: 0.77, amp: 26, freq: 0.0031, speed: 0.68, thick: 44, alpha: 0.072, phase: 2.2 },
-            { yFrac: 0.84, amp: 20, freq: 0.0040, speed: 0.45, thick: 32, alpha: 0.058, phase: 0.9 }
-        ];
+        if (!canvas || typeof window === "undefined") return;
 
-        this.initResize();
-        this.bindEvents();
-        this.ensureLoopRunning();
+        this.heroEl = document.getElementById("heroSection");
+        this.grillImg = document.querySelector("#heroSection .hero-grill-img");
+        this.reduceMotion = typeof window.matchMedia === "function"
+            && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        this.isHeroVisible = true;
+        this.rafId = null;
+        this.lastTime = 0;
+        this.elapsed = 0;
+        this.targetMouse = { x: 0, y: 0 };
+        this.curMouse = { x: 0, y: 0 };
+        this.burstBoost = 0;
+
+        this.initParallaxEvents();
+        this.initVisibilityObserver();
+
+        if (this.reduceMotion || typeof window.THREE === "undefined") {
+            return;
+        }
+
+        if (!this.initThreeScene()) return;
+        this.start();
     }
 
-    initResize() {
-        const heroEl = document.getElementById("heroSection");
-        const resize = () => {
-            if (!this.canvas || !heroEl) return;
-            const rect = heroEl.getBoundingClientRect();
-            const cssW = Math.max(320, Math.round(rect.width || window.innerWidth));
-            const cssH = Math.max(360, Math.round(rect.height || window.innerHeight));
-            // 0.55x resolution yields ultra-soft organic silk smoke at a fraction of GPU fill rate
-            const scale = 0.55;
-            this.width = this.canvas.width = Math.round(cssW * scale);
-            this.height = this.canvas.height = Math.round(cssH * scale);
+    initThreeScene() {
+        const THREE = window.THREE;
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({
+                canvas: this.canvas,
+                alpha: true,
+                antialias: false,
+                powerPreference: "high-performance"
+            });
+        } catch (_) {
+            return false;
+        }
+
+        this.renderer = renderer;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setClearColor(0x000000, 0);
+
+        this.scene = new THREE.Scene();
+        const rect = this.heroEl ? this.heroEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const w = Math.max(320, rect.width || window.innerWidth);
+        const h = Math.max(360, rect.height || window.innerHeight);
+
+        this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 50);
+        this.camera.position.set(0, 0, 3.2);
+        renderer.setSize(w, h, false);
+
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            precision highp float;
+            varying vec2 vUv;
+            uniform float uTime;
+            uniform vec2 uMouse;
+            uniform float uOpacity;
+            uniform float uLayerSeed;
+            uniform float uRiseSpeed;
+
+            float hash21(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
+
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                float a = hash21(i);
+                float b = hash21(i + vec2(1.0, 0.0));
+                float c = hash21(i + vec2(0.0, 1.0));
+                float d = hash21(i + vec2(1.0, 1.0));
+                return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+            }
+
+            float fbm(vec2 p) {
+                float val = 0.0;
+                float amp = 0.5;
+                mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+                for (int i = 0; i < 4; i++) {
+                    val += amp * noise(p);
+                    p = rot * p * 2.04 + vec2(13.1, 7.7);
+                    amp *= 0.5;
+                }
+                return val;
+            }
+
+            void main() {
+                vec2 uv = vUv;
+                float t = uTime * uRiseSpeed + uLayerSeed;
+
+                // Continuous upward thermal charcoal plume centered slightly right/lower behind kebabs
+                vec2 domain = vec2(uv.x * 2.6 - uMouse.x * 0.14, uv.y * 2.1 - t);
+                vec2 q = vec2(
+                    fbm(domain + vec2(0.0, 0.0)),
+                    fbm(domain + vec2(5.2, 1.3))
+                );
+                vec2 r = vec2(
+                    fbm(domain + 2.3 * q + vec2(1.7, -t * 0.45)),
+                    fbm(domain + 1.9 * q + vec2(8.3, t * 0.3))
+                );
+                float f = fbm(domain + 2.1 * r);
+
+                // Smooth organic billows rising from grill zone while protecting left headline legibility
+                float shapeDensity = smoothstep(0.34, 0.88, f * 1.08);
+                float rightFocus = smoothstep(0.04, 0.54, uv.x) * smoothstep(1.0, 0.78, uv.x);
+                float verticalPlume = smoothstep(0.02, 0.34, uv.y) * smoothstep(0.98, 0.18, uv.y);
+
+                float alpha = shapeDensity * rightFocus * verticalPlume * uOpacity;
+                vec3 warmEmberSmoke = vec3(0.92, 0.64, 0.34);
+                vec3 coolAshSmoke = vec3(0.94, 0.92, 0.88);
+                vec3 col = mix(warmEmberSmoke, coolAshSmoke, smoothstep(0.08, 0.52, uv.y));
+
+                gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.26));
+            }
+        `;
+
+        const createPlane = (zPos, seed, riseSpeed, opacity) => {
+            const mat = new THREE.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.NormalBlending,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uMouse: { value: new THREE.Vector2(0, 0) },
+                    uOpacity: { value: opacity },
+                    uLayerSeed: { value: seed },
+                    uRiseSpeed: { value: riseSpeed }
+                },
+                vertexShader,
+                fragmentShader
+            });
+            const geom = new THREE.PlaneGeometry(1, 1);
+            const mesh = new THREE.Mesh(geom, mat);
+            mesh.position.z = zPos;
+            this.scene.add(mesh);
+            return mesh;
         };
 
-        window.addEventListener("resize", resize, { passive: true });
-        if (typeof IntersectionObserver === "function" && heroEl) {
-            const visObs = new IntersectionObserver(
-                (entries) => {
-                    for (const entry of entries) {
-                        this.isHeroVisible = entry.isIntersecting;
-                        if (this.isHeroVisible) {
-                            this.ensureLoopRunning();
-                        }
-                    }
-                },
-                { threshold: 0.01 }
-            );
-            visObs.observe(heroEl);
+        this.layers = [
+            createPlane(-0.45, 2.4, 0.14, 0.24),
+            createPlane(0.35, 9.1, 0.20, 0.20)
+        ];
+
+        this.fitPlanesToFrustum();
+        return true;
+    }
+
+    fitPlanesToFrustum() {
+        if (!this.renderer || !this.camera || !this.layers) return;
+        const rect = this.heroEl ? this.heroEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const w = Math.max(320, rect.width || window.innerWidth);
+        const h = Math.max(360, rect.height || window.innerHeight);
+
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h, false);
+
+        const vFovRad = (this.camera.fov * Math.PI) / 180;
+        for (const mesh of this.layers) {
+            const dist = Math.max(0.5, this.camera.position.z - mesh.position.z);
+            const height = 2 * Math.tan(vFovRad * 0.5) * dist * 1.18;
+            const width = height * this.camera.aspect * 1.18;
+            mesh.scale.set(width, height, 1);
         }
-        resize();
     }
 
-    syncScroll(currentScrollY) {
-        this.scrollY = currentScrollY;
+    initParallaxEvents() {
+        this.onPointerMove = (e) => {
+            if (this.reduceMotion || e.pointerType === "touch") return;
+            const w = Math.max(1, window.innerWidth);
+            const h = Math.max(1, window.innerHeight);
+            this.targetMouse.x = (e.clientX / w - 0.5) * 2;
+            this.targetMouse.y = (e.clientY / h - 0.5) * 2;
+        };
+
+        this.onPointerLeave = () => {
+            this.targetMouse.x = 0;
+            this.targetMouse.y = 0;
+        };
+
+        this.onResize = () => this.fitPlanesToFrustum();
+        this.onVisibilityChange = () => {
+            if (document.hidden) {
+                this.stop();
+            } else if (this.isHeroVisible) {
+                this.start();
+            }
+        };
+
+        window.addEventListener("pointermove", this.onPointerMove, { passive: true });
+        document.addEventListener("mouseleave", this.onPointerLeave, { passive: true });
+        window.addEventListener("resize", this.onResize, { passive: true });
+        document.addEventListener("visibilitychange", this.onVisibilityChange);
     }
 
-    ensureLoopRunning() {
-        if (!this.canvas || this.rafId !== null || document.hidden || !this.isHeroVisible) return;
-        const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduceMotion) return;
+    initVisibilityObserver() {
+        if (typeof IntersectionObserver !== "function" || !this.heroEl) return;
+        this.visObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    this.isHeroVisible = entry.isIntersecting;
+                    if (this.isHeroVisible) {
+                        this.start();
+                    } else {
+                        this.stop();
+                    }
+                }
+            },
+            { threshold: 0.01 }
+        );
+        this.visObserver.observe(this.heroEl);
+    }
+
+    syncScroll() {}
+
+    burst() {
+        this.burstBoost = Math.min(1.0, this.burstBoost + 0.55);
+        if (this.isHeroVisible) this.start();
+    }
+
+    start() {
+        if (this.reduceMotion || this.rafId !== null || document.hidden || !this.isHeroVisible) return;
+        this.lastTime = typeof performance !== "undefined" ? performance.now() : Date.now();
         this.rafId = requestAnimationFrame((now) => this.loop(now));
     }
 
-    bindEvents() {
-        document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && this.isHeroVisible) this.ensureLoopRunning();
-        });
-
-        window.addEventListener(
-            "mousemove",
-            (e) => {
-                if (!this.isHeroVisible || this.rafId === null) return;
-                const normX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 42;
-                this.mouseTargetX = normX;
-            },
-            { passive: true }
-        );
-    }
-
-    burst() {
-        // Handled by localized KJFEmberSparks for crisp amber click feedback
-        if (this.isHeroVisible) this.ensureLoopRunning();
-    }
-
-    drawSmokeRibbon(spec, modeScale) {
-        const ctx = this.ctx;
-        const w = this.width;
-        const h = this.height;
-        if (!w || !h) return;
-
-        const baseY = h * spec.yFrac;
-        const stepX = Math.max(18, Math.round(w / 24));
-        const drift = this.time * spec.speed + spec.phase;
-        const pts = [];
-
-        for (let x = -stepX; x <= w + stepX; x += stepX) {
-            const wavePrimary = Math.sin(x * spec.freq + drift) * spec.amp;
-            const waveHarmonic = Math.cos(x * spec.freq * 1.9 - drift * 0.72 + spec.phase) * (spec.amp * 0.45);
-            const curlY = baseY + wavePrimary + waveHarmonic;
-            const xOffset = Math.sin(drift * 0.55 + x * 0.002) * 8 + this.mouseInfluenceX * 0.35;
-            pts.push({ x: x + xOffset, y: curlY });
+    stop() {
+        if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
         }
-
-        if (pts.length < 2) return;
-
-        // Soft ambient veil + silky bright curl filament along same spline (Pic 3 aesthetic)
-        const strokeRibbon = (lineWidth, alphaMult, color) => {
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            for (let i = 1; i < pts.length - 1; i++) {
-                const midX = (pts[i].x + pts[i + 1].x) * 0.5;
-                const midY = (pts[i].y + pts[i + 1].y) * 0.5;
-                ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
-            }
-            const last = pts[pts.length - 1];
-            ctx.lineTo(last.x, last.y);
-
-            const grad = ctx.createLinearGradient(0, baseY - spec.amp * 1.6, w, baseY + spec.amp * 1.6);
-            grad.addColorStop(0, "rgba(220, 228, 236, 0)");
-            grad.addColorStop(0.22, color(spec.alpha * alphaMult * 0.75 * modeScale));
-            grad.addColorStop(0.55, color(spec.alpha * alphaMult * modeScale));
-            grad.addColorStop(0.82, color(spec.alpha * alphaMult * 0.7 * modeScale));
-            grad.addColorStop(1, "rgba(220, 228, 236, 0)");
-
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.lineWidth = lineWidth;
-            ctx.strokeStyle = grad;
-            ctx.stroke();
-        };
-
-        strokeRibbon(spec.thick, 0.9, (a) => `rgba(218, 226, 234, ${a.toFixed(4)})`);
-        strokeRibbon(Math.max(2, spec.thick * 0.14), 1.65, (a) => `rgba(246, 248, 250, ${Math.min(0.22, a).toFixed(4)})`);
     }
 
     loop(now) {
         this.rafId = null;
-        if (!this.canvas || !this.ctx) return;
+        if (this.reduceMotion || document.hidden || !this.isHeroVisible) return;
 
-        if (document.hidden || state.smokeMode === "off" || !this.isHeroVisible) {
-            if (state.smokeMode === "off") {
-                this.canvas.style.opacity = "0";
-                this.ctx.clearRect(0, 0, this.width, this.height);
+        if (state.smokeMode === "off") {
+            if (this.canvas) this.canvas.style.opacity = "0";
+            return;
+        }
+        if (this.canvas) this.canvas.style.opacity = "1";
+
+        const dt = Math.min((now - (this.lastTime || now)) / 1000, 0.05) || 0.016;
+        this.lastTime = now;
+        this.elapsed += dt;
+        this.burstBoost *= 0.94;
+
+        // Buttery 0.05 exponential damping for 3D model / perspective parallax
+        this.curMouse.x += (this.targetMouse.x - this.curMouse.x) * 0.05;
+        this.curMouse.y += (this.targetMouse.y - this.curMouse.y) * 0.05;
+
+        if (this.grillImg) {
+            const px = (-this.curMouse.x * 20).toFixed(2);
+            const py = (-this.curMouse.y * 12).toFixed(2);
+            this.grillImg.style.transform = `translate3d(${px}px, ${py}px, 0) scale(1.07)`;
+        }
+
+        if (this.renderer && this.scene && this.camera && this.layers) {
+            this.camera.position.x = this.curMouse.x * 0.24;
+            this.camera.position.y = -this.curMouse.y * 0.14;
+            this.camera.lookAt(0, 0, 0);
+
+            const modeScale = state.smokeMode === "intense" ? 1.35 : state.smokeMode === "embers" ? 0.85 : 1.0;
+            for (let i = 0; i < this.layers.length; i++) {
+                const u = this.layers[i].material.uniforms;
+                u.uTime.value = this.elapsed;
+                u.uMouse.value.set(this.curMouse.x, this.curMouse.y);
+                u.uOpacity.value = (i === 0 ? 0.22 : 0.17) * modeScale + this.burstBoost * 0.08;
             }
-            return;
+            this.renderer.render(this.scene, this.camera);
         }
-
-        // Frame-pace at ~30fps so silky ribbon smoke uses almost zero CPU during scroll
-        if (now - this.lastFrameTime < 32) {
-            this.rafId = requestAnimationFrame((t) => this.loop(t));
-            return;
-        }
-        this.lastFrameTime = now;
-
-        this.canvas.style.opacity = "1";
-        this.ctx.clearRect(0, 0, this.width, this.height);
-        this.time += 0.022;
-        this.mouseInfluenceX += (this.mouseTargetX - this.mouseInfluenceX) * 0.06;
-
-        const modeScale = state.smokeMode === "intense" ? 1.4 : state.smokeMode === "embers" ? 0.8 : 1.0;
-        this.ctx.save();
-        this.ctx.globalCompositeOperation = "screen";
-        for (let i = 0; i < this.ribbonSpecs.length; i++) {
-            this.drawSmokeRibbon(this.ribbonSpecs[i], modeScale);
-        }
-        this.ctx.restore();
 
         this.rafId = requestAnimationFrame((t) => this.loop(t));
     }
@@ -2928,7 +3040,7 @@ function setupSignatureShowcase() {
         activePath.style.strokeDasharray = "none";
         activePath.style.strokeDashoffset = "0";
         elements.kjfShowcaseRows.querySelectorAll(".kjf-explode-sprite").forEach((sprite) => {
-            const spreadScale = window.innerWidth < 720 ? 0.54 : 1;
+            const spreadScale = window.innerWidth >= 1200 ? 1.28 : (window.innerWidth < 720 ? 0.5 : 1);
             const tx = (parseFloat(sprite.dataset.tx) || 0) * spreadScale;
             const ty = (parseFloat(sprite.dataset.ty) || 0) * spreadScale;
             const rot = parseFloat(sprite.dataset.rot) || 0;
@@ -3006,7 +3118,7 @@ function setupSignatureShowcase() {
         sprites.forEach((sprite) => {
             const rot = parseFloat(sprite.dataset.rot) || 0;
             const sc = parseFloat(sprite.dataset.scale) || 1;
-            const spreadFactor = () => (window.innerWidth < 720 ? 0.54 : 1);
+            const spreadFactor = () => (window.innerWidth >= 1200 ? 1.28 : (window.innerWidth < 720 ? 0.5 : 1));
 
             gsap.fromTo(
                 sprite,
@@ -3097,7 +3209,7 @@ function setupSignatureShowcase() {
 // App Boot
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
-    tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
+    tandoorSmoke = new HeroVolumetricSmoke3D(elements.heroSmokeCanvas);
     emberSparks = new KJFEmberSparkBurst(document.getElementById("sparkCanvas"));
     setupEventListeners();
     setupEditorialNavbar();
