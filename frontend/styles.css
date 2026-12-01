@@ -416,7 +416,7 @@ body.is-scrolled .site-header::before {
 .pill-circle-btn {
     background: rgba(24, 30, 23, 0.90);
     border: 1px solid rgba(245, 239, 230, 0.14);
-    border-radius: 10px;
+    border-radius: 0px;
     width: 40px;
     height: 40px;
     color: var(--text-cream);
@@ -516,7 +516,7 @@ body.is-scrolled .site-header::before {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px;
+    border-radius: 0px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     transition: transform var(--transition-fast);
 }
@@ -524,12 +524,12 @@ body.is-scrolled .site-header::before {
     transform: scale(1.3);
 }
 
-/* Vibrant Amber SIGN IN / Customer Account CTA (matches site decorem font & amber tone) */
+/* Vibrant Amber SIGN IN / Customer Account CTA (matches site decorem font, amber tone & square geometry) */
 .pill-signin-btn {
     background: var(--amber-accent);
     color: #161915;
     border: 1px solid rgba(245, 239, 230, 0.22);
-    border-radius: 10px;
+    border-radius: 0px;
     height: 40px;
     padding: 0 1.1rem;
     font-family: var(--font-mono);
@@ -585,9 +585,9 @@ body.is-scrolled .site-header::before {
     display: inline-flex;
     align-items: center;
     padding: 5px;
-    border-radius: 9999px;
+    border-radius: 0px;
     background: rgba(20, 26, 19, 0.90);
-    border: 1px solid rgba(245, 239, 230, 0.12);
+    border: 1px solid rgba(245, 239, 230, 0.14);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(245, 239, 230, 0.08);
     transform: translateZ(0);
 }
@@ -615,14 +615,14 @@ body.is-scrolled .site-header::before {
     }
 }
 
-/* Crisp Editorial Cream Pill Indicator (GPU CSS Transition — zero rAF layout jank) */
+/* Crisp Editorial Cream Indicator (Square Geometry + GPU CSS Transition) */
 .kjf-pill-indicator {
     position: absolute;
     left: 0;
     top: 5px;
     bottom: 5px;
     width: 74px;
-    border-radius: 9999px;
+    border-radius: 0px;
     background: var(--text-cream);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
     pointer-events: none;
@@ -639,7 +639,7 @@ body.is-scrolled .site-header::before {
     justify-content: center;
     min-height: 36px;
     padding: 0.45rem 1.2rem;
-    border-radius: 9999px;
+    border-radius: 0px;
     color: rgba(245, 239, 230, 0.78);
     text-decoration: none;
     font-family: var(--font-mono);
@@ -4048,7 +4048,7 @@ dialog.search-overlay::backdrop {
         padding: 0 0.78rem;
         font-size: 10px;
         letter-spacing: 0.1em;
-        border-radius: 9px;
+        border-radius: 0px;
     }
     .header-container {
         padding: 0.65rem 0.75rem;
