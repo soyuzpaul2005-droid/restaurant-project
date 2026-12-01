@@ -140,10 +140,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ==========================================================================
-   INTERACTIVE SMOKE CANVAS & FILM NOISE
+   SILKY TANDOOR SMOKE CANVAS & LOCALIZED CLICK EMBER SPARKS
    ========================================================================== */
 .smoke-canvas {
-    position: fixed;
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -151,20 +151,23 @@ h1, h2, h3, h4, h5, h6 {
     z-index: 3;
     mix-blend-mode: screen;
     transform: translateZ(0);
-    will-change: transform, opacity;
+    will-change: opacity;
     transition: opacity 0.25s ease-out;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, #000 18%, #000 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, #000 18%, #000 72%, transparent 100%);
+}
+
+.spark-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 950;
 }
 
 .noise-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9998;
-    opacity: 0.025;
-    transform: translateZ(0);
-    will-change: transform;
-    contain: strict;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    display: none;
 }
 
 /* ==========================================================================
@@ -275,40 +278,50 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ==========================================================================
-   TOP NAVIGATION BAR (Luz de Agave Sleek Editorial Single-Bar)
+   TOP NAVIGATION BAR (Luz Editorial Charcoal + Matte Scrolled Transition)
    ========================================================================== */
-.liquid-svg-defs {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
 .site-header {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 900;
-    view-transition-name: site-header;
-    background: transparent;
-    border-bottom: none;
     pointer-events: none;
-    transform: translateZ(0);
+    transform: translate3d(0, 0, 0);
     will-change: transform;
-    animation: headerFadeDown 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+    transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: headerFadeDown 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+/* Solid matte charcoal header backing that fades in on scroll via GPU opacity (zero blur jank) */
+.site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 24, 19, 0.96) 0%, rgba(20, 24, 19, 0.92) 100%);
+    border-bottom: 1px solid rgba(245, 239, 230, 0.09);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+}
+
+body.is-scrolled .site-header::before {
+    opacity: 1;
 }
 
 .header-container {
+    position: relative;
+    z-index: 1;
     max-width: var(--container-max);
     margin: 0 auto;
-    padding: 1.05rem 2.5rem;
+    padding: 0.95rem 2.5rem;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 1rem;
     pointer-events: none;
+    transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .brand-logo {
@@ -318,6 +331,28 @@ h1, h2, h3, h4, h5, h6 {
     gap: 0.75rem;
     text-decoration: none;
     pointer-events: auto;
+    will-change: transform, opacity;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+/* Desktop (PC): smoothly tuck Kathi Junction brand to the side when scrolling content so nothing clashes */
+@media (min-width: 961px) {
+    body.is-scrolled .header-container {
+        padding-top: 0.65rem;
+        padding-bottom: 0.65rem;
+    }
+    body.is-scrolled .brand-logo {
+        transform: translate3d(-44px, 0, 0);
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* Mobile / Tablet: slide header smoothly upward on downward scroll, reveal crisp matte header on upward scroll */
+@media (max-width: 960px) {
+    body.is-scrolled.nav-scroll-down .site-header {
+        transform: translate3d(0, -108%, 0);
+    }
 }
 
 .logo-crest {
@@ -379,14 +414,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .pill-circle-btn {
-    background: rgba(15, 15, 18, 0.52);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
+    background: rgba(24, 30, 23, 0.90);
+    border: 1px solid rgba(245, 239, 230, 0.14);
+    border-radius: 10px;
     width: 40px;
     height: 40px;
-    color: #F5EFE6;
+    color: var(--text-cream);
     cursor: pointer;
     position: relative;
     display: inline-flex;
@@ -394,14 +427,15 @@ h1, h2, h3, h4, h5, h6 {
     justify-content: center;
     padding: 0;
     flex-shrink: 0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
     will-change: transform;
     transform: translateZ(0);
-    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .pill-circle-btn:hover {
-    background: rgba(28, 28, 34, 0.78);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: #232D21;
+    border-color: rgba(232, 155, 60, 0.55);
+    box-shadow: 0 6px 20px rgba(232, 155, 60, 0.16);
     color: #FFFFFF;
 }
 .pill-circle-btn:active {
@@ -490,19 +524,19 @@ h1, h2, h3, h4, h5, h6 {
     transform: scale(1.3);
 }
 
-/* Vibrant Amber SIGN IN / Customer Account CTA */
+/* Vibrant Amber SIGN IN / Customer Account CTA (matches site decorem font & amber tone) */
 .pill-signin-btn {
-    background: linear-gradient(135deg, #FBB02E 0%, #F5A623 100%);
-    color: #111111;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 11px;
+    background: var(--amber-accent);
+    color: #161915;
+    border: 1px solid rgba(245, 239, 230, 0.22);
+    border-radius: 10px;
     height: 40px;
-    padding: 0 1.15rem;
-    font-family: var(--font-display);
-    font-size: 0.76rem;
-    font-weight: 800;
+    padding: 0 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.14em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -510,33 +544,33 @@ h1, h2, h3, h4, h5, h6 {
     gap: 0.45rem;
     white-space: nowrap;
     flex-shrink: 0;
-    box-shadow: 0 8px 22px rgba(248, 174, 54, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    box-shadow: 0 6px 18px rgba(232, 155, 60, 0.24);
     will-change: transform;
     transform: translateZ(0);
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 .pill-signin-btn:hover {
-    filter: brightness(1.06);
+    background: #F4A94B;
     transform: translateY(-1px);
-    box-shadow: 0 10px 26px rgba(248, 174, 54, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    box-shadow: 0 8px 24px rgba(232, 155, 60, 0.36);
 }
 .pill-signin-btn:active {
     transform: scale(0.96);
 }
 .pill-signin-btn:focus-visible {
-    outline: 2px solid #FFFFFF;
+    outline: 2px solid var(--text-cream);
     outline-offset: 2px;
 }
 .pill-signin-btn.logged-in {
-    background: linear-gradient(135deg, #F5EFE6 0%, #E7DDCF 100%);
-    color: #111111;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 #FFFFFF;
+    background: var(--text-cream);
+    color: #161915;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 /* ==========================================================================
-   APPLE iOS 26 / macOS "LIQUID GLASS" FLOATING DOCK NAVIGATION
+   KJF EDITORIAL CHARCOAL DOCK NAVIGATION (Wispy Smoke Ambiance + Site Fonts)
    ========================================================================== */
-.liquid-glass-nav {
+.kjf-nav-wrap {
     justify-self: center;
     display: flex;
     align-items: center;
@@ -544,7 +578,7 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: auto;
 }
 
-.liquid-glass-dock {
+.kjf-nav-dock {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -552,137 +586,99 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     padding: 5px;
     border-radius: 9999px;
-    background: rgba(15, 15, 18, 0.45);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow:
-        0 16px 42px rgba(0, 0, 0, 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    background: rgba(20, 26, 19, 0.90);
+    border: 1px solid rgba(245, 239, 230, 0.12);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(245, 239, 230, 0.08);
     transform: translateZ(0);
+}
+
+/* Subtle wispy silver-smoke & warm charcoal drift behind nav tabs (zero heavy blur cost) */
+.nav-smoke-ambient {
+    position: absolute;
+    inset: -35% -15%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    background:
+        radial-gradient(ellipse 46% 80% at 24% 55%, rgba(245, 239, 230, 0.09) 0%, transparent 70%),
+        radial-gradient(ellipse 52% 90% at 72% 45%, rgba(232, 155, 60, 0.08) 0%, transparent 72%);
     will-change: transform;
+    animation: navSmokeDrift 9s ease-in-out infinite alternate;
 }
 
-/* Specular rim overlay with SVG liquid displacement (keeps tab typography crisp) */
-.liquid-glass-rim {
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    filter: url(#kjf-liquid-refraction);
-    pointer-events: none;
-    z-index: 1;
-}
-
-/* Soft top specular glass highlight arc */
-.liquid-glass-highlight {
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    top: 0;
-    height: 1px;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.46) 50%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* Specular light-sweep pulse triggered on tab change */
-.liquid-glass-sweep {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 48%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
-    opacity: 0;
-    transform: translate3d(-140%, 0, 0);
-    will-change: transform, opacity;
-}
-.liquid-glass-sweep.is-sweeping {
-    animation: liquidGlassSweep 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes liquidGlassSweep {
+@keyframes navSmokeDrift {
     0% {
-        opacity: 0;
-        transform: translate3d(-120%, 0, 0);
-    }
-    45% {
-        opacity: 0.72;
+        transform: translate3d(-4%, 2%, 0) scale(1);
     }
     100% {
-        opacity: 0;
-        transform: translate3d(240%, 0, 0);
+        transform: translate3d(5%, -2%, 0) scale(1.06);
     }
 }
 
-/* Gliding White Active Pill Indicator (Spring Physics Controlled) */
-.liquid-pill-indicator {
+/* Crisp Editorial Cream Pill Indicator (GPU CSS Transition — zero rAF layout jank) */
+.kjf-pill-indicator {
     position: absolute;
     left: 0;
     top: 5px;
     bottom: 5px;
-    width: 78px;
+    width: 74px;
     border-radius: 9999px;
-    background: linear-gradient(180deg, #FFFFFF 0%, #F4F5F8 100%);
-    box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 #FFFFFF,
-        inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+    background: var(--text-cream);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
     pointer-events: none;
     z-index: 1;
-    transform-origin: center center;
     will-change: transform, width;
+    transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), width 0.34s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.liquid-tab-link {
+.kjf-nav-link {
     position: relative;
-    z-index: 3;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 36px;
-    padding: 0.48rem 1.25rem;
+    padding: 0.45rem 1.2rem;
     border-radius: 9999px;
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    color: rgba(245, 239, 230, 0.78);
     text-decoration: none;
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
     white-space: nowrap;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: color 0.2s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.liquid-tab-link:hover {
-    color: #FFFFFF;
+.kjf-nav-link:hover {
+    color: var(--text-cream);
 }
-.liquid-tab-link:active {
+.kjf-nav-link:active {
     transform: scale(0.96);
 }
-.liquid-tab-link.is-active,
-.liquid-tab-link[aria-current="page"] {
-    color: #111111;
-    text-shadow: none;
-    font-weight: 700;
+.kjf-nav-link.is-active,
+.kjf-nav-link[aria-current="page"] {
+    color: #161915;
 }
-.liquid-tab-link:focus-visible {
-    outline: 2px solid #FBB02E;
+.kjf-nav-link:focus-visible {
+    outline: 2px solid var(--amber-accent);
     outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .liquid-glass-sweep.is-sweeping {
+    .nav-smoke-ambient {
         animation: none;
     }
-    .liquid-tab-link:active {
+    .kjf-pill-indicator,
+    .kjf-nav-link,
+    .site-header,
+    .site-header::before,
+    .brand-logo {
+        transition: none;
+    }
+    .kjf-nav-link:active {
         transform: none;
     }
 }
@@ -726,25 +722,6 @@ h1, h2, h3, h4, h5, h6 {
     background:
         linear-gradient(180deg, rgba(22, 25, 21, 0.48) 0%, rgba(22, 25, 21, 0.22) 35%, rgba(22, 25, 21, 0.78) 80%, #161915 100%),
         radial-gradient(circle at 75% 45%, rgba(0, 0, 0, 0.08) 0%, rgba(22, 25, 21, 0.72) 100%);
-}
-
-/* Vibrant vertical amber beam behind the floating Liquid Glass dock for live refraction */
-.hero-liquid-beam {
-    position: absolute;
-    left: 48%;
-    top: 0;
-    width: 196px;
-    height: 62%;
-    transform: translate3d(-50%, 0, 0);
-    background: linear-gradient(
-        180deg,
-        rgba(251, 176, 46, 0.96) 0%,
-        rgba(248, 174, 54, 0.88) 16%,
-        rgba(232, 155, 60, 0.32) 40%,
-        rgba(232, 155, 60, 0) 78%
-    );
-    pointer-events: none;
-    z-index: 2;
 }
 
 .hero-ember-subtle {
@@ -3771,7 +3748,7 @@ dialog.search-overlay::backdrop {
 }
 
 @media (pointer: coarse) {
-    :where(button, select, input:not([type="checkbox"], [type="radio"]), .pill-signin-btn, .liquid-tab-link, .hero-btn-solid, .hero-btn-outline, .cat-tab) {
+    :where(button, select, input:not([type="checkbox"], [type="radio"]), .pill-signin-btn, .kjf-nav-link, .hero-btn-solid, .hero-btn-outline, .cat-tab) {
         min-height: 44px;
     }
     .nav-icon-btn,
@@ -3783,13 +3760,13 @@ dialog.search-overlay::backdrop {
 
 @media (max-width: 1180px) {
     .header-container {
-        padding: 1rem 1.4rem;
+        padding: 0.9rem 1.4rem;
     }
     .header-actions {
         gap: 0.45rem;
     }
-    .liquid-tab-link {
-        padding: 0.45rem 1.05rem;
+    .kjf-nav-link {
+        padding: 0.44rem 1rem;
     }
 }
 
@@ -3799,18 +3776,13 @@ dialog.search-overlay::backdrop {
         row-gap: 0.65rem;
         padding: 0.85rem 1.15rem;
     }
-    .liquid-glass-nav {
+    .kjf-nav-wrap {
         grid-column: 1 / -1;
         order: 3;
         width: 100%;
     }
     .hero-luz-container {
         padding-top: 8.6rem;
-    }
-    .hero-liquid-beam {
-        left: 50%;
-        width: 156px;
-        height: 42%;
     }
 }
 
@@ -4051,15 +4023,16 @@ dialog.search-overlay::backdrop {
 }
 
 /* ==========================================================================
-   RESPONSIVE LIQUID GLASS DOCK & HEADER TUNING
+   RESPONSIVE CHARCOAL DOCK & HEADER TUNING
    ========================================================================== */
 @media (max-width: 640px) {
     .logo-sub {
         display: none;
     }
-    .liquid-tab-link {
-        padding: 0.44rem 0.9rem;
-        font-size: 0.82rem;
+    .kjf-nav-link {
+        padding: 0.42rem 0.85rem;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
     }
 }
 
@@ -4073,9 +4046,9 @@ dialog.search-overlay::backdrop {
     .pill-signin-btn {
         height: 36px;
         padding: 0 0.78rem;
-        font-size: 0.68rem;
-        letter-spacing: 0.05em;
-        border-radius: 10px;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        border-radius: 9px;
     }
     .header-container {
         padding: 0.65rem 0.75rem;
@@ -4087,18 +4060,19 @@ dialog.search-overlay::backdrop {
     .logo-text {
         font-size: 0.9rem;
     }
-    .liquid-glass-dock {
+    .kjf-nav-dock {
         max-width: calc(100vw - 1.5rem);
         padding: 4px;
     }
-    .liquid-pill-indicator {
+    .kjf-pill-indicator {
         top: 4px;
         bottom: 4px;
     }
-    .liquid-tab-link {
+    .kjf-nav-link {
         min-height: 34px;
-        padding: 0.38rem 0.72rem;
-        font-size: 0.76rem;
+        padding: 0.36rem 0.65rem;
+        font-size: 9.8px;
+        letter-spacing: 0.08em;
     }
 }
 

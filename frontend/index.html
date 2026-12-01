@@ -9,29 +9,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261201_liquid_glass">
+    <link rel="stylesheet" href="styles.css?v=20261201_ember_decorem">
 </head>
 <body>
-    <!-- Inline SVG Liquid Glass Refraction Filter (inline in HTML for Safari/WebKit compatibility) -->
-    <svg width="0" height="0" class="liquid-svg-defs" aria-hidden="true" focusable="false">
-        <defs>
-            <filter id="kjf-liquid-refraction" color-interpolation-filters="sRGB">
-                <feTurbulence type="fractalNoise" baseFrequency="0.015 0.048" numOctaves="2" seed="7" result="turbulence"></feTurbulence>
-                <feDisplacementMap id="kjfLiquidDisplace" in="SourceGraphic" in2="turbulence" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-            </filter>
-        </defs>
-    </svg>
+    <!-- Localized Yellow Ember Click Burst Canvas -->
+    <canvas id="sparkCanvas" class="spark-canvas" aria-hidden="true"></canvas>
 
-    <!-- Full-Screen Interactive Tandoor Smoke & Ember Canvas -->
-    <canvas id="smokeCanvas" class="smoke-canvas" aria-hidden="true"></canvas>
-
-    <!-- Tactile Street-Atelier Noise Texture Overlay -->
+    <!-- Tactile Grain Texture Overlay -->
     <div class="noise-overlay" aria-hidden="true"></div>
 
-    <!-- Floating Apple "Liquid Glass" Navigation Header (KJF Menu Bar) -->
+    <!-- Floating Editorial Charcoal Navigation Header -->
     <header class="site-header" id="header">
         <div class="header-container">
-            <!-- Left: Brand Mascot Crest & Wordmark -->
+            <!-- Left: Brand Mascot Crest & Wordmark (animates cleanly on scroll) -->
             <a href="#heroSection" class="brand-logo" id="brandHomeLink">
                 <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="logo-crest" aria-hidden="true">
                 <div class="brand-text-group">
@@ -40,36 +30,34 @@
                 </div>
             </a>
 
-            <!-- Center: Floating Liquid Glass Navigation Dock -->
-            <nav class="liquid-glass-nav" aria-label="Primary">
-                <div class="liquid-glass-dock" id="liquidGlassDock">
-                    <span class="liquid-glass-rim" aria-hidden="true"></span>
-                    <span class="liquid-glass-highlight" aria-hidden="true"></span>
-                    <span class="liquid-glass-sweep" id="liquidGlassSweep" aria-hidden="true"></span>
-                    <span class="liquid-pill-indicator" id="liquidPillIndicator" aria-hidden="true"></span>
+            <!-- Center: Editorial Decorem Navigation Dock (Wispy Smoke Backdrop + Cream Indicator) -->
+            <nav class="kjf-nav-wrap" aria-label="Primary">
+                <div class="kjf-nav-dock" id="kjfNavDock">
+                    <span class="nav-smoke-ambient" aria-hidden="true"></span>
+                    <span class="kjf-pill-indicator" id="kjfPillIndicator" aria-hidden="true"></span>
 
-                    <a href="#heroSection" class="liquid-tab-link is-active" aria-current="page" data-nav-section="heroSection">Home</a>
-                    <a href="#menu" class="liquid-tab-link" data-nav-section="menu">Menu</a>
-                    <a href="#location" class="liquid-tab-link" data-nav-section="location">Contact</a>
-                    <a href="#story" class="liquid-tab-link" data-nav-section="story">About Us</a>
+                    <a href="#heroSection" class="kjf-nav-link is-active" aria-current="page" data-nav-section="heroSection">HOME</a>
+                    <a href="#menu" class="kjf-nav-link" data-nav-section="menu">MENU</a>
+                    <a href="#story" class="kjf-nav-link" data-nav-section="story">ABOUT US</a>
+                    <a href="#location" class="kjf-nav-link" data-nav-section="location">CONTACT</a>
                 </div>
             </nav>
 
-            <!-- Right: Glass Utility Controls & SIGN IN Amber CTA -->
+            <!-- Right: Decorem Utility Controls & SIGN IN Amber CTA -->
             <div class="header-actions pill-header-actions">
-                <!-- Soundscape Toggle Glass Button -->
+                <!-- Soundscape Toggle Button -->
                 <button type="button" class="pill-circle-btn header-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
                     <span class="audio-bars" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
                     </span>
                 </button>
 
-                <!-- Search Glass Button -->
+                <!-- Search Button -->
                 <button type="button" class="pill-circle-btn header-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </button>
 
-                <!-- Basket Glass Button with Count Badge -->
+                <!-- Basket Button with Count Badge -->
                 <button type="button" class="pill-circle-btn header-icon-btn cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                         <circle cx="9" cy="21" r="1"></circle>
@@ -106,7 +94,8 @@
                 decoding="async"
             >
             <div class="hero-dark-overlay"></div>
-            <div class="hero-liquid-beam"></div>
+            <!-- Silky Wispy Tandoor Smoke Canvas scoped seamlessly inside hero bounds -->
+            <canvas id="smokeCanvas" class="smoke-canvas" aria-hidden="true"></canvas>
             <div class="hero-ember-subtle"></div>
         </div>
 
@@ -950,6 +939,6 @@
         </div>
     </footer>
 
-    <script type="module" src="app.js?v=20261201_liquid_glass"></script>
+    <script type="module" src="app.js?v=20261201_ember_decorem"></script>
 </body>
 </html>

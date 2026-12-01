@@ -937,367 +937,304 @@ function setupDialogLightDismiss(dialogEl) {
 /* ==========================================================================
    1. TANDOOR SMOKE & CHARCOAL EMBER PHYSICS
    Volumetric billowy white smoke rolling from bottom (matching 4K stage smoke),
-   with cached sprites, cached hero dimensions, and auto-pause when offscreen.
+/* ==========================================================================
+   1. SILKY TANDOOR CURL SMOKE (Scoped to Hero Bounds — Zero Mobile Cut-Off)
+   &  LOCALIZED GOLDEN EMBER SPARKS ON CLICK (Performance-Locked)
    ========================================================================== */
 class TandoorSmokeSimulation {
     constructor(canvas) {
         this.canvas = canvas;
+        if (!canvas) return;
         this.ctx = canvas.getContext("2d", { alpha: true });
-        this.particles = [];
-        this.mouse = { x: -2000, y: -2000, prevX: -2000, prevY: -2000, vx: 0, vy: 0, active: false };
         this.width = 0;
         this.height = 0;
-        this.heroHeight = 0;
-        this.maxParticles = 140;
         this.time = 0;
-        this.mouseTimeout = null;
-        this.scrollY = 0;
-        this.lastScrollY = 0;
-        this.scrollVelocity = 0;
+        this.lastFrameTime = 0;
         this.rafId = null;
-
-        // Pre-render smoke lobes & ember glow sprites once to avoid per-frame gradient allocation
-        this.puffSprites = [this.createPuffSprite(0), this.createPuffSprite(1), this.createPuffSprite(2)];
-        this.emberSprite = this.createEmberSprite();
+        this.isHeroVisible = true;
+        this.mouseInfluenceX = 0;
+        this.mouseTargetX = 0;
+        this.scrollY = 0;
+        this.ribbonSpecs = [
+            { yFrac: 0.14, amp: 14, freq: 0.0042, speed: 0.55, thick: 22, alpha: 0.045, phase: 0.4 },
+            { yFrac: 0.22, amp: 18, freq: 0.0036, speed: 0.42, thick: 30, alpha: 0.038, phase: 1.9 },
+            { yFrac: 0.42, amp: 24, freq: 0.0032, speed: 0.48, thick: 34, alpha: 0.042, phase: 3.1 },
+            { yFrac: 0.58, amp: 28, freq: 0.0029, speed: 0.62, thick: 38, alpha: 0.055, phase: 4.5 },
+            { yFrac: 0.68, amp: 22, freq: 0.0038, speed: 0.52, thick: 28, alpha: 0.068, phase: 5.7 },
+            { yFrac: 0.77, amp: 26, freq: 0.0031, speed: 0.68, thick: 44, alpha: 0.072, phase: 2.2 },
+            { yFrac: 0.84, amp: 20, freq: 0.0040, speed: 0.45, thick: 32, alpha: 0.058, phase: 0.9 }
+        ];
 
         this.initResize();
         this.bindEvents();
-        this.spawnInitialCloudBank();
         this.ensureLoopRunning();
-    }
-
-    createEmberSprite() {
-        const sprite = document.createElement("canvas");
-        const size = 96;
-        sprite.width = size;
-        sprite.height = size;
-        const sCtx = sprite.getContext("2d");
-        const c = size / 2;
-        const grad = sCtx.createRadialGradient(c, c, 0, c, c, c);
-        grad.addColorStop(0, "hsla(38, 95%, 70%, 0.9)");
-        grad.addColorStop(0.35, "hsla(28, 90%, 55%, 0.48)");
-        grad.addColorStop(1, "hsla(18, 90%, 50%, 0)");
-        sCtx.fillStyle = grad;
-        sCtx.fillRect(0, 0, size, size);
-        return sprite;
-    }
-
-    createPuffSprite(variant) {
-        const sprite = document.createElement("canvas");
-        const size = 256;
-        sprite.width = size;
-        sprite.height = size;
-        const sCtx = sprite.getContext("2d");
-        const center = size / 2;
-
-        const lobes = variant === 0 ? [
-            { x: center, y: center, r: 80, a: 0.38 },
-            { x: center - 28, y: center + 12, r: 64, a: 0.28 },
-            { x: center + 26, y: center + 8, r: 68, a: 0.28 },
-            { x: center - 8, y: center - 24, r: 62, a: 0.24 },
-            { x: center + 16, y: center - 18, r: 56, a: 0.22 }
-        ] : variant === 1 ? [
-            { x: center, y: center, r: 85, a: 0.35 },
-            { x: center + 32, y: center - 14, r: 65, a: 0.26 },
-            { x: center - 24, y: center - 18, r: 58, a: 0.24 },
-            { x: center + 10, y: center + 26, r: 72, a: 0.30 },
-            { x: center - 30, y: center + 18, r: 62, a: 0.26 }
-        ] : [
-            { x: center, y: center, r: 76, a: 0.40 },
-            { x: center - 36, y: center - 6, r: 60, a: 0.25 },
-            { x: center + 34, y: center + 14, r: 66, a: 0.28 },
-            { x: center + 4, y: center - 30, r: 54, a: 0.22 },
-            { x: center - 12, y: center + 30, r: 68, a: 0.29 }
-        ];
-
-        lobes.forEach(lobe => {
-            const grad = sCtx.createRadialGradient(lobe.x, lobe.y, 0, lobe.x, lobe.y, lobe.r);
-            grad.addColorStop(0, `rgba(242, 245, 248, ${lobe.a})`);
-            grad.addColorStop(0.35, `rgba(215, 222, 228, ${lobe.a * 0.72})`);
-            grad.addColorStop(0.68, `rgba(175, 182, 190, ${lobe.a * 0.28})`);
-            grad.addColorStop(1, "rgba(20, 22, 25, 0)");
-
-            sCtx.fillStyle = grad;
-            sCtx.beginPath();
-            sCtx.arc(lobe.x, lobe.y, lobe.r, 0, Math.PI * 2);
-            sCtx.fill();
-        });
-
-        return sprite;
     }
 
     initResize() {
         const heroEl = document.getElementById("heroSection");
         const resize = () => {
-            this.width = this.canvas.width = window.innerWidth;
-            this.height = this.canvas.height = window.innerHeight;
-            this.heroHeight = heroEl ? heroEl.offsetHeight : (this.height || window.innerHeight);
+            if (!this.canvas || !heroEl) return;
+            const rect = heroEl.getBoundingClientRect();
+            const cssW = Math.max(320, Math.round(rect.width || window.innerWidth));
+            const cssH = Math.max(360, Math.round(rect.height || window.innerHeight));
+            // 0.55x resolution yields ultra-soft organic silk smoke at a fraction of GPU fill rate
+            const scale = 0.55;
+            this.width = this.canvas.width = Math.round(cssW * scale);
+            this.height = this.canvas.height = Math.round(cssH * scale);
         };
+
         window.addEventListener("resize", resize, { passive: true });
-        if (typeof ResizeObserver === "function" && heroEl) {
-            new ResizeObserver(() => {
-                this.heroHeight = heroEl.offsetHeight || this.height || window.innerHeight;
-            }).observe(heroEl);
+        if (typeof IntersectionObserver === "function" && heroEl) {
+            const visObs = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        this.isHeroVisible = entry.isIntersecting;
+                        if (this.isHeroVisible) {
+                            this.ensureLoopRunning();
+                        }
+                    }
+                },
+                { threshold: 0.01 }
+            );
+            visObs.observe(heroEl);
         }
         resize();
     }
 
     syncScroll(currentScrollY) {
-        this.scrollVelocity = currentScrollY - this.lastScrollY;
-        this.lastScrollY = currentScrollY;
         this.scrollY = currentScrollY;
-        if (state.smokeMode !== "off" && currentScrollY < (this.heroHeight || window.innerHeight) * 0.48) {
-            this.ensureLoopRunning();
-        }
     }
 
     ensureLoopRunning() {
-        if (this.rafId !== null || document.hidden) return;
-        this.rafId = requestAnimationFrame(() => this.loop());
+        if (!this.canvas || this.rafId !== null || document.hidden || !this.isHeroVisible) return;
+        const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion) return;
+        this.rafId = requestAnimationFrame((now) => this.loop(now));
     }
 
     bindEvents() {
-        this.scrollY = window.scrollY || window.pageYOffset || 0;
-        this.lastScrollY = this.scrollY;
-
-        window.addEventListener("scroll", () => {
-            if (!window.kjfLenis) {
-                this.syncScroll(window.scrollY || window.pageYOffset || 0);
-            }
-        }, { passive: true });
-
         document.addEventListener("visibilitychange", () => {
-            if (!document.hidden) this.ensureLoopRunning();
+            if (!document.hidden && this.isHeroVisible) this.ensureLoopRunning();
         });
 
-        window.addEventListener("mousemove", (e) => {
-            if (this.rafId === null) return;
-            const nowX = e.clientX;
-            const nowY = e.clientY;
+        window.addEventListener(
+            "mousemove",
+            (e) => {
+                if (!this.isHeroVisible || this.rafId === null) return;
+                const normX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 42;
+                this.mouseTargetX = normX;
+            },
+            { passive: true }
+        );
+    }
 
-            if (this.mouse.prevX !== -2000) {
-                this.mouse.vx = nowX - this.mouse.prevX;
-                this.mouse.vy = nowY - this.mouse.prevY;
+    burst() {
+        // Handled by localized KJFEmberSparks for crisp amber click feedback
+        if (this.isHeroVisible) this.ensureLoopRunning();
+    }
+
+    drawSmokeRibbon(spec, modeScale) {
+        const ctx = this.ctx;
+        const w = this.width;
+        const h = this.height;
+        if (!w || !h) return;
+
+        const baseY = h * spec.yFrac;
+        const stepX = Math.max(18, Math.round(w / 24));
+        const drift = this.time * spec.speed + spec.phase;
+        const pts = [];
+
+        for (let x = -stepX; x <= w + stepX; x += stepX) {
+            const wavePrimary = Math.sin(x * spec.freq + drift) * spec.amp;
+            const waveHarmonic = Math.cos(x * spec.freq * 1.9 - drift * 0.72 + spec.phase) * (spec.amp * 0.45);
+            const curlY = baseY + wavePrimary + waveHarmonic;
+            const xOffset = Math.sin(drift * 0.55 + x * 0.002) * 8 + this.mouseInfluenceX * 0.35;
+            pts.push({ x: x + xOffset, y: curlY });
+        }
+
+        if (pts.length < 2) return;
+
+        // Soft ambient veil + silky bright curl filament along same spline (Pic 3 aesthetic)
+        const strokeRibbon = (lineWidth, alphaMult, color) => {
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length - 1; i++) {
+                const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+                const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+                ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
             }
+            const last = pts[pts.length - 1];
+            ctx.lineTo(last.x, last.y);
 
-            this.mouse.prevX = nowX;
-            this.mouse.prevY = nowY;
-            this.mouse.x = nowX;
-            this.mouse.y = nowY;
-            this.mouse.active = true;
+            const grad = ctx.createLinearGradient(0, baseY - spec.amp * 1.6, w, baseY + spec.amp * 1.6);
+            grad.addColorStop(0, "rgba(220, 228, 236, 0)");
+            grad.addColorStop(0.22, color(spec.alpha * alphaMult * 0.75 * modeScale));
+            grad.addColorStop(0.55, color(spec.alpha * alphaMult * modeScale));
+            grad.addColorStop(0.82, color(spec.alpha * alphaMult * 0.7 * modeScale));
+            grad.addColorStop(1, "rgba(220, 228, 236, 0)");
 
-            clearTimeout(this.mouseTimeout);
-            this.mouseTimeout = setTimeout(() => {
-                this.mouse.vx = 0;
-                this.mouse.vy = 0;
-            }, 80);
-        }, { passive: true });
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.lineWidth = lineWidth;
+            ctx.strokeStyle = grad;
+            ctx.stroke();
+        };
 
-        window.addEventListener("mouseleave", () => {
-            this.mouse.active = false;
-            this.mouse.x = -2000;
-            this.mouse.y = -2000;
-        });
-
-        window.addEventListener("mousedown", (e) => {
-            if (state.smokeMode === "off" || this.scrollY >= (this.heroHeight || this.height) * 0.48) return;
-            this.burst(e.clientX, e.clientY + this.scrollY, 28);
-            this.ensureLoopRunning();
-        });
+        strokeRibbon(spec.thick, 0.9, (a) => `rgba(218, 226, 234, ${a.toFixed(4)})`);
+        strokeRibbon(Math.max(2, spec.thick * 0.14), 1.65, (a) => `rgba(246, 248, 250, ${Math.min(0.22, a).toFixed(4)})`);
     }
 
-    spawnInitialCloudBank() {
-        const count = 32;
-        for (let i = 0; i < count; i++) {
-            const x = (this.width / count) * i + (Math.random() - 0.5) * 60;
-            const y = this.height * 0.78 + Math.random() * (this.height * 0.24);
-            this.spawnPuff(x, y, {
-                life: Math.random() * 0.6 + 0.3,
-                size: Math.random() * 80 + 70,
-                maxSize: Math.random() * 240 + 160
-            });
-        }
-    }
-
-    spawnPuff(x, y, overrides = {}) {
-        if (this.particles.length >= this.maxParticles) return;
-
-        const isEmber = state.smokeMode === "embers" || (state.smokeMode !== "off" && Math.random() < 0.10);
-        const baseSpeed = Math.random() * 0.65 + 0.35;
-        const drift = (Math.random() - 0.5) * 0.6;
-
-        this.particles.push({
-            x: x + (Math.random() - 0.5) * 50,
-            y: y + (Math.random() - 0.5) * 25,
-            vx: drift,
-            vy: -baseSpeed,
-            size: overrides.size || (isEmber ? Math.random() * 3.5 + 2 : Math.random() * 75 + 60),
-            maxSize: overrides.maxSize || (isEmber ? Math.random() * 6 + 3 : Math.random() * 260 + 170),
-            growth: isEmber ? 0.04 : Math.random() * 0.42 + 0.22,
-            life: overrides.life !== undefined ? overrides.life : 1.0,
-            maxLife: 1.0,
-            decay: isEmber ? Math.random() * 0.012 + 0.008 : Math.random() * 0.0032 + 0.0018,
-            angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 0.010,
-            spriteIndex: Math.floor(Math.random() * 3),
-            isEmber: isEmber,
-            seed: Math.random() * 100
-        });
-    }
-
-    burst(x, y, count = 28) {
-        for (let i = 0; i < count; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const force = Math.random() * 4.2 + 1.2;
-            this.particles.push({
-                x: x + Math.cos(angle) * 12,
-                y: y + Math.sin(angle) * 12,
-                vx: Math.cos(angle) * force,
-                vy: Math.sin(angle) * force - 0.6,
-                size: Math.random() * 65 + 45,
-                maxSize: Math.random() * 220 + 140,
-                growth: 0.55,
-                life: 1.0,
-                maxLife: 1.0,
-                decay: Math.random() * 0.006 + 0.0035,
-                angle: Math.random() * Math.PI * 2,
-                spin: (Math.random() - 0.5) * 0.02,
-                spriteIndex: Math.floor(Math.random() * 3),
-                isEmber: Math.random() < 0.22,
-                seed: Math.random() * 100
-            });
-        }
-        this.ensureLoopRunning();
-    }
-
-    loop() {
+    loop(now) {
         this.rafId = null;
-        if (document.hidden || state.smokeMode === "off") {
-            this.canvas.style.opacity = "0";
-            this.canvas.style.visibility = "hidden";
-            this.ctx.clearRect(0, 0, this.width, this.height);
-            return;
-        }
+        if (!this.canvas || !this.ctx) return;
 
-        const heroHeight = this.heroHeight || this.height || window.innerHeight;
-        const scrollRatio = Math.max(0, this.scrollY / (heroHeight * 0.45));
-        const vanishAlpha = Math.max(0, 1 - Math.pow(Math.min(1, scrollRatio), 1.6));
-
-        // Pause canvas rendering cleanly while scrolled past hero into Menu
-        if (vanishAlpha <= 0.005 || this.scrollY >= heroHeight * 0.48) {
-            this.canvas.style.opacity = "0";
-            this.canvas.style.visibility = "hidden";
-            if (this.particles.length > 0) {
-                this.particles.length = 0;
+        if (document.hidden || state.smokeMode === "off" || !this.isHeroVisible) {
+            if (state.smokeMode === "off") {
+                this.canvas.style.opacity = "0";
                 this.ctx.clearRect(0, 0, this.width, this.height);
             }
             return;
         }
 
-        this.canvas.style.visibility = "visible";
-        this.canvas.style.opacity = vanishAlpha.toString();
-        this.ctx.clearRect(0, 0, this.width, this.height);
-        this.time += 0.016;
-        this.scrollVelocity *= 0.88;
+        // Frame-pace at ~30fps so silky ribbon smoke uses almost zero CPU during scroll
+        if (now - this.lastFrameTime < 32) {
+            this.rafId = requestAnimationFrame((t) => this.loop(t));
+            return;
+        }
+        this.lastFrameTime = now;
 
-        if (scrollRatio < 0.32 && this.particles.length < this.maxParticles) {
-            const spawnRate = state.smokeMode === "intense" ? 3 : 2;
-            for (let s = 0; s < spawnRate; s++) {
-                const emitX = Math.random() * (this.width + 120) - 60;
-                const emitY = this.height + Math.random() * 35;
-                this.spawnPuff(emitX, emitY);
-            }
+        this.canvas.style.opacity = "1";
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        this.time += 0.022;
+        this.mouseInfluenceX += (this.mouseTargetX - this.mouseInfluenceX) * 0.06;
+
+        const modeScale = state.smokeMode === "intense" ? 1.4 : state.smokeMode === "embers" ? 0.8 : 1.0;
+        this.ctx.save();
+        this.ctx.globalCompositeOperation = "screen";
+        for (let i = 0; i < this.ribbonSpecs.length; i++) {
+            this.drawSmokeRibbon(this.ribbonSpecs[i], modeScale);
+        }
+        this.ctx.restore();
+
+        this.rafId = requestAnimationFrame((t) => this.loop(t));
+    }
+}
+
+class KJFEmberSparkBurst {
+    constructor(canvas) {
+        this.canvas = canvas;
+        if (!canvas) return;
+        this.ctx = canvas.getContext("2d", { alpha: true });
+        this.sparks = [];
+        this.rafId = null;
+        this.width = 0;
+        this.height = 0;
+        this.palette = ["#FFF3C4", "#FBB02E", "#F59E0B", "#EA580C"];
+        this.resize();
+        window.addEventListener("resize", () => this.resize(), { passive: true });
+    }
+
+    resize() {
+        if (!this.canvas) return;
+        this.width = this.canvas.width = window.innerWidth;
+        this.height = this.canvas.height = window.innerHeight;
+    }
+
+    trigger(clientX, clientY) {
+        if (!this.canvas || !this.ctx) return;
+        const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion) return;
+
+        // Localized tight amber/yellow particle burst (18-22 particles spreading inside ~70px radius)
+        const count = 20;
+        for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 2.8 + 0.9;
+            const isStreak = Math.random() < 0.45;
+            this.sparks.push({
+                x: clientX + (Math.random() - 0.5) * 14,
+                y: clientY + (Math.random() - 0.5) * 10,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 1.15,
+                radius: Math.random() * 2.1 + 1.1,
+                life: 1.0,
+                decay: Math.random() * 0.022 + 0.026,
+                isStreak,
+                color: this.palette[Math.floor(Math.random() * this.palette.length)]
+            });
         }
 
-        const repelRadius = 210;
-        const mouseX = this.mouse.x;
-        const mouseY = this.mouse.y;
-        const hasMouse = this.mouse.active && mouseX > -150 && mouseX < this.width + 150 && mouseY > -150 && mouseY < this.height + 150;
+        if (this.sparks.length > 90) {
+            this.sparks.splice(0, this.sparks.length - 90);
+        }
 
-        for (let i = this.particles.length - 1; i >= 0; i--) {
-            const p = this.particles[i];
+        if (this.rafId === null) {
+            this.rafId = requestAnimationFrame(() => this.loop());
+        }
+    }
 
-            if (scrollRatio > 0.02) {
-                const surge = Math.min(6, Math.max(0, this.scrollVelocity * 0.16)) + scrollRatio * 1.8;
-                p.vy -= surge * 0.14;
-                p.vx += Math.sin(p.y * 0.018 + this.time * 3.5) * scrollRatio * 1.1;
-                p.life -= scrollRatio * 0.008;
-            }
+    loop() {
+        this.rafId = null;
+        if (!this.ctx) return;
+        this.ctx.clearRect(0, 0, this.width, this.height);
 
-            const wave = Math.sin(this.time * 1.5 + p.seed) * 0.28;
-            p.vx += wave * 0.06;
-            p.x += p.vx;
-            p.y += p.vy;
-            p.angle += p.spin;
+        if (this.sparks.length === 0) return;
 
-            p.vx *= 0.982;
-            p.vy = Math.max(-5.5, p.vy * 0.992);
+        this.ctx.save();
+        this.ctx.globalCompositeOperation = "lighter";
 
-            const screenY = p.y - this.scrollY * 1.15;
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+            const s = this.sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vx *= 0.94;
+            s.vy = s.vy * 0.94 - 0.045;
+            s.life -= s.decay;
 
-            let cursorDist = 9999;
-            if (hasMouse) {
-                const dx = p.x - mouseX;
-                const dy = screenY - mouseY;
-                cursorDist = Math.hypot(dx, dy);
-
-                if (cursorDist < repelRadius && cursorDist > 0.001) {
-                    const nx = dx / cursorDist;
-                    const ny = dy / cursorDist;
-                    const ratio = 1 - (cursorDist / repelRadius);
-                    const force = Math.pow(ratio, 1.35) * 16;
-
-                    p.vx += nx * force * 0.45;
-                    p.vy += ny * force * 0.45;
-                    p.x += nx * force * 2.4;
-                    p.y += ny * force * 2.4;
-
-                    const mouseSpeed = Math.hypot(this.mouse.vx, this.mouse.vy);
-                    if (mouseSpeed > 0.4) {
-                        const swirl = ratio * Math.min(mouseSpeed, 18) * 0.18;
-                        p.vx += -ny * swirl;
-                        p.vy += nx * swirl;
-                    }
-                }
-            }
-
-            p.size = Math.min(p.maxSize, p.size + p.growth);
-            p.life -= p.decay;
-
-            if (p.life <= 0 || screenY < -p.size || p.x < -p.size || p.x > this.width + p.size) {
-                this.particles.splice(i, 1);
+            if (s.life <= 0) {
+                this.sparks.splice(i, 1);
                 continue;
             }
 
-            let baseAlpha = p.life > 0.88 ? (1.0 - p.life) / 0.12 : p.life / 0.88;
-            let alpha = baseAlpha * vanishAlpha;
+            this.ctx.globalAlpha = Math.max(0, Math.min(1, s.life));
+            this.ctx.fillStyle = s.color;
+            this.ctx.strokeStyle = s.color;
 
-            if (hasMouse && cursorDist < 160) {
-                alpha *= Math.pow(cursorDist / 160, 2);
-            }
-
-            if (alpha <= 0.006) continue;
-
-            this.ctx.save();
-            if (p.isEmber) {
-                this.ctx.globalCompositeOperation = "lighter";
-                this.ctx.globalAlpha = Math.min(1, alpha * 0.9);
-                const r = p.size * 2;
-                this.ctx.drawImage(this.emberSprite, p.x - r, screenY - r, r * 2, r * 2);
+            if (s.isStreak) {
+                this.ctx.lineWidth = s.radius * 0.95;
+                this.ctx.lineCap = "round";
+                this.ctx.beginPath();
+                this.ctx.moveTo(s.x, s.y);
+                this.ctx.lineTo(s.x - s.vx * 2.6, s.y - s.vy * 2.6);
+                this.ctx.stroke();
             } else {
-                this.ctx.globalCompositeOperation = "screen";
-                this.ctx.globalAlpha = Math.min(0.65, alpha * 0.75);
-                this.ctx.translate(p.x, screenY);
-                this.ctx.rotate(p.angle);
-                const sprite = this.puffSprites[p.spriteIndex];
-                const drawRadius = p.size;
-                this.ctx.drawImage(sprite, -drawRadius, -drawRadius, drawRadius * 2, drawRadius * 2);
+                this.ctx.beginPath();
+                this.ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                this.ctx.fill();
             }
-            this.ctx.restore();
         }
 
-        this.rafId = requestAnimationFrame(() => this.loop());
+        this.ctx.restore();
+
+        if (this.sparks.length > 0) {
+            this.rafId = requestAnimationFrame(() => this.loop());
+        }
     }
+}
+
+let emberSparks = null;
+
+function triggerButtonEmberSparks(e, targetEl) {
+    if (!emberSparks) return;
+    let x = e?.clientX;
+    let y = e?.clientY;
+    if ((!x && !y) || (x === 0 && y === 0)) {
+        const rect = targetEl?.getBoundingClientRect?.();
+        if (!rect) return;
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+    }
+    emberSparks.trigger(x, y);
 }
 
 let tandoorSmoke = null;
@@ -3069,142 +3006,41 @@ async function verifyCustomerTokenOnBoot() {
 }
 
 /**
- * Configures the Apple iOS 26 / macOS "Liquid Glass" floating dock navbar with
- * spring physics (stiffness: 380, damping: 32, mass: 0.85), velocity-linked
- * viscous pill deformation (scaleX -> 1.18, scaleY -> 0.94), pointer compression
- * (0.96), SVG refraction pulse, and scroll-synchronized active tab indicator.
+ * Configures the KJF Editorial Charcoal Dock navbar:
+ * - Zero per-frame layout reflow (pure CSS GPU transform + width transitions)
+ * - Accurate scroll-position active tab sync across tall Menu & Story sections
+ * - Responsive scroll header transitions (PC brand side-tuck + matte backdrop; mobile upward slide)
+ * - Localized amber ember spark burst on interactive clicks
  */
-function setupLiquidGlassNavbar() {
-    const dock = document.getElementById("liquidGlassDock");
-    const pill = document.getElementById("liquidPillIndicator");
-    const sweep = document.getElementById("liquidGlassSweep");
-    const displace = document.getElementById("kjfLiquidDisplace");
+function setupEditorialNavbar() {
+    const dock = document.getElementById("kjfNavDock");
+    const pill = document.getElementById("kjfPillIndicator");
     const brandHomeLink = document.getElementById("brandHomeLink");
     if (!dock || !pill) return;
 
-    const tabs = Array.from(dock.querySelectorAll(".liquid-tab-link"));
+    const tabs = Array.from(dock.querySelectorAll(".kjf-nav-link"));
     if (!tabs.length) return;
-
-    const STIFFNESS = 380;
-    const DAMPING = 32;
-    const MASS = 0.85;
 
     let activeSection = tabs.find((t) => t.classList.contains("is-active"))?.dataset.navSection || tabs[0].dataset.navSection;
     let manualLockUntil = 0;
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+    let scrollTickPending = false;
 
-    let curX = 0;
-    let curW = 78;
-    let targetX = 0;
-    let targetW = 78;
-    let velX = 0;
-    let velW = 0;
-    let curPress = 1;
-    let targetPress = 1;
-    let rafId = null;
-    let lastTime = 0;
-    let initialized = false;
-
-    const prefersReducedMotion = () =>
-        typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const renderPillTransform = (x, w, sx, sy) => {
-        pill.style.width = `${w.toFixed(2)}px`;
-        pill.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`;
-    };
-
-    const setDisplacement = (scaleValue) => {
-        if (displace) {
-            displace.setAttribute("scale", scaleValue.toFixed(2));
-        }
-    };
-
-    const triggerRimSweep = () => {
-        if (!sweep || prefersReducedMotion()) return;
-        sweep.classList.remove("is-sweeping");
-        void sweep.offsetWidth;
-        sweep.classList.add("is-sweeping");
-    };
-
-    const tickSpring = (now) => {
-        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-
-        const subSteps = dt > 0.012 ? 2 : 1;
-        const stepDt = dt / subSteps;
-
-        for (let i = 0; i < subSteps; i++) {
-            const forceX = -STIFFNESS * (curX - targetX) - DAMPING * velX;
-            velX += (forceX / MASS) * stepDt;
-            curX += velX * stepDt;
-
-            const forceW = -STIFFNESS * (curW - targetW) - DAMPING * velW;
-            velW += (forceW / MASS) * stepDt;
-            curW += velW * stepDt;
-        }
-
-        curPress += (targetPress - curPress) * Math.min(1, dt * 26);
-
-        // Dynamic mid-flight viscous liquid stretch (scaleX up to 1.18, scaleY down to 0.94)
-        const velocityRatio = Math.min(1, Math.abs(velX) / 1150);
-        const scaleX = (1 + velocityRatio * 0.18) * curPress;
-        const scaleY = (1 - velocityRatio * 0.06) * curPress;
-
-        renderPillTransform(curX, curW, scaleX, scaleY);
-        setDisplacement(velocityRatio * 6.5);
-
-        const settled =
-            Math.abs(curX - targetX) < 0.08 &&
-            Math.abs(curW - targetW) < 0.08 &&
-            Math.abs(velX) < 0.4 &&
-            Math.abs(velW) < 0.4 &&
-            Math.abs(curPress - targetPress) < 0.003;
-
-        if (settled) {
-            curX = targetX;
-            curW = targetW;
-            velX = 0;
-            velW = 0;
-            curPress = targetPress;
-            renderPillTransform(curX, curW, curPress, curPress);
-            setDisplacement(0);
-            rafId = null;
-            return;
-        }
-
-        rafId = requestAnimationFrame(tickSpring);
-    };
-
-    const ensureSpringRunning = () => {
-        if (rafId !== null) return;
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tickSpring);
-    };
-
-    const measureTargetForTab = (tabEl, immediate = false) => {
+    const positionPillForTab = (tabEl, immediate = false) => {
         if (!tabEl) return;
         const nextX = tabEl.offsetLeft;
         const nextW = tabEl.offsetWidth;
         if (nextW <= 0) return;
 
-        targetX = nextX;
-        targetW = nextW;
-
-        if (!initialized || immediate || prefersReducedMotion()) {
-            initialized = true;
-            curX = targetX;
-            curW = targetW;
-            velX = 0;
-            velW = 0;
-            if (rafId !== null) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
-            }
-            renderPillTransform(curX, curW, targetPress, targetPress);
-            setDisplacement(0);
-            return;
+        if (immediate) {
+            pill.style.transition = "none";
         }
-
-        ensureSpringRunning();
+        pill.style.width = `${nextW}px`;
+        pill.style.transform = `translate3d(${nextX}px, 0, 0)`;
+        if (immediate) {
+            void pill.offsetWidth;
+            pill.style.transition = "";
+        }
     };
 
     const activateTab = (sectionId, options = {}) => {
@@ -3212,9 +3048,7 @@ function setupLiquidGlassNavbar() {
         const nextTab = tabs.find((t) => t.dataset.navSection === sectionId) || tabs[0];
         if (!nextTab) return;
 
-        const changed = nextTab.dataset.navSection !== activeSection;
         activeSection = nextTab.dataset.navSection;
-
         tabs.forEach((link) => {
             const match = link === nextTab;
             link.classList.toggle("is-active", match);
@@ -3222,36 +3056,82 @@ function setupLiquidGlassNavbar() {
             else link.removeAttribute("aria-current");
         });
 
-        measureTargetForTab(nextTab, immediate);
-        if (changed && !immediate) {
-            triggerRimSweep();
-        }
+        positionPillForTab(nextTab, immediate);
         if (fromUserClick) {
-            manualLockUntil = performance.now() + 950;
+            manualLockUntil = performance.now() + 750;
         }
     };
 
-    tabs.forEach((link) => {
-        link.addEventListener("pointerdown", () => {
-            if (prefersReducedMotion()) return;
-            targetPress = 0.96;
-            ensureSpringRunning();
-        });
+    const sections = tabs
+        .map((link) => ({
+            id: link.dataset.navSection,
+            el: document.getElementById(link.dataset.navSection || "")
+        }))
+        .filter((item) => item.el);
 
-        const releasePress = () => {
-            if (targetPress !== 1) {
-                targetPress = 1;
-                if (!prefersReducedMotion()) ensureSpringRunning();
+    const updateOnScroll = (scrollYValue) => {
+        const scrollY = typeof scrollYValue === "number" ? scrollYValue : (window.scrollY || window.pageYOffset || 0);
+        const isScrolled = scrollY > 72;
+        document.body.classList.toggle("is-scrolled", isScrolled);
+
+        if (scrollY <= 72) {
+            document.body.classList.remove("nav-scroll-down");
+        } else if (scrollY > lastScrollY + 5) {
+            document.body.classList.add("nav-scroll-down");
+        } else if (scrollY < lastScrollY - 5) {
+            document.body.classList.remove("nav-scroll-down");
+        }
+        lastScrollY = scrollY;
+
+        if (performance.now() < manualLockUntil || !sections.length) return;
+
+        const viewportH = window.innerHeight || 800;
+        const docHeight = document.documentElement.scrollHeight;
+        const probeY = scrollY + Math.min(240, viewportH * 0.34);
+
+        let resolvedId = sections[0].id;
+        if (scrollY + viewportH >= docHeight - 64) {
+            resolvedId = sections[sections.length - 1].id;
+        } else {
+            for (let i = 0; i < sections.length; i++) {
+                const top = sections[i].el.getBoundingClientRect().top + scrollY;
+                if (top <= probeY) {
+                    resolvedId = sections[i].id;
+                }
             }
-        };
+        }
 
-        link.addEventListener("pointerup", releasePress);
-        link.addEventListener("pointerleave", releasePress);
-        link.addEventListener("pointercancel", releasePress);
+        if (resolvedId && resolvedId !== activeSection) {
+            activateTab(resolvedId);
+        }
+    };
 
+    window.syncKjfScrollState = (y) => updateOnScroll(y);
+
+    // Clear click-lock immediately if user manually scrolls via wheel or touch
+    const clearManualLock = () => {
+        manualLockUntil = 0;
+    };
+    window.addEventListener("wheel", clearManualLock, { passive: true });
+    window.addEventListener("touchmove", clearManualLock, { passive: true });
+
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (scrollTickPending) return;
+            scrollTickPending = true;
+            requestAnimationFrame(() => {
+                scrollTickPending = false;
+                updateOnScroll();
+            });
+        },
+        { passive: true }
+    );
+
+    tabs.forEach((link) => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
-            targetPress = 1;
+            triggerButtonEmberSparks(e, link);
             const sectionId = link.dataset.navSection || "heroSection";
             activateTab(sectionId, { fromUserClick: true });
             const href = link.getAttribute("href");
@@ -3274,12 +3154,24 @@ function setupLiquidGlassNavbar() {
         }
     });
 
-    requestAnimationFrame(() => activateTab(activeSection, { immediate: true }));
+    // Global delegated localized yellow ember sparks on hero CTA & header/menu buttons
+    document.addEventListener("click", (e) => {
+        const sparkBtn = e.target.closest(".pill-circle-btn, .pill-signin-btn, .hero-btn-solid, .hero-btn-outline, .cat-tab");
+        if (sparkBtn) {
+            triggerButtonEmberSparks(e, sparkBtn);
+        }
+    });
+
+    requestAnimationFrame(() => {
+        activateTab(activeSection, { immediate: true });
+        updateOnScroll();
+    });
+
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready
             .then(() => {
                 const currentTab = tabs.find((t) => t.dataset.navSection === activeSection);
-                measureTargetForTab(currentTab, true);
+                positionPillForTab(currentTab, true);
             })
             .catch(() => {});
     }
@@ -3288,43 +3180,19 @@ function setupLiquidGlassNavbar() {
         "resize",
         () => {
             const currentTab = tabs.find((t) => t.dataset.navSection === activeSection);
-            measureTargetForTab(currentTab, true);
+            positionPillForTab(currentTab, true);
         },
         { passive: true }
     );
-
-    if (typeof IntersectionObserver === "function") {
-        const sections = tabs
-            .map((link) => document.getElementById(link.dataset.navSection || ""))
-            .filter(Boolean);
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (performance.now() < manualLockUntil) return;
-                const visible = entries
-                    .filter((entry) => entry.isIntersecting)
-                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-                if (visible?.target?.id && visible.target.id !== activeSection) {
-                    activateTab(visible.target.id);
-                }
-            },
-            { rootMargin: "-28% 0px -52% 0px", threshold: [0.15, 0.4] }
-        );
-        sections.forEach((section) => observer.observe(section));
-    }
 }
 
 /**
- * Smoothly transitions between the Hero Homepage and Menu / target sections using
- * Same-Document View Transitions with focus routing and Lenis synchronization.
+ * Smoothly scrolls between Hero, Menu, About Us, and Contact with zero ViewTransition bitmap lag.
  */
 function setupRouteTransitions() {
-    const pageStage = document.getElementById("pageStage");
-
     const computeTargetY = (targetEl) => {
         if (!targetEl || targetEl.id === "heroSection") return 0;
-        const headerEl = document.getElementById("header");
-        const headerOffset = headerEl ? headerEl.offsetHeight + 8 : 78;
+        const headerOffset = window.innerWidth > 960 ? 64 : 18;
         const top = targetEl.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerOffset;
         return Math.max(0, Math.round(top));
     };
@@ -3338,15 +3206,6 @@ function setupRouteTransitions() {
         focusTarget.focus({ preventScroll: true });
     };
 
-    const applyImmediateScroll = (targetY) => {
-        if (window.kjfLenis) {
-            window.kjfLenis.scrollTo(targetY, { immediate: true, force: true });
-        } else {
-            window.scrollTo({ top: targetY, behavior: "instant" });
-        }
-        if (tandoorSmoke) tandoorSmoke.syncScroll(targetY);
-    };
-
     window.navigateToSection = (hashOrId) => {
         const cleanId = (!hashOrId || hashOrId === "#") ? "heroSection" : String(hashOrId).replace(/^#/, "");
         const targetEl = document.getElementById(cleanId);
@@ -3354,32 +3213,24 @@ function setupRouteTransitions() {
 
         document.dispatchEvent(new CustomEvent("kjf:section-navigate", { detail: { sectionId: cleanId } }));
 
-        const currentY = window.scrollY || window.pageYOffset || 0;
         const targetY = computeTargetY(targetEl);
         const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const distance = Math.abs(targetY - currentY);
 
         if (reduceMotion) {
-            applyImmediateScroll(targetY);
+            if (window.kjfLenis) {
+                window.kjfLenis.scrollTo(targetY, { immediate: true, force: true });
+            } else {
+                window.scrollTo({ top: targetY, behavior: "instant" });
+            }
+            if (typeof window.syncKjfScrollState === "function") window.syncKjfScrollState(targetY);
             focusDestination(targetEl);
-            return;
-        }
-
-        if (pageStage && typeof document.startViewTransition === "function" && distance > 140) {
-            pageStage.style.viewTransitionName = "page-stage";
-            const transition = document.startViewTransition(() => {
-                applyImmediateScroll(targetY);
-            });
-            transition.finished.finally(() => {
-                pageStage.style.viewTransitionName = "";
-                focusDestination(targetEl);
-            });
             return;
         }
 
         if (window.kjfLenis) {
             window.kjfLenis.scrollTo(targetY, {
-                duration: 0.9,
+                duration: 0.72,
+                easing: (t) => 1 - Math.pow(1 - t, 3),
                 onComplete: () => focusDestination(targetEl)
             });
         } else {
@@ -3388,10 +3239,10 @@ function setupRouteTransitions() {
         }
     };
 
-    // Intercept all internal hash links outside the Liquid Glass dock (hero CTAs, footer links)
+    // Intercept all internal hash links outside the nav dock (hero Explore the Menu CTA, footer links)
     document.addEventListener("click", (e) => {
         const link = e.target.closest('a[href^="#"]');
-        if (!link || link.closest("#liquidGlassDock")) return;
+        if (!link || link.closest("#kjfNavDock")) return;
         const href = link.getAttribute("href");
         if (!href) return;
         e.preventDefault();
@@ -3435,16 +3286,19 @@ async function setupLenisSmoothScrolling() {
         if (typeof Lenis !== "function") return;
 
         const lenis = new Lenis({
-            lerp: 0.11,
+            lerp: 0.14,
             smoothWheel: true,
             wheelMultiplier: 1.0,
-            touchMultiplier: 1.3,
+            touchMultiplier: 1.2,
             autoRaf: false
         });
         window.kjfLenis = lenis;
 
         lenis.on("scroll", ({ scroll }) => {
             if (tandoorSmoke) tandoorSmoke.syncScroll(scroll);
+            if (typeof window.syncKjfScrollState === "function") {
+                window.syncKjfScrollState(scroll);
+            }
         });
 
         let lenisRafId = null;
@@ -3472,8 +3326,9 @@ async function setupLenisSmoothScrolling() {
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
     tandoorSmoke = new TandoorSmokeSimulation(elements.smokeCanvas);
+    emberSparks = new KJFEmberSparkBurst(document.getElementById("sparkCanvas"));
     setupEventListeners();
-    setupLiquidGlassNavbar();
+    setupEditorialNavbar();
     setupRouteTransitions();
     setupHeroAnimationPause();
     setupLenisSmoothScrolling();
