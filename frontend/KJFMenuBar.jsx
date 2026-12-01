@@ -183,12 +183,12 @@ export default function KJFMenuBar({
             </div>
           </a>
 
-          {/* Center: Editorial Square Charcoal Dock with Subtle Wispy Smoke & Cream Indicator */}
+          {/* Center: Editorial Charcoal Dock with Subtle Wispy Smoke & Cream Pill */}
           <nav
             aria-label="Primary"
             className="col-span-2 order-3 flex justify-center md:col-span-1 md:order-2"
           >
-            <div className="relative inline-flex items-center overflow-hidden rounded-none border border-[#F5EFE6]/[0.14] bg-[#141A13]/90 p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(245,239,230,0.08)]">
+            <div className="relative inline-flex items-center overflow-hidden rounded-full border border-[#F5EFE6]/[0.12] bg-[#141A13]/90 p-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(245,239,230,0.08)]">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -inset-x-6 -inset-y-4 bg-[radial-gradient(ellipse_46%_80%_at_24%_55%,rgba(245,239,230,0.09),transparent_70%),radial-gradient(ellipse_52%_90%_at_72%_45%,rgba(232,155,60,0.08),transparent_72%)]"
@@ -205,7 +205,7 @@ export default function KJFMenuBar({
                       e.preventDefault();
                       handleSelect(tab, e);
                     }}
-                    className={`relative z-10 select-none whitespace-nowrap rounded-none px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E89B3C] sm:px-5 ${
+                    className={`relative z-10 select-none whitespace-nowrap rounded-full px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E89B3C] sm:px-5 ${
                       isActive
                         ? "text-[#161915]"
                         : "text-[#F5EFE6]/80 hover:text-[#F5EFE6]"
@@ -216,7 +216,7 @@ export default function KJFMenuBar({
                         layoutId="kjf-editorial-active-pill"
                         transition={KJF_SPRING}
                         aria-hidden="true"
-                        className="absolute inset-0 -z-10 rounded-none bg-[#F5EFE6] shadow-[0_4px_14px_rgba(0,0,0,0.32)]"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#F5EFE6] shadow-[0_4px_14px_rgba(0,0,0,0.32)]"
                       />
                     )}
                     {tab.label}
@@ -226,7 +226,7 @@ export default function KJFMenuBar({
             </div>
           </nav>
 
-          {/* Right: Editorial Monospace Square Controls & Amber SIGN IN CTA */}
+          {/* Right: Editorial Monospace Controls & Amber SIGN IN CTA */}
           <div className="order-2 flex shrink-0 items-center justify-self-end gap-2 md:order-3">
             <button
               type="button"
@@ -235,7 +235,7 @@ export default function KJFMenuBar({
                 onSearchClick?.();
               }}
               aria-label="Search menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-none border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <circle cx="11" cy="11" r="8" />
@@ -250,14 +250,14 @@ export default function KJFMenuBar({
                 onCartClick?.();
               }}
               aria-label={`Open basket (${cartCount} items)`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-none border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.14] bg-[#181E17]/90 text-[#F5EFE6] transition-colors hover:border-[#E89B3C]/60 hover:bg-[#232D21] focus-visible:outline-2 focus-visible:outline-[#E89B3C]"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                 <circle cx="9" cy="21" r="1" />
                 <circle cx="20" cy="21" r="1" />
                 <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
               </svg>
-              <span className="absolute -right-1.5 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-none bg-[#E89B3C] px-1 font-mono text-[10px] font-extrabold text-[#161915]">
+              <span className="absolute -right-1.5 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#E89B3C] px-1 font-mono text-[10px] font-extrabold text-[#161915]">
                 {cartCount}
               </span>
             </button>
@@ -268,7 +268,7 @@ export default function KJFMenuBar({
                 spawnClickSparks(e);
                 onSignInClick?.();
               }}
-              className="inline-flex h-10 items-center justify-center rounded-none border border-[#F5EFE6]/[0.22] bg-[#E89B3C] px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#161915] shadow-[0_6px_18px_rgba(232,155,60,0.24)] transition hover:bg-[#F4A94B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFE6]"
+              className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#F5EFE6]/[0.22] bg-[#E89B3C] px-4 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#161915] shadow-[0_6px_18px_rgba(232,155,60,0.24)] transition hover:bg-[#F4A94B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFE6]"
             >
               SIGN IN
             </button>
