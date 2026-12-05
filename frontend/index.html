@@ -1,16 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>KATHI JUNCTION Barasat | Rolls That Rock &bull; KJF</title>
-    <meta name="description" content="Kathi Junction Barasat (KJF) at Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125. Authentic Kathi Rolls, Kebabs, Shawarma, Momos & Masala Chai. Call +91 76030 57090.">
+    <meta name="description"
+        content="Kathi Junction Barasat (KJF) at Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125. Authentic Kathi Rolls, Kebabs, Shawarma, Momos & Masala Chai. Call +91 76030 57090.">
     <!-- Google Fonts: Plus Jakarta Sans (700/800 Display), Outfit, Inter (Crisp UI), Cormorant Garamond & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261202_panel_depth_v5">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Inter:wght@500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261205_mobile_polish_v6">
 </head>
+
 <body>
     <!-- Full-Viewport GPU WebGL Navier-Stokes Cursor Smoke Fluid Simulation -->
     <canvas id="cursor-smoke-canvas" aria-hidden="true"></canvas>
@@ -26,7 +31,8 @@
         <div class="header-container">
             <!-- Left: Brand Mascot Crest & Wordmark (animates cleanly on scroll) -->
             <a href="#heroSection" class="brand-logo" id="brandHomeLink">
-                <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="logo-crest" aria-hidden="true">
+                <img src="kjf-mascot.png" alt="" width="151" height="207" decoding="async" class="logo-crest"
+                    aria-hidden="true">
                 <div class="brand-text-group">
                     <span class="logo-text">KATHI JUNCTION</span>
                     <span class="logo-sub">BARASAT &bull; ROLLS THAT ROCK!</span>
@@ -39,7 +45,8 @@
                     <span class="nav-smoke-ambient" aria-hidden="true"></span>
                     <span class="kjf-pill-indicator" id="kjfPillIndicator" aria-hidden="true"></span>
 
-                    <a href="#heroSection" class="kjf-nav-link is-active" aria-current="page" data-nav-section="heroSection">HOME</a>
+                    <a href="#heroSection" class="kjf-nav-link is-active" aria-current="page"
+                        data-nav-section="heroSection">HOME</a>
                     <a href="#menu" class="kjf-nav-link" data-nav-section="menu">MENU</a>
                     <a href="#story" class="kjf-nav-link" data-nav-section="story">ABOUT US</a>
                     <a href="#location" class="kjf-nav-link" data-nav-section="location">CONTACT</a>
@@ -49,20 +56,28 @@
             <!-- Right: Decorem Utility Controls & SIGN IN Amber CTA -->
             <div class="header-actions pill-header-actions">
                 <!-- Soundscape Toggle Button -->
-                <button type="button" class="pill-circle-btn header-icon-btn soundscape-minimal-btn" id="soundscapeBtn" title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
+                <button type="button" class="pill-circle-btn header-icon-btn soundscape-minimal-btn" id="soundscapeBtn"
+                    title="Toggle Tandoor Sizzle Audio" aria-label="Toggle Atmosphere Soundscape">
                     <span class="audio-bars" aria-hidden="true">
                         <span></span><span></span><span></span><span></span>
                     </span>
                 </button>
 
                 <!-- Search Button -->
-                <button type="button" class="pill-circle-btn header-icon-btn" id="searchTrigger" title="Search Dishes (Press /)" aria-label="Search Menu">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <button type="button" class="pill-circle-btn header-icon-btn" id="searchTrigger"
+                    title="Search Dishes (Press /)" aria-label="Search Menu">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
                 </button>
 
                 <!-- Basket Button with Count Badge -->
-                <button type="button" class="pill-circle-btn header-icon-btn cart-minimal-btn" id="openCartBtn" aria-label="Open Basket">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <button type="button" class="pill-circle-btn header-icon-btn cart-minimal-btn" id="openCartBtn"
+                    aria-label="Open Basket">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                        aria-hidden="true">
                         <circle cx="9" cy="21" r="1"></circle>
                         <circle cx="20" cy="21" r="1"></circle>
                         <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
@@ -76,7 +91,8 @@
                 </div>
 
                 <!-- Amber SIGN IN / Customer Account CTA Button -->
-                <button type="button" class="pill-signin-btn nav-customer-icon-btn" id="customerIconTrigger" title="Sign In / Register" aria-label="Sign In or View Account">
+                <button type="button" class="pill-signin-btn nav-customer-icon-btn" id="customerIconTrigger"
+                    title="Sign In / Register" aria-label="Sign In or View Account">
                     <span id="customerTriggerLabel">SIGN IN</span>
                 </button>
             </div>
@@ -84,577 +100,623 @@
     </header>
 
     <div id="pageStage" class="page-stage">
-    <!-- Full-Bleed Asymmetric Hero Section (Luz de Agave Reference Architecture) -->
-    <section class="hero-section hero-luz-style" id="heroSection">
-        <div class="hero-bg-media" aria-hidden="true">
-            <img
-                src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85"
-                alt="Charcoal Grilled Tandoori Kebabs & Kathi Rolls"
-                class="hero-grill-img"
-                width="2000"
-                height="1333"
-                fetchpriority="high"
-                decoding="async"
-            >
-            <div class="hero-dark-overlay"></div>
-            <!-- 60fps Three.js / WebGL Ambient Volumetric Charcoal Grill Smoke & 3D Depth Canvas -->
-            <canvas id="hero-3d-smoke-canvas" class="hero-3d-smoke-canvas" aria-hidden="true"></canvas>
-            <div class="hero-ember-subtle"></div>
-        </div>
-
-        <div class="hero-luz-container">
-            <!-- Top / Left Headline Group -->
-            <div class="hero-top-block">
-                <div class="hero-eyebrow">
-                    <span class="eyebrow-line"></span>
-                    <span class="eyebrow-text">SAME SPICE. BIGGER SMILES.</span>
-                </div>
-
-                <h1 class="hero-display-title">
-                    <span class="title-line">Kathi</span>
-                    <span class="title-line title-line-accent">
-                        <span>Junction</span>
-                        <!-- Minimal Geometric Amber Flame/Sun Accent Icon matching reference -->
-                        <span class="hero-sun-wrap">
-                            <svg class="hero-sun-svg" width="46" height="46" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <circle cx="23" cy="23" r="10" stroke="#E89B3C" stroke-width="2.5"/>
-                                <line x1="23" y1="4" x2="23" y2="9" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="23" y1="37" x2="23" y2="42" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="4" y1="23" x2="9" y2="23" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="37" y1="23" x2="42" y2="23" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="9.5" y1="9.5" x2="13.2" y2="13.2" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="32.8" y1="32.8" x2="36.5" y2="36.5" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="9.5" y1="36.5" x2="13.2" y2="32.8" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="32.8" y1="13.2" x2="36.5" y2="9.5" stroke="#E89B3C" stroke-width="2.5" stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                    </span>
-                </h1>
-
-                <p class="hero-subcaption">
-                    CHARCOAL TIKKAS. SEEKH KEBABS. KADAK MASALA CHAI.
-                </p>
+        <!-- Full-Bleed Asymmetric Hero Section (Luz de Agave Reference Architecture) -->
+        <section class="hero-section hero-luz-style" id="heroSection">
+            <div class="hero-bg-media" aria-hidden="true">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85"
+                    alt="Charcoal Grilled Tandoori Kebabs & Kathi Rolls" class="hero-grill-img" width="2000"
+                    height="1333" fetchpriority="high" decoding="async">
+                <div class="hero-dark-overlay"></div>
+                <!-- 60fps Three.js / WebGL Ambient Volumetric Charcoal Grill Smoke & 3D Depth Canvas -->
+                <canvas id="hero-3d-smoke-canvas" class="hero-3d-smoke-canvas" aria-hidden="true"></canvas>
+                <div class="hero-ember-subtle"></div>
             </div>
 
-            <!-- Bottom Row: 3 Columns (Left USP, Center Promo, Right Actions) -->
-            <div class="hero-bottom-row">
-                <!-- Bottom Left: Location / USP Block -->
-                <div class="hero-bottom-col hero-col-left">
-                    <h3 class="hero-usp-title">Rolls That Rock!</h3>
-                    <p class="hero-usp-sub">STARTING AT ₹99 &bull; 40+ LEGENDARY ROLLS</p>
-                </div>
-
-                <!-- Bottom Center: Combo / Happy Hour Callout with Outlined Hollow Text -->
-                <div class="hero-bottom-col hero-col-center">
-                    <span class="hero-promo-eyebrow">COMBO HOURS</span>
-                    <div class="hero-promo-hollow">
-                        Rolls &amp; Chai,<br>4 to 7.
-                    </div>
-                    <span class="hero-promo-platforms">Swiggy &bull; Zomato &bull; Direct ↗</span>
-                </div>
-
-                <!-- Bottom Right: Stacked Action Buttons (Sharp Rectangles, 0px border-radius) -->
-                <div class="hero-bottom-col hero-col-right">
-                    <a href="tel:+917603057090" class="hero-btn-solid">
-                        <span>CALL &amp; ORDER ↗</span>
-                    </a>
-                    <a href="#menu" class="hero-btn-outline">
-                        <span>EXPLORE THE MENU ↓</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Bottom Centered Scroll Indicator -->
-            <div class="hero-scroll-indicator">
-                <a href="#menu" aria-label="Scroll down to menu">↓</a>
-            </div>
-
-            <!-- Hidden button to satisfy script listeners -->
-            <button id="triggerSmokeBurstBtn" style="display:none;" aria-hidden="true"></button>
-        </div>
-    </section>
-
-    <!-- Quick Search Overlay Dialog -->
-    <dialog class="search-overlay modal-dialog search-dialog" id="searchOverlay" closedby="any" aria-label="Search menu">
-        <div class="search-modal">
-            <div class="search-modal-header">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="search" id="modalSearchInput" placeholder="Search rolls, kebabs, momos, shawarma, chai..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" autofocus aria-label="Search menu items">
-                <button type="button" class="close-search-btn" id="closeSearchBtn" aria-label="Close search">&times;</button>
-            </div>
-            <div class="search-quick-tags">
-                <button type="button" class="quick-tag" data-search="Butter Chicken">Butter Chicken Roll (₹99)</button>
-                <button type="button" class="quick-tag" data-search="Afghani">Afghani Roll (₹115)</button>
-                <button type="button" class="quick-tag" data-search="Tikka">Tikka Kebab (₹210)</button>
-                <button type="button" class="quick-tag" data-search="Seekh">Mutton Seekh (₹260)</button>
-                <button type="button" class="quick-tag" data-search="Shawarma">Shawarma Roll (₹150)</button>
-                <button type="button" class="quick-tag" data-search="Momo">Chicken Momo (₹90)</button>
-                <button type="button" class="quick-tag" data-search="Fries">Peri Peri Fries (₹110)</button>
-                <button type="button" class="quick-tag" data-search="Chai">Masala Chai (₹10)</button>
-            </div>
-        </div>
-    </dialog>
-
-    <main>
-        <!-- Redesigned KJF Editorial Charcoal & 3D Roundish Menu Section -->
-        <section class="menu-section kjf-menu-showcase" id="menu" aria-labelledby="menuHeroTitle">
-            <!-- 1. Menu Section Hero Header -->
-            <div class="kjf-menu-hero" id="menuShowcaseTop">
-                <div class="kjf-menu-hero-bg" aria-hidden="true"></div>
-                <div class="kjf-menu-smoke-veil" aria-hidden="true"></div>
-                <div class="container kjf-menu-hero-inner">
-                    <div class="kjf-menu-kicker">
-                        <span class="kjf-amber-rule" aria-hidden="true"></span>
-                        <span>BARASAT &bull; CHARCOAL TAWA &amp; TANDOOR</span>
-                        <span class="kjf-amber-rule" aria-hidden="true"></span>
-                    </div>
-                    <h2 class="kjf-menu-hero-title" id="menuHeroTitle">EXPLORE OUR MENU</h2>
-                    <p class="kjf-menu-hero-sub">&ldquo;From sizzling charcoal kebabs to flavour-packed kathi rolls, discover your next favourite.&rdquo;</p>
-                    <p class="kjf-menu-hero-lead">Tap any category card below to open its interactive ordering drawer, or scroll down for our live spice showcase.</p>
-                </div>
-            </div>
-
-            <div class="container kjf-menu-container">
-                <!-- 2. Search Bar, Dietary Filters & Sort Controls -->
-                <div class="kjf-menu-controls" role="search" aria-label="Search and filter menu">
-                    <div class="kjf-search-pill-wrap">
-                        <svg class="kjf-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input
-                            type="search"
-                            id="menuInlineSearch"
-                            class="kjf-search-input"
-                            placeholder="Search your favourite food..."
-                            aria-label="Search menu dishes"
-                            autocomplete="off">
-                        <button type="button" id="clearMenuSearchBtn" class="kjf-search-clear-btn" aria-label="Clear search query" hidden>&times;</button>
+            <div class="hero-luz-container">
+                <!-- Top / Left Headline Group -->
+                <div class="hero-top-block">
+                    <div class="hero-eyebrow">
+                        <span class="eyebrow-line"></span>
+                        <span class="eyebrow-text">SAME SPICE. BIGGER SMILES.</span>
                     </div>
 
-                    <div class="kjf-controls-right">
-                        <div class="kjf-diet-filters" id="dietFilterGroup" role="group" aria-label="Filter by protein or vegetarian">
-                            <button type="button" class="kjf-filter-pill active" data-diet="all" aria-pressed="true">All Items</button>
-                            <button type="button" class="kjf-filter-pill" data-diet="chicken" aria-pressed="false">Chicken</button>
-                            <button type="button" class="kjf-filter-pill" data-diet="mutton" aria-pressed="false">Mutton</button>
-                            <button type="button" class="kjf-filter-pill" data-diet="veg" aria-pressed="false">Vegetarian</button>
-                        </div>
-
-                        <div class="kjf-sort-wrap">
-                            <label for="sortSelect" class="sr-only">Sort offerings</label>
-                            <select class="kjf-sort-select" id="sortSelect" aria-label="Sort offerings">
-                                <option value="featured">KJF Recommended</option>
-                                <option value="price-low">Price: Low &rarr; High</option>
-                                <option value="price-high">Price: High &rarr; Low</option>
-                                <option value="name">Alphabetical (A &rarr; Z)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Hidden compatibility checkbox for vegOnly binding -->
-                <input type="checkbox" id="vegOnlyFilter" hidden tabindex="-1" aria-hidden="true">
-
-                <!-- 3. Category Icon Cards + Connected Exclusive Popup Drawer -->
-                <div class="kjf-category-deck-wrap" id="kjfCategoryDeckWrap">
-                    <div class="kjf-category-deck" id="categoryTabs" role="region" aria-label="Menu category selector cards">
-                        <!-- Populated dynamically by app.js -->
-                    </div>
-                    <!-- Downward Pointer Indicator aligned to active Category Icon Card -->
-                    <div class="kjf-drawer-pointer" id="kjfDrawerPointer" aria-hidden="true" hidden></div>
-                </div>
-
-                <!-- Accessible Filter Status Banner -->
-                <div class="kjf-filter-status" id="filterStatus" role="status" aria-live="polite" style="display: none;">
-                    <span>Filtering: <strong id="filterSummary"></strong></span>
-                    <button type="button" id="clearFiltersBtn" class="kjf-reset-chip">Reset Filters &times;</button>
-                </div>
-
-                <!-- Exclusive Single-Section Popup Drawer (Collapsed by default) -->
-                <div class="kjf-popup-drawer is-collapsed" id="menuPopupDrawer" role="region" aria-label="Selected category items" hidden>
-                    <div class="kjf-popup-drawer-inner">
-                        <div class="kjf-sections-stack" id="menuGrid">
-                            <!-- Populated dynamically on category click or search -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- PART 3: Scroll-Animated Exploding 3D Food Showcase (#kjf-signature-showcase) -->
-        <section class="kjf-signature-showcase" id="kjf-signature-showcase" aria-labelledby="showcaseHeading">
-            <div class="kjf-showcase-bg-vignette" aria-hidden="true"></div>
-            <div class="container kjf-showcase-container">
-                <header class="kjf-showcase-intro">
-                    <div class="kjf-menu-kicker">
-                        <span class="kjf-amber-rule" aria-hidden="true"></span>
-                        <span>SAME SPICE &bull; BIGGER SMILES &bull; KJF REPERTOIRE</span>
-                        <span class="kjf-amber-rule" aria-hidden="true"></span>
-                    </div>
-                    <h2 class="kjf-showcase-main-title" id="showcaseHeading">FROM TAWA TO CHARCOAL</h2>
-                    <p class="kjf-showcase-main-sub">Follow the golden thread through every Kathi Junction signature — sculpted in spice, fire, and flaky golden layers.</p>
-                </header>
-
-                <!-- Serpentine Flowing String & Dynamic Showcase Stage -->
-                <div class="kjf-showcase-timeline-wrap" id="kjfShowcaseTimelineWrap">
-                    <svg class="kjf-string-svg" id="kjfStringSvg" aria-hidden="true" preserveAspectRatio="none">
-                        <defs>
-                            <linearGradient id="kjfAmberStringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#F6B868" />
-                                <stop offset="50%" stop-color="#E59A3C" />
-                                <stop offset="100%" stop-color="#F5D399" />
-                            </linearGradient>
-                            <filter id="kjfStringGlow" x="-30%" y="-10%" width="160%" height="120%">
-                                <feGaussianBlur stdDeviation="4" result="blur" />
-                                <feMerge>
-                                    <feMergeNode in="blur" />
-                                    <feMergeNode in="SourceGraphic" />
-                                </feMerge>
-                            </filter>
-                        </defs>
-                        <path class="kjf-string-track" id="kjfStringTrackPath" d="" />
-                        <path class="kjf-string-active" id="kjfStringActivePath" d="" stroke="url(#kjfAmberStringGrad)" filter="url(#kjfStringGlow)" />
-                        <g id="kjfStringNodes"></g>
-                    </svg>
-
-                    <div class="kjf-showcase-rows" id="kjfShowcaseRows">
-                        <!-- Rendered cleanly via menuComponents.js -->
-                    </div>
-                </div>
-
-                <!-- Final Ordering CTA Showcase Banner -->
-                <aside class="kjf-menu-cta-banner" aria-labelledby="menuCtaHeading">
-                    <div class="kjf-menu-cta-glow" aria-hidden="true"></div>
-                    <div class="kjf-menu-cta-content">
-                        <span class="kjf-menu-cta-eyebrow">HOT OFF THE CHARCOAL TAWA &bull; BARASAT</span>
-                        <h3 class="kjf-menu-cta-heading" id="menuCtaHeading">CRAVING SOMETHING DELICIOUS?</h3>
-                        <p class="kjf-menu-cta-copy">Pick any category above to customize add-ons and send your order live to our Barasat kitchen.</p>
-                        <div class="kjf-menu-cta-actions">
-                            <button type="button" class="kjf-cta-primary-btn" id="menuFinalOrderBtn">
-                                <span>ORDER NOW</span>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M5 12h14"></path>
-                                    <path d="m12 5 7 7-7 7"></path>
+                    <h1 class="hero-display-title">
+                        <span class="title-line">Kathi</span>
+                        <span class="title-line title-line-accent">
+                            <span>Junction</span>
+                            <!-- Minimal Geometric Amber Flame/Sun Accent Icon matching reference -->
+                            <span class="hero-sun-wrap">
+                                <svg class="hero-sun-svg" width="46" height="46" viewBox="0 0 46 46" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <circle cx="23" cy="23" r="10" stroke="#E89B3C" stroke-width="2.5" />
+                                    <line x1="23" y1="4" x2="23" y2="9" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="23" y1="37" x2="23" y2="42" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="4" y1="23" x2="9" y2="23" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="37" y1="23" x2="42" y2="23" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="9.5" y1="9.5" x2="13.2" y2="13.2" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="32.8" y1="32.8" x2="36.5" y2="36.5" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="9.5" y1="36.5" x2="13.2" y2="32.8" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
+                                    <line x1="32.8" y1="13.2" x2="36.5" y2="9.5" stroke="#E89B3C" stroke-width="2.5"
+                                        stroke-linecap="round" />
                                 </svg>
-                            </button>
-                            <a href="tel:+917603057090" class="kjf-cta-secondary-btn">Call Kitchen &bull; +91 76030 57090</a>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </section>
+                            </span>
+                        </span>
+                    </h1>
 
-        <!-- KJF Highlights & Combos Section -->
-        <section class="degustation-section" id="combos">
-            <div class="container">
-                <div class="section-header text-center">
-                    <div class="editorial-label">FLAVOURS THAT HIT DIFFERENT!</div>
-                    <h2 class="section-title">KJF House Specials & Street Combos</h2>
-                    <p class="section-desc">Handcrafted with secret spice marinades and roasted over hot tawa and coals.</p>
-                </div>
-
-                <div class="degustation-stepper-wrapper">
-                    <div class="degustation-steps" id="degustationSteps">
-                        <button class="deg-step-btn active" data-step="0">
-                            <span class="step-num">01</span>
-                            <span class="step-name">Butter Chicken Roll</span>
-                        </button>
-                        <button class="deg-step-btn" data-step="1">
-                            <span class="step-num">02</span>
-                            <span class="step-name">Afghani Kebab (6 Pcs)</span>
-                        </button>
-                        <button class="deg-step-btn" data-step="2">
-                            <span class="step-num">03</span>
-                            <span class="step-name">Mutton Seekh Kebab</span>
-                        </button>
-                        <button class="deg-step-btn" data-step="3">
-                            <span class="step-num">04</span>
-                            <span class="step-name">Chicken Shawarma</span>
-                        </button>
-                        <button class="deg-step-btn" data-step="4">
-                            <span class="step-num">05</span>
-                            <span class="step-name">Kulhad Masala Chai</span>
-                        </button>
-                    </div>
-
-                    <div class="degustation-card" id="degustationCard">
-                        <!-- Populated dynamically via JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Our Story & Craft Section -->
-        <section class="story-section" id="story">
-            <div class="container story-container">
-                <div class="story-image-wrapper">
-                    <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=80" alt="Crispy Kathi Rolls Preparation" class="story-img" width="1000" height="667" loading="lazy" decoding="async">
-                    <div class="story-floating-card">
-                        <div class="floating-icon">🌯</div>
-                        <div class="floating-text">
-                            <strong>Rolls That Rock!</strong>
-                            <p>Golden laccha parathas rolled with juicy tikkas, crunchy onions, and tangy mint dip.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="story-content">
-                    <div class="editorial-label">AUTHENTIC STREET SOUL &bull; SINCE INCEPTION</div>
-                    <h2 class="section-title">The Secret Behind Our Iconic Spices</h2>
-                    <p class="story-body">
-                        At Kathi Junction (KJF), we believe great food begins with authentic ingredients and sizzling tawa mastery. From our signature Butter Chicken Roll and Afghani Kebab to our hand-pulled Chicken Shawarma and fragrant Kulhad Masala Chai, every bite brings that authentic street-food thrill.
+                    <p class="hero-subcaption">
+                        CHARCOAL TIKKAS. SEEKH KEBABS. KADAK MASALA CHAI.
                     </p>
-                    <div class="story-features">
-                        <div class="story-feat">
-                            <div class="feat-bullet">01</div>
-                            <div>
-                                <h4>Charcoal Grill & Live Tawa</h4>
-                                <p>Hot, smoky tikkas cooked to tender perfection over real charcoal fires.</p>
+                </div>
+
+                <!-- Bottom Row: 3 Columns (Left USP, Center Promo, Right Actions) -->
+                <div class="hero-bottom-row">
+                    <!-- Bottom Left: Location / USP Block -->
+                    <div class="hero-bottom-col hero-col-left">
+                        <h3 class="hero-usp-title">Rolls That Rock!</h3>
+                        <p class="hero-usp-sub">STARTING AT ₹99 &bull; 40+ LEGENDARY ROLLS</p>
+                    </div>
+
+                    <!-- Bottom Center: Combo / Happy Hour Callout with Outlined Hollow Text -->
+                    <div class="hero-bottom-col hero-col-center">
+                        <span class="hero-promo-eyebrow">COMBO HOURS</span>
+                        <div class="hero-promo-hollow">
+                            Rolls &amp; Chai,<br>4 to 7.
+                        </div>
+                        <span class="hero-promo-platforms">Swiggy &bull; Zomato &bull; Direct ↗</span>
+                    </div>
+
+                    <!-- Bottom Right: Stacked Action Buttons (Sharp Rectangles, 0px border-radius) -->
+                    <div class="hero-bottom-col hero-col-right">
+                        <a href="tel:+917603057090" class="hero-btn-solid">
+                            <span>CALL &amp; ORDER ↗</span>
+                        </a>
+                        <a href="#menu" class="hero-btn-outline">
+                            <span>EXPLORE THE MENU ↓</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Bottom Centered Scroll Indicator -->
+                <div class="hero-scroll-indicator">
+                    <a href="#menu" aria-label="Scroll down to menu">↓</a>
+                </div>
+
+                <!-- Hidden button to satisfy script listeners -->
+                <button id="triggerSmokeBurstBtn" style="display:none;" aria-hidden="true"></button>
+            </div>
+        </section>
+
+        <!-- Quick Search Overlay Dialog -->
+        <dialog class="search-overlay modal-dialog search-dialog" id="searchOverlay" closedby="any"
+            aria-label="Search menu">
+            <div class="search-modal">
+                <div class="search-modal-header">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" id="modalSearchInput"
+                        placeholder="Search rolls, kebabs, momos, shawarma, chai..." autocomplete="off"
+                        autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" autofocus
+                        aria-label="Search menu items">
+                    <button type="button" class="close-search-btn" id="closeSearchBtn"
+                        aria-label="Close search">&times;</button>
+                </div>
+                <div class="search-quick-tags">
+                    <button type="button" class="quick-tag" data-search="Butter Chicken">Butter Chicken Roll
+                        (₹99)</button>
+                    <button type="button" class="quick-tag" data-search="Afghani">Afghani Roll (₹115)</button>
+                    <button type="button" class="quick-tag" data-search="Tikka">Tikka Kebab (₹210)</button>
+                    <button type="button" class="quick-tag" data-search="Seekh">Mutton Seekh (₹260)</button>
+                    <button type="button" class="quick-tag" data-search="Shawarma">Shawarma Roll (₹150)</button>
+                    <button type="button" class="quick-tag" data-search="Momo">Chicken Momo (₹90)</button>
+                    <button type="button" class="quick-tag" data-search="Fries">Peri Peri Fries (₹110)</button>
+                    <button type="button" class="quick-tag" data-search="Chai">Masala Chai (₹10)</button>
+                </div>
+            </div>
+        </dialog>
+
+        <main>
+            <!-- Redesigned KJF Editorial Charcoal & 3D Roundish Menu Section -->
+            <section class="menu-section kjf-menu-showcase" id="menu" aria-labelledby="menuHeroTitle">
+                <!-- 1. Menu Section Hero Header -->
+                <div class="kjf-menu-hero" id="menuShowcaseTop">
+                    <div class="kjf-menu-hero-bg" aria-hidden="true"></div>
+                    <div class="kjf-menu-smoke-veil" aria-hidden="true"></div>
+                    <div class="container kjf-menu-hero-inner">
+                        <div class="kjf-menu-kicker">
+                            <span class="kjf-amber-rule" aria-hidden="true"></span>
+                            <span>BARASAT &bull; CHARCOAL TAWA &amp; TANDOOR</span>
+                            <span class="kjf-amber-rule" aria-hidden="true"></span>
+                        </div>
+                        <h2 class="kjf-menu-hero-title" id="menuHeroTitle">EXPLORE OUR MENU</h2>
+                        <p class="kjf-menu-hero-sub">&ldquo;From sizzling charcoal kebabs to flavour-packed kathi rolls,
+                            discover your next favourite.&rdquo;</p>
+                        <p class="kjf-menu-hero-lead">Tap any category card below to open its interactive ordering
+                            drawer, or scroll down for our live spice showcase.</p>
+                    </div>
+                </div>
+
+                <div class="container kjf-menu-container">
+                    <!-- 2. Search Bar, Dietary Filters & Sort Controls -->
+                    <div class="kjf-menu-controls" role="search" aria-label="Search and filter menu">
+                        <div class="kjf-search-pill-wrap">
+                            <svg class="kjf-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="search" id="menuInlineSearch" class="kjf-search-input"
+                                placeholder="Search your favourite food..." aria-label="Search menu dishes"
+                                autocomplete="off">
+                            <button type="button" id="clearMenuSearchBtn" class="kjf-search-clear-btn"
+                                aria-label="Clear search query" hidden>&times;</button>
+                        </div>
+
+                        <div class="kjf-controls-right">
+                            <div class="kjf-diet-filters" id="dietFilterGroup" role="group"
+                                aria-label="Filter by protein or vegetarian">
+                                <button type="button" class="kjf-filter-pill active" data-diet="all"
+                                    aria-pressed="true">All Items</button>
+                                <button type="button" class="kjf-filter-pill" data-diet="chicken"
+                                    aria-pressed="false">Chicken</button>
+                                <button type="button" class="kjf-filter-pill" data-diet="mutton"
+                                    aria-pressed="false">Mutton</button>
+                                <button type="button" class="kjf-filter-pill" data-diet="veg"
+                                    aria-pressed="false">Vegetarian</button>
+                            </div>
+
+                            <div class="kjf-sort-wrap">
+                                <label for="sortSelect" class="sr-only">Sort offerings</label>
+                                <select class="kjf-sort-select" id="sortSelect" aria-label="Sort offerings">
+                                    <option value="featured">KJF Recommended</option>
+                                    <option value="price-low">Price: Low &rarr; High</option>
+                                    <option value="price-high">Price: High &rarr; Low</option>
+                                    <option value="name">Alphabetical (A &rarr; Z)</option>
+                                </select>
                             </div>
                         </div>
-                        <div class="story-feat">
-                            <div class="feat-bullet">02</div>
-                            <div>
-                                <h4>Everyday Rolls for Every Mood</h4>
-                                <p>From pocket-friendly ₹99 rolls to decadent gravy rolls and loaded momos.</p>
-                            </div>
+                    </div>
+
+                    <!-- Hidden compatibility checkbox for vegOnly binding -->
+                    <input type="checkbox" id="vegOnlyFilter" hidden tabindex="-1" aria-hidden="true">
+
+                    <!-- 3. Category Icon Cards + Connected Exclusive Popup Drawer -->
+                    <div class="kjf-category-deck-wrap" id="kjfCategoryDeckWrap">
+                        <div class="kjf-category-deck" id="categoryTabs" role="region"
+                            aria-label="Menu category selector cards">
+                            <!-- Populated dynamically by app.js -->
                         </div>
-                        <div class="story-feat">
-                            <div class="feat-bullet">03</div>
-                            <div>
-                                <h4>Direct Delivery & Hotline</h4>
-                                <p>Order directly on +91 76030 57090 or find us on Zomato and Swiggy.</p>
+                        <!-- Downward Pointer Indicator aligned to active Category Icon Card -->
+                        <div class="kjf-drawer-pointer" id="kjfDrawerPointer" aria-hidden="true" hidden></div>
+                    </div>
+
+                    <!-- Accessible Filter Status Banner -->
+                    <div class="kjf-filter-status" id="filterStatus" role="status" aria-live="polite"
+                        style="display: none;">
+                        <span>Filtering: <strong id="filterSummary"></strong></span>
+                        <button type="button" id="clearFiltersBtn" class="kjf-reset-chip">Reset Filters &times;</button>
+                    </div>
+
+                    <!-- Exclusive Single-Section Popup Drawer (Collapsed by default) -->
+                    <div class="kjf-popup-drawer is-collapsed" id="menuPopupDrawer" role="region"
+                        aria-label="Selected category items" hidden>
+                        <div class="kjf-popup-drawer-inner">
+                            <div class="kjf-sections-stack" id="menuGrid">
+                                <!-- Populated dynamically on category click or search -->
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Live Kitchen Tracker -->
-        <section class="tracker-section" id="tracker">
-            <div class="container">
-                <div class="tracker-wrapper">
+            <!-- PART 3: Scroll-Animated Exploding 3D Food Showcase (#kjf-signature-showcase) -->
+            <section class="kjf-signature-showcase" id="kjf-signature-showcase" aria-labelledby="showcaseHeading">
+                <div class="kjf-showcase-bg-vignette" aria-hidden="true"></div>
+                <div class="container kjf-showcase-container">
+                    <header class="kjf-showcase-intro">
+                        <div class="kjf-menu-kicker">
+                            <span class="kjf-amber-rule" aria-hidden="true"></span>
+                            <span>SAME SPICE &bull; BIGGER SMILES &bull; KJF REPERTOIRE</span>
+                            <span class="kjf-amber-rule" aria-hidden="true"></span>
+                        </div>
+                        <h2 class="kjf-showcase-main-title" id="showcaseHeading">FROM TAWA TO CHARCOAL</h2>
+                        <p class="kjf-showcase-main-sub">Follow the golden thread through every Kathi Junction signature
+                            — sculpted in spice, fire, and flaky golden layers.</p>
+                    </header>
+
+                    <!-- Serpentine Flowing String & Dynamic Showcase Stage -->
+                    <div class="kjf-showcase-timeline-wrap" id="kjfShowcaseTimelineWrap">
+                        <svg class="kjf-string-svg" id="kjfStringSvg" aria-hidden="true" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="kjfAmberStringGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#F6B868" />
+                                    <stop offset="50%" stop-color="#E59A3C" />
+                                    <stop offset="100%" stop-color="#F5D399" />
+                                </linearGradient>
+                                <filter id="kjfStringGlow" x="-30%" y="-10%" width="160%" height="120%">
+                                    <feGaussianBlur stdDeviation="4" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <path class="kjf-string-track" id="kjfStringTrackPath" d="" />
+                            <path class="kjf-string-active" id="kjfStringActivePath" d=""
+                                stroke="url(#kjfAmberStringGrad)" filter="url(#kjfStringGlow)" />
+                            <g id="kjfStringNodes"></g>
+                        </svg>
+
+                        <div class="kjf-showcase-rows" id="kjfShowcaseRows">
+                            <!-- Rendered cleanly via menuComponents.js -->
+                        </div>
+                    </div>
+
+                    <!-- Final Ordering CTA Showcase Banner -->
+                    <aside class="kjf-menu-cta-banner" aria-labelledby="menuCtaHeading">
+                        <div class="kjf-menu-cta-glow" aria-hidden="true"></div>
+                        <div class="kjf-menu-cta-content">
+                            <span class="kjf-menu-cta-eyebrow">HOT OFF THE CHARCOAL TAWA &bull; BARASAT</span>
+                            <h3 class="kjf-menu-cta-heading" id="menuCtaHeading">CRAVING SOMETHING DELICIOUS?</h3>
+                            <p class="kjf-menu-cta-copy">Pick any category above to customize add-ons and send your
+                                order live to our Barasat kitchen.</p>
+                            <div class="kjf-menu-cta-actions">
+                                <button type="button" class="kjf-cta-primary-btn" id="menuFinalOrderBtn">
+                                    <span>ORDER NOW</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <path d="M5 12h14"></path>
+                                        <path d="m12 5 7 7-7 7"></path>
+                                    </svg>
+                                </button>
+                                <a href="tel:+917603057090" class="kjf-cta-secondary-btn">Call Kitchen &bull; +91 76030
+                                    57090</a>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- KJF Highlights & Combos Section -->
+            <section class="degustation-section" id="combos">
+                <div class="container">
                     <div class="section-header text-center">
-                        <div class="editorial-label">REAL-TIME KITCHEN MONITOR</div>
-                        <h2 class="section-title">Track Your KJF Order</h2>
-                        <p class="section-desc">Watch your rolls and kebabs move from the hot tawa to your doorstep.</p>
+                        <div class="editorial-label">FLAVOURS THAT HIT DIFFERENT!</div>
+                        <h2 class="section-title">KJF House Specials & Street Combos</h2>
+                        <p class="section-desc">Handcrafted with secret spice marinades and roasted over hot tawa and
+                            coals.</p>
                     </div>
 
-                    <div class="tracker-card">
-                        <div class="tracker-input-row">
-                            <input type="text" id="orderSearchId" placeholder="Order ID (e.g. KJF-31075CC)..." value="KJF-31075CC">
-                            <button class="btn btn-primary" id="trackOrderBtn">Track Status</button>
+                    <div class="degustation-stepper-wrapper" id="degustationStepperWrap">
+                        <div class="degustation-steps" id="degustationSteps">
+                            <button class="deg-step-btn active" data-step="0">
+                                <span class="step-num">01</span>
+                                <span class="step-name">Butter Chicken Roll</span>
+                            </button>
+                            <button class="deg-step-btn" data-step="1">
+                                <span class="step-num">02</span>
+                                <span class="step-name">Afghani Kebab (6 Pcs)</span>
+                            </button>
+                            <button class="deg-step-btn" data-step="2">
+                                <span class="step-num">03</span>
+                                <span class="step-name">Mutton Seekh Kebab</span>
+                            </button>
+                            <button class="deg-step-btn" data-step="3">
+                                <span class="step-num">04</span>
+                                <span class="step-name">Chicken Shawarma</span>
+                            </button>
+                            <button class="deg-step-btn" data-step="4">
+                                <span class="step-num">05</span>
+                                <span class="step-name">Kulhad Masala Chai</span>
+                            </button>
                         </div>
 
-                        <div class="tracker-display" id="trackerDisplay">
-                            <div class="order-meta-bar">
-                                <div>
-                                    <span class="meta-label">KJF Order No:</span>
-                                    <strong id="displayOrderId">KJF-31075CC</strong>
-                                </div>
-                                <div>
-                                    <span class="meta-label">Est. Time:</span>
-                                    <strong id="displayEstTime">10 min</strong>
-                                </div>
-                                <div>
-                                    <span class="meta-label">Kitchen Phase:</span>
-                                    <span class="status-pill status-ready" id="displayStatusPill">Out for Delivery</span>
-                                </div>
-                            </div>
-
-                            <div class="timeline-stepper">
-                                <div class="step-node active completed" data-step="pending">
-                                    <div class="step-circle">✓</div>
-                                    <div class="step-info">
-                                        <h5>Received</h5>
-                                        <p>Order accepted</p>
-                                    </div>
-                                </div>
-                                <div class="step-connector active"></div>
-                                <div class="step-node active completed" data-step="confirmed">
-                                    <div class="step-circle">✓</div>
-                                    <div class="step-info">
-                                        <h5>Confirmed</h5>
-                                        <p>Parathas rolling</p>
-                                    </div>
-                                </div>
-                                <div class="step-connector active"></div>
-                                <div class="step-node active completed" data-step="preparing">
-                                    <div class="step-circle">🍳</div>
-                                    <div class="step-info">
-                                        <h5>Sizzling</h5>
-                                        <p>Over hot tawa</p>
-                                    </div>
-                                </div>
-                                <div class="step-connector active"></div>
-                                <div class="step-node active in-progress" data-step="ready">
-                                    <div class="step-circle">🛵</div>
-                                    <div class="step-info">
-                                        <h5>Out for Delivery</h5>
-                                        <p>Dispatched & on the way</p>
-                                    </div>
-                                </div>
-                                <div class="step-connector"></div>
-                                <div class="step-node" data-step="completed">
-                                    <div class="step-circle">✨</div>
-                                    <div class="step-info">
-                                        <h5>Delivered</h5>
-                                        <p>Enjoy hot & fresh!</p>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="degustation-card" id="degustationCard">
+                            <!-- Populated dynamically via JS -->
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Verified Google Reviews -->
-        <section class="reviews-section" id="reviews">
-            <div class="container">
-                <div class="section-header text-center">
-                    <div class="editorial-label">GOOGLE MAPS REVIEWS &bull; BARASAT OUTLET</div>
-                    <h2 class="section-title">Real Google Reviews for Kathi Junction Barasat</h2>
-                    <p class="section-desc">Explore verified customer reviews posted directly on our official Google Maps listing at Shalbagan, Barasat.</p>
-                </div>
-
-                <div class="reviews-grid">
-                    <article class="review-card">
-                        <div>
-                            <div class="stars" aria-label="Google Maps Customer Review">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                            <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #1</span>
-                            <p class="review-quote">Featured customer review from Kathi Junction Barasat at Shalbagan, Barrackpore - Barasat Rd.</p>
-                        </div>
-                        <div>
-                            <div class="review-author">
-                                <div class="author-avatar" aria-hidden="true">G</div>
-                                <div>
-                                    <strong>Barasat Diner Review</strong>
-                                    <span>Posted on Google Maps</span>
-                                </div>
+            <!-- Our Story & Craft Section -->
+            <section class="story-section" id="story">
+                <div class="container story-container">
+                    <div class="story-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=80"
+                            alt="Crispy Kathi Rolls Preparation" class="story-img" width="1000" height="667"
+                            loading="lazy" decoding="async">
+                        <div class="story-floating-card">
+                            <div class="floating-icon">🌯</div>
+                            <div class="floating-text">
+                                <strong>Rolls That Rock!</strong>
+                                <p>Golden laccha parathas rolled with juicy tikkas, crunchy onions, and tangy mint dip.
+                                </p>
                             </div>
-                            <a href="https://maps.app.goo.gl/qgiZzzB5fVkSfNd8A" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
-                                Read Full Review on Google ↗
-                            </a>
-                        </div>
-                    </article>
-
-                    <article class="review-card highlight-card">
-                        <div>
-                            <div class="stars" aria-label="Google Maps Customer Review">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
-                            <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #2</span>
-                            <p class="review-quote">Featured customer review from our Barasat outlet shared directly via Google Maps.</p>
-                        </div>
-                        <div>
-                            <div class="review-author">
-                                <div class="author-avatar" aria-hidden="true">G</div>
-                                <div>
-                                    <strong>Barasat Patron Review</strong>
-                                    <span>Posted on Google Maps</span>
-                                </div>
-                            </div>
-                            <a href="https://maps.app.goo.gl/KscS2ndJB2oTQdam6" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
-                                Read Full Review on Google ↗
-                            </a>
-                        </div>
-                    </article>
-
-                    <article class="review-card">
-                        <div>
-                            <div class="stars" aria-label="Kathi Junction Barasat Google Listing">📍 GOOGLE LISTING</div>
-                            <span class="review-source-tag">KATHI JUNCTION BARASAT</span>
-                            <p class="review-quote">Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
-                        </div>
-                        <div>
-                            <div class="review-author">
-                                <div class="author-avatar" aria-hidden="true">★</div>
-                                <div>
-                                    <strong>All Google Reviews &amp; Photos</strong>
-                                    <span>Leave us a review after dining</span>
-                                </div>
-                            </div>
-                            <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="review-gmaps-btn">
-                                View All Reviews &amp; Rate Us ↗
-                            </a>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- Real Location, Outlet Details & Google Maps Embed -->
-        <section class="location-section" id="location">
-            <div class="container">
-                <div class="section-header text-center">
-                    <div class="editorial-label">VISIT OUR OUTLET &bull; BARASAT</div>
-                    <h2 class="section-title">Find Kathi Junction Barasat</h2>
-                    <p class="section-desc">Hot rolls off the tawa &mdash; drop by for quick takeaway, dine-in, or get direct delivery across Barasat.</p>
-                </div>
-
-                <div class="location-card">
-                    <div class="location-details-pane">
-                        <div>
-                            <span class="editorial-label">OFFICIAL OUTLET DETAILS</span>
-                            <h3 class="location-outlet-name">Kathi Junction Barasat</h3>
-
-                            <div class="location-info-list">
-                                <div class="location-detail-item">
-                                    <span class="location-detail-icon" aria-hidden="true">📍</span>
-                                    <div>
-                                        <strong>Address</strong>
-                                        <p>Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
-                                    </div>
-                                </div>
-                                <div class="location-detail-item">
-                                    <span class="location-detail-icon" aria-hidden="true">📞</span>
-                                    <div>
-                                        <strong>Order Hotline</strong>
-                                        <p><a href="tel:+917603057090" class="location-link">+91 76030 57090</a></p>
-                                    </div>
-                                </div>
-                                <div class="location-detail-item">
-                                    <span class="location-detail-icon" aria-hidden="true">🕒</span>
-                                    <div>
-                                        <strong>Opening Hours</strong>
-                                        <p>11:30 AM &ndash; 11:30 PM &bull; Open Daily</p>
-                                    </div>
-                                </div>
-                                <div class="location-detail-item">
-                                    <span class="location-detail-icon" aria-hidden="true">🛵</span>
-                                    <div>
-                                        <strong>Order Options</strong>
-                                        <p>Takeaway &bull; Dine-In &bull; Direct Delivery &bull; Swiggy &amp; Zomato</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="location-actions">
-                            <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                                <span>Get Directions ↗</span>
-                            </a>
-                            <a href="tel:+917603057090" class="btn btn-secondary">
-                                <span>Call +91 76030 57090</span>
-                            </a>
                         </div>
                     </div>
-
-                    <div class="location-map-pane">
-                        <iframe
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3680.059288638479!2d88.4774789!3d22.726037599999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f899005dfd95ed%3A0x7db4c56bb438015b!2sKathi%20Junction%20Barasat!5e0!3m2!1sen!2sin!4v1795888065288!5m2!1sen!2sin"
-                            width="600"
-                            height="450"
-                            class="location-map-frame"
-                            allowfullscreen=""
-                            loading="lazy"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            title="Kathi Junction Barasat on Google Maps"
-                        ></iframe>
+                    <div class="story-content">
+                        <div class="editorial-label">AUTHENTIC STREET SOUL &bull; SINCE INCEPTION</div>
+                        <h2 class="section-title">The Secret Behind Our Iconic Spices</h2>
+                        <p class="story-body">
+                            At Kathi Junction (KJF), we believe great food begins with authentic ingredients and
+                            sizzling tawa mastery. From our signature Butter Chicken Roll and Afghani Kebab to our
+                            hand-pulled Chicken Shawarma and fragrant Kulhad Masala Chai, every bite brings that
+                            authentic street-food thrill.
+                        </p>
+                        <div class="story-features">
+                            <div class="story-feat">
+                                <div class="feat-bullet">01</div>
+                                <div>
+                                    <h4>Charcoal Grill & Live Tawa</h4>
+                                    <p>Hot, smoky tikkas cooked to tender perfection over real charcoal fires.</p>
+                                </div>
+                            </div>
+                            <div class="story-feat">
+                                <div class="feat-bullet">02</div>
+                                <div>
+                                    <h4>Everyday Rolls for Every Mood</h4>
+                                    <p>From pocket-friendly ₹99 rolls to decadent gravy rolls and loaded momos.</p>
+                                </div>
+                            </div>
+                            <div class="story-feat">
+                                <div class="feat-bullet">03</div>
+                                <div>
+                                    <h4>Direct Delivery & Hotline</h4>
+                                    <p>Order directly on +91 76030 57090 or find us on Zomato and Swiggy.</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </section>
-    </main>
+            </section>
+
+            <!-- Live Kitchen Tracker -->
+            <section class="tracker-section" id="tracker">
+                <div class="container">
+                    <div class="tracker-wrapper">
+                        <div class="section-header text-center">
+                            <div class="editorial-label">REAL-TIME KITCHEN MONITOR</div>
+                            <h2 class="section-title">Track Your KJF Order</h2>
+                            <p class="section-desc">Watch your rolls and kebabs move from the hot tawa to your doorstep.
+                            </p>
+                        </div>
+
+                        <div class="tracker-card">
+                            <div class="tracker-input-row">
+                                <input type="text" id="orderSearchId" placeholder="Order ID (e.g. KJF-31075CC)..."
+                                    value="KJF-31075CC">
+                                <button class="btn btn-primary" id="trackOrderBtn">Track Status</button>
+                            </div>
+
+                            <div class="tracker-display" id="trackerDisplay">
+                                <div class="order-meta-bar">
+                                    <div>
+                                        <span class="meta-label">KJF Order No:</span>
+                                        <strong id="displayOrderId">KJF-31075CC</strong>
+                                    </div>
+                                    <div>
+                                        <span class="meta-label">Est. Time:</span>
+                                        <strong id="displayEstTime">10 min</strong>
+                                    </div>
+                                    <div>
+                                        <span class="meta-label">Kitchen Phase:</span>
+                                        <span class="status-pill status-ready" id="displayStatusPill">Out for
+                                            Delivery</span>
+                                    </div>
+                                </div>
+
+                                <div class="timeline-stepper">
+                                    <div class="step-node active completed" data-step="pending">
+                                        <div class="step-circle">✓</div>
+                                        <div class="step-info">
+                                            <h5>Received</h5>
+                                            <p>Order accepted</p>
+                                        </div>
+                                    </div>
+                                    <div class="step-connector active"></div>
+                                    <div class="step-node active completed" data-step="confirmed">
+                                        <div class="step-circle">✓</div>
+                                        <div class="step-info">
+                                            <h5>Confirmed</h5>
+                                            <p>Parathas rolling</p>
+                                        </div>
+                                    </div>
+                                    <div class="step-connector active"></div>
+                                    <div class="step-node active completed" data-step="preparing">
+                                        <div class="step-circle">🍳</div>
+                                        <div class="step-info">
+                                            <h5>Sizzling</h5>
+                                            <p>Over hot tawa</p>
+                                        </div>
+                                    </div>
+                                    <div class="step-connector active"></div>
+                                    <div class="step-node active in-progress" data-step="ready">
+                                        <div class="step-circle">🛵</div>
+                                        <div class="step-info">
+                                            <h5>Out for Delivery</h5>
+                                            <p>Dispatched & on the way</p>
+                                        </div>
+                                    </div>
+                                    <div class="step-connector"></div>
+                                    <div class="step-node" data-step="completed">
+                                        <div class="step-circle">✨</div>
+                                        <div class="step-info">
+                                            <h5>Delivered</h5>
+                                            <p>Enjoy hot & fresh!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Verified Google Reviews -->
+            <section class="reviews-section" id="reviews">
+                <div class="container">
+                    <div class="section-header text-center">
+                        <div class="editorial-label">GOOGLE MAPS REVIEWS &bull; BARASAT OUTLET</div>
+                        <h2 class="section-title">Real Google Reviews for Kathi Junction Barasat</h2>
+                        <p class="section-desc">Explore verified customer reviews posted directly on our official Google
+                            Maps listing at Shalbagan, Barasat.</p>
+                    </div>
+
+                    <div class="reviews-grid">
+                        <article class="review-card">
+                            <div>
+                                <div class="stars" aria-label="Google Maps Customer Review">
+                                    &#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #1</span>
+                                <p class="review-quote">Featured customer review from Kathi Junction Barasat at
+                                    Shalbagan, Barrackpore - Barasat Rd.</p>
+                            </div>
+                            <div>
+                                <div class="review-author">
+                                    <div class="author-avatar" aria-hidden="true">G</div>
+                                    <div>
+                                        <strong>Barasat Diner Review</strong>
+                                        <span>Posted on Google Maps</span>
+                                    </div>
+                                </div>
+                                <a href="https://maps.app.goo.gl/qgiZzzB5fVkSfNd8A" target="_blank"
+                                    rel="noopener noreferrer" class="review-gmaps-btn">
+                                    Read Full Review on Google ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="review-card highlight-card">
+                            <div>
+                                <div class="stars" aria-label="Google Maps Customer Review">
+                                    &#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                                <span class="review-source-tag">GOOGLE MAPS VERIFIED REVIEW #2</span>
+                                <p class="review-quote">Featured customer review from our Barasat outlet shared directly
+                                    via Google Maps.</p>
+                            </div>
+                            <div>
+                                <div class="review-author">
+                                    <div class="author-avatar" aria-hidden="true">G</div>
+                                    <div>
+                                        <strong>Barasat Patron Review</strong>
+                                        <span>Posted on Google Maps</span>
+                                    </div>
+                                </div>
+                                <a href="https://maps.app.goo.gl/KscS2ndJB2oTQdam6" target="_blank"
+                                    rel="noopener noreferrer" class="review-gmaps-btn">
+                                    Read Full Review on Google ↗
+                                </a>
+                            </div>
+                        </article>
+
+                        <article class="review-card">
+                            <div>
+                                <div class="stars" aria-label="Kathi Junction Barasat Google Listing">📍 GOOGLE LISTING
+                                </div>
+                                <span class="review-source-tag">KATHI JUNCTION BARASAT</span>
+                                <p class="review-quote">Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West
+                                    Bengal 700125</p>
+                            </div>
+                            <div>
+                                <div class="review-author">
+                                    <div class="author-avatar" aria-hidden="true">★</div>
+                                    <div>
+                                        <strong>All Google Reviews &amp; Photos</strong>
+                                        <span>Leave us a review after dining</span>
+                                    </div>
+                                </div>
+                                <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank"
+                                    rel="noopener noreferrer" class="review-gmaps-btn">
+                                    View All Reviews &amp; Rate Us ↗
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real Location, Outlet Details & Google Maps Embed -->
+            <section class="location-section" id="location">
+                <div class="container">
+                    <div class="section-header text-center">
+                        <div class="editorial-label">VISIT OUR OUTLET &bull; BARASAT</div>
+                        <h2 class="section-title">Find Kathi Junction Barasat</h2>
+                        <p class="section-desc">Hot rolls off the tawa &mdash; drop by for quick takeaway, dine-in, or
+                            get direct delivery across Barasat.</p>
+                    </div>
+
+                    <div class="location-card">
+                        <div class="location-details-pane">
+                            <div>
+                                <span class="editorial-label">OFFICIAL OUTLET DETAILS</span>
+                                <h3 class="location-outlet-name">Kathi Junction Barasat</h3>
+
+                                <div class="location-info-list">
+                                    <div class="location-detail-item">
+                                        <span class="location-detail-icon" aria-hidden="true">📍</span>
+                                        <div>
+                                            <strong>Address</strong>
+                                            <p>Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal
+                                                700125</p>
+                                        </div>
+                                    </div>
+                                    <div class="location-detail-item">
+                                        <span class="location-detail-icon" aria-hidden="true">📞</span>
+                                        <div>
+                                            <strong>Order Hotline</strong>
+                                            <p><a href="tel:+917603057090" class="location-link">+91 76030 57090</a></p>
+                                        </div>
+                                    </div>
+                                    <div class="location-detail-item">
+                                        <span class="location-detail-icon" aria-hidden="true">🕒</span>
+                                        <div>
+                                            <strong>Opening Hours</strong>
+                                            <p>11:30 AM &ndash; 11:30 PM &bull; Open Daily</p>
+                                        </div>
+                                    </div>
+                                    <div class="location-detail-item">
+                                        <span class="location-detail-icon" aria-hidden="true">🛵</span>
+                                        <div>
+                                            <strong>Order Options</strong>
+                                            <p>Takeaway &bull; Dine-In &bull; Direct Delivery &bull; Swiggy &amp; Zomato
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="location-actions">
+                                <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank"
+                                    rel="noopener noreferrer" class="btn btn-primary">
+                                    <span>Get Directions ↗</span>
+                                </a>
+                                <a href="tel:+917603057090" class="btn btn-secondary">
+                                    <span>Call +91 76030 57090</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="location-map-pane">
+                            <iframe
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3680.059288638479!2d88.4774789!3d22.726037599999994!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f899005dfd95ed%3A0x7db4c56bb438015b!2sKathi%20Junction%20Barasat!5e0!3m2!1sen!2sin!4v1795888065288!5m2!1sen!2sin"
+                                width="600" height="450" class="location-map-frame" allowfullscreen="" loading="lazy"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                title="Kathi Junction Barasat on Google Maps"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
     </div><!-- /#pageStage -->
 
     <!-- Centered Floating Cart Popup Card -->
@@ -662,7 +724,11 @@
         <div class="cart-drawer-header">
             <div class="cart-title-row">
                 <span class="cart-title-badge" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
                 </span>
                 <div>
                     <h2 id="cartModalTitle">Your KJF Basket</h2>
@@ -706,20 +772,23 @@
     </dialog>
 
     <!-- Bespoke Roll Customization Studio Dialog -->
-    <dialog class="modal-dialog customization-modal kjf-custom-modal-dialog" id="customizationModalBackdrop" closedby="any" aria-labelledby="customDishTitle">
+    <dialog class="modal-dialog customization-modal kjf-custom-modal-dialog" id="customizationModalBackdrop"
+        closedby="any" aria-labelledby="customDishTitle">
         <div id="customizationModal">
             <!-- Populated dynamically via app.js -->
         </div>
     </dialog>
 
     <!-- Checkout Dialog -->
-    <dialog class="modal-dialog checkout-modal" id="checkoutModalBackdrop" closedby="any" aria-labelledby="checkoutModalTitle">
+    <dialog class="modal-dialog checkout-modal" id="checkoutModalBackdrop" closedby="any"
+        aria-labelledby="checkoutModalTitle">
         <div class="modal-header">
             <div>
                 <h1 class="modal-title" id="checkoutModalTitle">Place Your KJF Order</h1>
                 <p class="modal-sub">Delivering hot &amp; fresh from our live tawa &amp; tandoor.</p>
             </div>
-            <button type="button" class="close-modal-btn" id="closeCheckoutModal" aria-label="Close checkout dialog">&times;</button>
+            <button type="button" class="close-modal-btn" id="closeCheckoutModal"
+                aria-label="Close checkout dialog">&times;</button>
         </div>
 
         <form class="checkout-form" id="checkoutForm">
@@ -727,16 +796,19 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="orderCustomerName">Full Name *</label>
-                    <input type="text" id="orderCustomerName" name="customerName" required placeholder="Aarav Sharma" autocomplete="name" enterkeyhint="next">
+                    <input type="text" id="orderCustomerName" name="customerName" required placeholder="Aarav Sharma"
+                        autocomplete="name" enterkeyhint="next">
                 </div>
                 <div class="form-group">
                     <label for="orderCustomerPhone">Mobile Number (Required) *</label>
-                    <input type="tel" id="orderCustomerPhone" name="customerPhone" required placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next">
+                    <input type="tel" id="orderCustomerPhone" name="customerPhone" required
+                        placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next">
                 </div>
             </div>
             <div class="form-group">
                 <label for="orderCustomerEmail">Email (Optional)</label>
-                <input type="email" id="orderCustomerEmail" name="customerEmail" placeholder="aarav@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                <input type="email" id="orderCustomerEmail" name="customerEmail" placeholder="aarav@gmail.com"
+                    autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
             </div>
 
             <div class="form-section-title">2. Order Type &amp; Delivery Details</div>
@@ -753,7 +825,9 @@
 
             <div class="form-group" id="deliveryAddressGroup">
                 <label for="orderDeliveryAddress" id="deliveryAddressLabel">Delivery Address &amp; Landmark *</label>
-                <textarea id="orderDeliveryAddress" name="deliveryAddress" rows="2" placeholder="Flat 302, Royal Residency, Near Metro Station" autocomplete="street-address" required></textarea>
+                <textarea id="orderDeliveryAddress" name="deliveryAddress" rows="2"
+                    placeholder="Flat 302, Royal Residency, Near Metro Station" autocomplete="street-address"
+                    required></textarea>
             </div>
 
             <div class="form-section-title">3. Payment Preference</div>
@@ -775,30 +849,42 @@
 
             <button type="submit" class="btn btn-primary btn-block" id="placeOrderSubmitBtn">
                 <span>Confirm Order &bull; Send to Kitchen</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
             </button>
         </form>
     </dialog>
 
     <!-- Order Confirmation & Live Status Tracker Dialog -->
-    <dialog class="modal-dialog checkout-modal order-confirm-modal" id="orderConfirmModalBackdrop" closedby="any" aria-labelledby="confirmModalTitle">
+    <dialog class="modal-dialog checkout-modal order-confirm-modal" id="orderConfirmModalBackdrop" closedby="any"
+        aria-labelledby="confirmModalTitle">
         <div class="modal-header">
             <div>
-                <span class="michelin-star-badge" style="margin-bottom: 0.5rem; display: inline-block;">🎉 ORDER CONFIRMED</span>
+                <span class="michelin-star-badge" style="margin-bottom: 0.5rem; display: inline-block;">🎉 ORDER
+                    CONFIRMED</span>
                 <h1 class="modal-title" id="confirmModalTitle">Live Kitchen Tracker</h1>
                 <p class="modal-sub">Thank you! Your order has been placed and sent to the kitchen.</p>
             </div>
-            <button type="button" class="close-modal-btn" id="closeOrderConfirmModal" aria-label="Close order confirmation">&times;</button>
+            <button type="button" class="close-modal-btn" id="closeOrderConfirmModal"
+                aria-label="Close order confirmation">&times;</button>
         </div>
         <div class="order-confirm-body">
             <div class="confirm-order-banner">
                 <div>
-                    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block;">Order Number</span>
-                    <div id="confirmOrderNumber" style="font-size: 1.4rem; font-weight: 800; color: #facc15;">ORD-1001</div>
+                    <span
+                        style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block;">Order
+                        Number</span>
+                    <div id="confirmOrderNumber" style="font-size: 1.4rem; font-weight: 800; color: #facc15;">ORD-1001
+                    </div>
                 </div>
                 <div style="text-align: right;">
-                    <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block; margin-bottom: 0.25rem;">Live Status</span>
-                    <span id="confirmOrderStatusBadge" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #000;">Pending</span>
+                    <span
+                        style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #a1a1aa; display: block; margin-bottom: 0.25rem;">Live
+                        Status</span>
+                    <span id="confirmOrderStatusBadge"
+                        style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #000;">Pending</span>
                 </div>
             </div>
 
@@ -838,7 +924,8 @@
                 </div>
             </div>
 
-            <div id="confirmOrderSummary" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+            <div id="confirmOrderSummary"
+                style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 1rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
             </div>
 
             <div class="confirm-action-row">
@@ -856,20 +943,25 @@
     </dialog>
 
     <!-- Customer Authentication & Profile Dialog -->
-    <dialog class="modal-dialog checkout-modal customer-auth-modal" id="customerAuthModalBackdrop" closedby="any" aria-labelledby="custModalTitle">
+    <dialog class="modal-dialog checkout-modal customer-auth-modal" id="customerAuthModalBackdrop" closedby="any"
+        aria-labelledby="custModalTitle">
         <div class="modal-header">
             <div>
                 <span class="editorial-label" id="custModalSubtitle">CUSTOMER PORTAL</span>
                 <h1 class="modal-title" id="custModalTitle">Sign In to Kathi Junction</h1>
                 <p class="modal-sub" id="custModalDesc">Access your past orders, live tracking, and quick checkout.</p>
             </div>
-            <button type="button" class="close-modal-btn" id="closeCustomerAuthModal" aria-label="Close customer portal">&times;</button>
+            <button type="button" class="close-modal-btn" id="closeCustomerAuthModal"
+                aria-label="Close customer portal">&times;</button>
         </div>
 
         <!-- Tabs: Sign In / Create Account -->
-        <div class="customer-auth-tabs" id="customerAuthTabs" role="tablist" aria-label="Customer authentication options">
-            <button type="button" class="cust-tab-btn active" id="tabCustLoginBtn" role="tab" aria-selected="true" aria-controls="customerLoginForm">Sign In</button>
-            <button type="button" class="cust-tab-btn" id="tabCustRegisterBtn" role="tab" aria-selected="false" aria-controls="customerRegisterForm">Create Account</button>
+        <div class="customer-auth-tabs" id="customerAuthTabs" role="tablist"
+            aria-label="Customer authentication options">
+            <button type="button" class="cust-tab-btn active" id="tabCustLoginBtn" role="tab" aria-selected="true"
+                aria-controls="customerLoginForm">Sign In</button>
+            <button type="button" class="cust-tab-btn" id="tabCustRegisterBtn" role="tab" aria-selected="false"
+                aria-controls="customerRegisterForm">Create Account</button>
         </div>
 
         <div class="customer-auth-body">
@@ -880,50 +972,66 @@
             <form id="customerLoginForm" class="customer-auth-form" method="post" aria-labelledby="tabCustLoginBtn">
                 <div class="form-group">
                     <label for="custLoginEmail">Email Address *</label>
-                    <input type="email" id="custLoginEmail" name="email" required placeholder="you@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" autofocus>
+                    <input type="email" id="custLoginEmail" name="email" required placeholder="you@gmail.com"
+                        autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false"
+                        enterkeyhint="next" autofocus>
                 </div>
                 <div class="form-group">
                     <label for="custLoginPassword">Password *</label>
                     <div class="password-input-wrap">
-                        <input type="password" id="custLoginPassword" name="password" required placeholder="••••••••" autocomplete="current-password" enterkeyhint="done">
-                        <button type="button" class="password-toggle-btn" data-toggle-password="custLoginPassword" aria-pressed="false" aria-label="Show password">Show</button>
+                        <input type="password" id="custLoginPassword" name="password" required placeholder="••••••••"
+                            autocomplete="current-password" enterkeyhint="done">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="custLoginPassword"
+                            aria-pressed="false" aria-label="Show password">Show</button>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block" id="submitCustLoginBtn" style="margin-top: 0.4rem;">
+                <button type="submit" class="btn btn-primary btn-block" id="submitCustLoginBtn"
+                    style="margin-top: 0.4rem;">
                     <span>Sign In ↗</span>
                 </button>
                 <p class="auth-switch-text">
-                    New to Kathi Junction? <button type="button" id="switchToRegisterLink" class="auth-switch-link">Create an account</button>
+                    New to Kathi Junction? <button type="button" id="switchToRegisterLink"
+                        class="auth-switch-link">Create an account</button>
                 </p>
             </form>
 
             <!-- Register Form -->
-            <form id="customerRegisterForm" class="customer-auth-form" method="post" aria-labelledby="tabCustRegisterBtn" hidden>
+            <form id="customerRegisterForm" class="customer-auth-form" method="post"
+                aria-labelledby="tabCustRegisterBtn" hidden>
                 <div class="form-group">
                     <label for="custRegName">Full Name *</label>
-                    <input type="text" id="custRegName" name="name" required placeholder="Aarav Sharma" autocomplete="name" enterkeyhint="next">
+                    <input type="text" id="custRegName" name="name" required placeholder="Aarav Sharma"
+                        autocomplete="name" enterkeyhint="next">
                 </div>
                 <div class="form-group">
                     <label for="custRegPhone">Mobile Number (10 Digits) *</label>
-                    <input type="tel" id="custRegPhone" name="phone" required placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" enterkeyhint="next">
+                    <input type="tel" id="custRegPhone" name="phone" required placeholder="+91 98765 43210"
+                        autocomplete="tel" inputmode="tel" enterkeyhint="next">
                 </div>
                 <div class="form-group">
                     <label for="custRegEmail">Email Address *</label>
-                    <input type="email" id="custRegEmail" name="email" required placeholder="aarav@gmail.com" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                    <input type="email" id="custRegEmail" name="email" required placeholder="aarav@gmail.com"
+                        autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false"
+                        enterkeyhint="next">
                 </div>
                 <div class="form-group">
                     <label for="custRegPassword">Password (Min 6 Characters) *</label>
                     <div class="password-input-wrap">
-                        <input type="password" id="custRegPassword" name="password" required minlength="6" placeholder="••••••••" autocomplete="new-password" aria-describedby="custRegPassHelp" enterkeyhint="done">
-                        <button type="button" class="password-toggle-btn" data-toggle-password="custRegPassword" aria-pressed="false" aria-label="Show password">Show</button>
+                        <input type="password" id="custRegPassword" name="password" required minlength="6"
+                            placeholder="••••••••" autocomplete="new-password" aria-describedby="custRegPassHelp"
+                            enterkeyhint="done">
+                        <button type="button" class="password-toggle-btn" data-toggle-password="custRegPassword"
+                            aria-pressed="false" aria-label="Show password">Show</button>
                     </div>
                     <span class="field-hint" id="custRegPassHelp">Use at least 6 characters for account security.</span>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block" id="submitCustRegBtn" style="margin-top: 0.4rem;">
+                <button type="submit" class="btn btn-primary btn-block" id="submitCustRegBtn"
+                    style="margin-top: 0.4rem;">
                     <span>Create Customer Account ↗</span>
                 </button>
                 <p class="auth-switch-text">
-                    Already have an account? <button type="button" id="switchToLoginLink" class="auth-switch-link">Sign in here</button>
+                    Already have an account? <button type="button" id="switchToLoginLink" class="auth-switch-link">Sign
+                        in here</button>
                 </p>
             </form>
 
@@ -932,21 +1040,33 @@
                 <div class="cust-profile-card">
                     <div class="cust-profile-row">
                         <div>
-                            <h2 id="custProfileDisplayName" style="font-family: var(--font-display); font-size: 1.2rem; color: var(--text-cream); margin-bottom: 0.25rem;">Customer</h2>
-                            <p id="custProfileDisplayEmail" style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-accent); overflow-wrap: anywhere;">customer@example.com</p>
-                            <p id="custProfileDisplayPhone" style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.65); margin-top: 0.15rem;">Phone</p>
+                            <h2 id="custProfileDisplayName"
+                                style="font-family: var(--font-display); font-size: 1.2rem; color: var(--text-cream); margin-bottom: 0.25rem;">
+                                Customer</h2>
+                            <p id="custProfileDisplayEmail"
+                                style="font-family: var(--font-mono); font-size: 11px; color: var(--amber-accent); overflow-wrap: anywhere;">
+                                customer@example.com</p>
+                            <p id="custProfileDisplayPhone"
+                                style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.65); margin-top: 0.15rem;">
+                                Phone</p>
                         </div>
                         <button type="button" class="btn btn-outline btn-sm" id="custLogoutBtn">Sign Out</button>
                     </div>
                 </div>
 
                 <div class="cust-orders-header">
-                    <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-cream);">Your Past Orders</span>
-                    <button type="button" id="refreshCustOrdersBtn" style="background: none; border: none; color: var(--amber-accent); font-family: var(--font-mono); font-size: 11px; cursor: pointer; text-transform: uppercase; min-height: 36px; padding: 0 0.4rem;">Refresh ⟳</button>
+                    <span
+                        style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-cream);">Your
+                        Past Orders</span>
+                    <button type="button" id="refreshCustOrdersBtn"
+                        style="background: none; border: none; color: var(--amber-accent); font-family: var(--font-mono); font-size: 11px; cursor: pointer; text-transform: uppercase; min-height: 36px; padding: 0 0.4rem;">Refresh
+                        ⟳</button>
                 </div>
 
                 <div id="custOrdersContainer" class="cust-orders-list">
-                    <p style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.6); text-align: center; padding: 1.2rem;">Loading your orders...</p>
+                    <p
+                        style="font-family: var(--font-mono); font-size: 11px; color: rgba(245, 239, 230, 0.6); text-align: center; padding: 1.2rem;">
+                        Loading your orders...</p>
                 </div>
             </div>
         </div>
@@ -960,14 +1080,16 @@
         <div class="container footer-grid">
             <div class="footer-col brand-col">
                 <a href="#" class="brand-logo footer-logo">
-                    <img src="kjf-mascot.png" alt="" width="151" height="207" loading="lazy" decoding="async" class="logo-crest" aria-hidden="true">
+                    <img src="kjf-mascot.png" alt="" width="151" height="207" loading="lazy" decoding="async"
+                        class="logo-crest" aria-hidden="true">
                     <div class="brand-text-group">
                         <span class="logo-text">KATHI JUNCTION</span>
                         <span class="logo-sub">BARASAT &bull; ROLLS THAT ROCK!</span>
                     </div>
                 </a>
                 <p class="footer-tagline">
-                    Authentic tandoori kebabs, crispy kathi rolls, sizzling shawarma, steamed momos, and piping hot kadak chai in Shalbagan, Barasat.
+                    Authentic tandoori kebabs, crispy kathi rolls, sizzling shawarma, steamed momos, and piping hot
+                    kadak chai in Shalbagan, Barasat.
                 </p>
                 <div class="smoke-hint-footer">
                     <span>💡 Tip: Move your mouse or click anywhere to release tandoor charcoal smoke.</span>
@@ -998,10 +1120,14 @@
 
             <div class="footer-col">
                 <h5>Kathi Junction Barasat</h5>
-                <p><strong>Address:</strong> Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125</p>
-                <p><strong>Hotline:</strong> <a href="tel:+917603057090" style="color: var(--gold-bright); font-size: 1.02rem; font-weight: 700;">+91 76030 57090</a></p>
+                <p><strong>Address:</strong> Shalbagan, Barrackpore - Barasat Rd, 2nd lane, Barasat, West Bengal 700125
+                </p>
+                <p><strong>Hotline:</strong> <a href="tel:+917603057090"
+                        style="color: var(--gold-bright); font-size: 1.02rem; font-weight: 700;">+91 76030 57090</a></p>
                 <p><strong>Timing:</strong> 11:30 AM &ndash; 11:30 PM (Daily)</p>
-                <p><strong>Google Maps:</strong> <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank" rel="noopener noreferrer" style="color: var(--amber-accent);">View Location &amp; Reviews ↗</a></p>
+                <p><strong>Google Maps:</strong> <a href="https://maps.app.goo.gl/4imk3JZZzf5VTjWP6" target="_blank"
+                        rel="noopener noreferrer" style="color: var(--amber-accent);">View Location &amp; Reviews ↗</a>
+                </p>
                 <p class="footer-phone">"Same Spice! Bigger Smiles!"</p>
             </div>
         </div>
@@ -1013,10 +1139,6 @@
                     <span aria-hidden="true">&middot;</span>
                     <a href="admin.html" class="footer-staff-link">Staff Access</a>
                 </p>
-                <div class="backend-status-indicator" id="backendStatus">
-                    <span class="status-dot"></span>
-                    <span id="backendStatusText">Checking Backend API...</span>
-                </div>
             </div>
         </div>
     </footer>
@@ -1024,7 +1146,8 @@
     <script defer src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script defer src="https://unpkg.com/gsap@3.12.7/dist/gsap.min.js"></script>
     <script defer src="https://unpkg.com/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-    <script type="module" src="app.js?v=20261201_showcase_dof_v4"></script>
-    <script defer src="./smokeEffect.js?v=20261201_showcase_dof_v4"></script>
+    <script type="module" src="app.js?v=20261205_mobile_polish_v6"></script>
+    <script defer src="./smokeEffect.js?v=20261205_mobile_polish_v6"></script>
 </body>
+
 </html>

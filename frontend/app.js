@@ -1543,21 +1543,12 @@ async function checkBackendHealth() {
         if (res.ok) {
             const data = await res.json();
             const isLive = data.database === "connected" || data.db === "connected";
-            const label = isLive
-                ? "KJF Kitchen + MongoDB Live"
-                : "KJF API Connected (DB Standby)";
-            elements.backendStatus.innerHTML = `
-                <span class="status-dot online"></span>
-                <span style="color: var(--success);">${label}</span>
-            `;
             if (isLive) {
                 await syncMenuWithBackend();
             }
-        } else {
-            setBackendNotice();
         }
     } catch (_) {
-        setBackendNotice();
+        // Live sync unavailable; fall back cleanly to static catalog
     }
 }
 
@@ -1671,10 +1662,8 @@ function deriveAddonIdsFromNotes(notes = "") {
 }
 
 function setBackendNotice() {
-    elements.backendStatus.innerHTML = `
-        <span class="status-dot online"></span>
-        <span>KJF Live &bull; Available on Zomato & Swiggy</span>
-    `;
+    if (!elements.backendStatus) return;
+    elements.backendStatus.innerHTML = "";
 }
 
 function setupEventListeners() {
@@ -1765,6 +1754,13 @@ function setupEventListeners() {
         renderMenu();
     });
 
+    elements.menuInlineSearch?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            elements.menuInlineSearch.blur();
+        }
+    });
+
     elements.clearMenuSearchBtn?.addEventListener("click", () => {
         state.searchQuery = "";
         if (elements.menuInlineSearch) elements.menuInlineSearch.value = "";
@@ -1806,7 +1802,21 @@ function setupEventListeners() {
         elements.modalSearchInput?.focus();
     });
     elements.closeSearchBtn?.addEventListener("click", () => {
+        elements.modalSearchInput?.blur();
         closeModalDialog(elements.searchOverlay);
+    });
+    elements.searchOverlay?.addEventListener("close", () => {
+        elements.modalSearchInput?.blur();
+    });
+    elements.modalSearchInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            elements.modalSearchInput.blur();
+            closeModalDialog(elements.searchOverlay);
+            if (typeof window.navigateToSection === "function") {
+                window.navigateToSection("#menu");
+            }
+        }
     });
     elements.modalSearchInput?.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
@@ -3205,6 +3215,65 @@ function setupSignatureShowcase() {
     window.addEventListener("load", scheduleRebuild, { once: true });
 }
 
+function setupHorizontalSlideHints() {
+    const configs = [
+        { wrapId: "kjfCategoryDeckWrap", scrollerId: "categoryTabs", label: "Slide right to see more categories" },
+        { wrapId: "degustationStepperWrap", scrollerId: "degustationSteps", label: "Slide right to see more house specials" }
+    ];
+
+    const updaters = [];
+
+    configs.forEach(({ wrapId, scrollerId, label }) => {
+        const wrap = document.getElementById(wrapId);
+        const scroller = document.getElementById(scrollerId);
+        if (!wrap || !scroller) return;
+
+        let btn = wrap.querySelector(".kjf-slide-next-btn");
+        if (!btn) {
+            btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "kjf-slide-next-btn";
+            btn.setAttribute("aria-label", label);
+            btn.innerHTML = `
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                </svg>
+            `;
+            wrap.appendChild(btn);
+        }
+
+        const update = () => {
+            const remaining = scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft;
+            const canSlideRight = scroller.scrollWidth > scroller.clientWidth + 6 && remaining > 12;
+            btn.classList.toggle("is-visible", canSlideRight);
+            btn.setAttribute("aria-hidden", String(!canSlideRight));
+            btn.tabIndex = canSlideRight ? 0 : -1;
+        };
+
+        btn.addEventListener("click", () => {
+            const step = Math.max(180, Math.round(scroller.clientWidth * 0.68));
+            scroller.scrollBy({ left: step, behavior: "smooth" });
+        });
+
+        scroller.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+        if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver(() => requestAnimationFrame(update));
+            ro.observe(scroller);
+            ro.observe(wrap);
+        }
+        updaters.push(update);
+        requestAnimationFrame(update);
+    });
+
+    window.addEventListener("resize", () => {
+        updaters.forEach((fn) => requestAnimationFrame(fn));
+    }, { passive: true });
+
+    window.kjfRefreshSlideHints = () => {
+        updaters.forEach((fn) => requestAnimationFrame(fn));
+    };
+}
+
 // App Boot
 window.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.smoke = state.smokeMode;
@@ -3217,6 +3286,7 @@ window.addEventListener("DOMContentLoaded", () => {
     renderCombo(0, 1);
     updateCartUI();
     renderMenu();
+    setupHorizontalSlideHints();
     setupSignatureShowcase();
     setupSmoothScrollTransitions();
     updateCustomerUI();

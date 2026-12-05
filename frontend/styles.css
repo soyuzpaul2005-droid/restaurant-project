@@ -1679,6 +1679,7 @@ body.is-scrolled .site-header::before {
 }
 
 .degustation-stepper-wrapper {
+    position: relative;
     max-width: 980px;
     margin: 0 auto;
 }
@@ -3691,10 +3692,11 @@ dialog.search-overlay::backdrop {
 
 .footer-bottom-inner {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 1rem;
+    text-align: center;
     font-size: 0.82rem;
     color: var(--text-muted);
 }
@@ -4091,10 +4093,10 @@ dialog.search-overlay::backdrop {
 
 @media (max-width: 440px) {
     .pill-circle-btn {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-        min-height: 36px;
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        min-height: 38px;
     }
     .pill-signin-btn {
         height: 36px;
@@ -4593,13 +4595,18 @@ dialog.search-overlay::backdrop {
         border-radius: 9999px;
         padding: 0.7rem 0.9rem 0.7rem 1.15rem;
     }
+    .kjf-search-pill-wrap {
+        flex: 1 1 280px;
+        width: auto;
+    }
 }
 
 .kjf-search-pill-wrap {
     position: relative;
     display: flex;
     align-items: center;
-    flex: 1 1 280px;
+    flex: 0 0 auto;
+    width: 100%;
     background: #13120F;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 9999px;
@@ -4628,7 +4635,8 @@ dialog.search-overlay::backdrop {
     background: transparent;
     color: var(--menu-text-primary);
     font-family: var(--menu-font-sans);
-    font-size: 0.92rem;
+    font-size: max(1rem, 16px);
+    line-height: 1.4;
     outline: none;
     padding: 0.55rem 0;
 }
@@ -5493,13 +5501,13 @@ dialog.search-overlay::backdrop {
 }
 
 .kjf-cta-primary-btn {
-    border: 0;
+    border: 1px solid rgba(229, 154, 60, 0.68);
     border-radius: 9999px;
     min-height: 50px;
     padding: 0.8rem 2rem;
-    background: linear-gradient(135deg, #F99D44, var(--menu-accent));
-    color: #14120F;
-    font-family: var(--menu-font-sans);
+    background: linear-gradient(135deg, rgba(229, 154, 60, 0.22), rgba(196, 122, 30, 0.14));
+    color: #FFFFFF;
+    font-family: var(--menu-font-sans, 'Plus Jakarta Sans', sans-serif);
     font-size: 0.9rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -5507,12 +5515,14 @@ dialog.search-overlay::backdrop {
     align-items: center;
     gap: 0.65rem;
     cursor: pointer;
-    box-shadow: 0 12px 26px rgba(242, 138, 42, 0.38);
-    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: 0 12px 26px rgba(242, 138, 42, 0.36);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .kjf-cta-primary-btn:hover {
     transform: translateY(-2px);
+    border-color: #E59A3C;
+    background: linear-gradient(135deg, rgba(229, 154, 60, 0.34), rgba(196, 122, 30, 0.22));
     box-shadow: 0 16px 32px rgba(242, 138, 42, 0.48);
 }
 
@@ -6538,8 +6548,93 @@ dialog.modal-dialog.kjf-custom-modal-dialog {
     .kjf-drawer-pointer,
     .kjf-smoke-wisp,
     .kjf-explode-sprite,
-    .kjf-chai-steam-overlay span {
+    .kjf-chai-steam-overlay span,
+    .kjf-slide-next-btn {
         transition: none !important;
         animation: none !important;
+    }
+}
+
+/* Mobile Keyboard Auto-Zoom Prevention & Search Dialog Polish */
+@media (max-width: 900px), (pointer: coarse) {
+    input,
+    select,
+    textarea,
+    .kjf-search-input,
+    .kjf-sort-select,
+    .search-modal-header input {
+        font-size: max(1rem, 16px) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    dialog.search-overlay {
+        margin: max(0.85rem, env(safe-area-inset-top)) auto auto;
+        width: calc(100dvw - 1.25rem);
+        max-width: calc(100dvw - 1.25rem);
+    }
+    .search-modal {
+        padding: 1.05rem;
+    }
+}
+
+/* Breathing Slide-Right Arrow Button for Horizontal Scroll Tracks */
+.kjf-slide-next-btn {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translate3d(0, -50%, 0);
+    z-index: 16;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(229, 154, 60, 0.72);
+    background: rgba(24, 22, 19, 0.9);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.65),
+        0 0 14px rgba(229, 154, 60, 0.35);
+    transition: opacity 0.24s ease, transform 0.22s ease, background-color 0.2s ease;
+}
+
+.kjf-slide-next-btn.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.kjf-slide-next-btn:hover,
+.kjf-slide-next-btn:focus-visible {
+    background: #E59A3C;
+    color: #161412;
+}
+
+.degustation-stepper-wrapper .kjf-slide-next-btn {
+    top: 30px;
+}
+
+.kjf-category-deck-wrap .kjf-slide-next-btn {
+    top: 86px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kjf-slide-next-btn.is-visible {
+        animation: kjfArrowBreathe 2.1s ease-in-out infinite;
+    }
+}
+
+@keyframes kjfArrowBreathe {
+    0%, 100% {
+        transform: translate3d(0px, -50%, 0) scale(1);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), 0 0 10px rgba(229, 154, 60, 0.28);
+    }
+    50% {
+        transform: translate3d(4px, -50%, 0) scale(1.08);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75), 0 0 22px rgba(229, 154, 60, 0.62);
     }
 }
